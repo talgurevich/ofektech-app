@@ -4,11 +4,13 @@
 // and they shouldn't sit in the leaderboard and completeness grid as permanently
 // unscored.
 
-// Placeholder rows named with bare numbers ("10", "11", "2", "6").
+// Ventures still named with a bare number ("10", "11", "2", "6") never picked a
+// name and didn't pitch. They're real teams with real workbook data — not
+// placeholders — so they stay in the DB and are only hidden from judging.
 const NUMERIC_NAME = /^\d+$/;
 
-// Named rows that aren't part of the judging (TestOfekTech is a test account).
-const EXCLUDED_VENTURE_NAMES = new Set(["מתנדב-נת", "Polynate", "TestOfekTech"]);
+// Named rows that aren't part of the judging.
+const EXCLUDED_VENTURE_NAMES = new Set(["מתנדב-נת", "Polynate"]);
 
 export function isJudgeableVenture(name: string) {
   const trimmed = name.trim();
@@ -21,6 +23,10 @@ export function isJudgeableVenture(name: string) {
 // judge can just pick the next one down the list instead of hunting alphabetically.
 // Matched case-insensitively against ventures.name; anything not listed here
 // (a venture added late, a leftover test row) sorts to the end by name.
+//
+// This list (and EXCLUDED_VENTURE_NAMES above) is מחזור ב's. Names don't collide
+// across cohorts so it's harmless to leave, but replace it with the new running
+// order before the next Demo Day.
 const VENTURE_ORDER = [
   "Supporta",
   "ReexaMine",

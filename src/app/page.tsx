@@ -300,15 +300,16 @@ async function CandidateDashboard({
 }) {
   const supabase = await createClient();
 
-  // Ending (summary) questionnaire: pending for active-cohort members
+  // Ending (summary) questionnaire: pending while the cohort has it open
+  // (toggled from /admin/cohorts) and the candidate hasn't filled it.
   let endingCheckinPending = false;
   if (cohortId) {
     const { data: cohort } = await supabase
       .from("cohorts")
-      .select("is_active")
+      .select("ending_checkin_open")
       .eq("id", cohortId)
       .maybeSingle();
-    if (cohort?.is_active) {
+    if (cohort?.ending_checkin_open) {
       const { data: endingCheckin } = await supabase
         .from("checkins")
         .select("id")

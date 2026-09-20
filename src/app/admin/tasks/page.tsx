@@ -10,11 +10,13 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Briefcase, History, ListTodo, Plus, Send, Loader2, Paperclip, Trash2 } from "lucide-react";
-import type { AdminBulkTask, GuideChapter } from "@/lib/types";
+import type { AdminBulkTask, Cohort, GuideChapter } from "@/lib/types";
+import { ALL_COHORTS } from "@/lib/cohort-filter";
 
 type VentureRow = {
   id: string;
   name: string;
+  cohort_id: string | null;
 };
 
 const CATEGORY_OPTIONS = ["מוצר", "עיסקי"] as const;
@@ -23,7 +25,10 @@ const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 export default function AdminBulkTasksPage() {
   const supabase = useMemo(() => createClient(), []);
-  const [ventures, setVentures] = useState<VentureRow[]>([]);
+  const [allVentures, setAllVentures] = useState<VentureRow[]>([]);
+  const [cohorts, setCohorts] = useState<Cohort[]>([]);
+  // "" until cohorts load, then the active cohort id (or ALL_COHORTS).
+  const [filterCohortId, setFilterCohortId] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [taskText, setTaskText] = useState("");
   const [category, setCategory] = useState<string>("מוצר");
@@ -40,18 +45,35 @@ export default function AdminBulkTasksPage() {
 
   useEffect(() => {
     (async () => {
-      const [{ data: ventureData }, { data: chapterData }] = await Promise.all([
-        supabase.from("ventures").select("id, name").order("name"),
-        supabase
-          .from("guide_chapters")
-          .select("*")
-          .order("chapter_number", { ascending: true }),
-      ]);
-      setVentures((ventureData || []) as VentureRow[]);
+      const [{ data: ventureData }, { data: chapterData }, { data: cohortData }] =
+        await Promise.all([
+          supabase.from("ventures").select("id, name, cohort_id").order("name"),
+          supabase
+            .from("guide_chapters")
+            .select("*")
+            .order("chapter_number", { ascending: true }),
+          supabase.from("cohorts").select("*").order("created_at"),
+        ]);
+      setAllVentures((ventureData || []) as VentureRow[]);
       setGuideChapters((chapterData || []) as GuideChapter[]);
+      const cohortRows = (cohortData || []) as Cohort[];
+      setCohorts(cohortRows);
+      setFilterCohortId(
+        (prev) => prev || cohortRows.find((c) => c.is_active)?.id || ALL_COHORTS
+      );
       setLoading(false);
     })();
   }, [supabase]);
+
+  // Bulk tasks go to the running cohort by default; alumni ventures are
+  // reachable through the cohort select.
+  const ventures = useMemo(
+    () =>
+      filterCohortId === ALL_COHORTS
+        ? allVentures
+        : allVentures.filter((v) => v.cohort_id === filterCohortId),
+    [allVentures, filterCohortId]
+  );
 
   const allSelected = ventures.length > 0 && selected.size === ventures.length;
 
@@ -338,18 +360,36 @@ export default function AdminBulkTasksPage() {
             </div>
 
             <div>
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <label className="block text-sm font-medium text-gray-700">
                   בחירת מיזמים
                 </label>
-                <button
-                  type="button"
-                  onClick={toggleAll}
-                  className="text-xs text-[#22c55e] hover:underline"
-                  disabled={ventures.length === 0}
-                >
-                  {allSelected ? "ביטול בחירה" : "בחר הכל"}
-                </button>
+                <div className="flex items-center gap-3">
+                  <select
+                    value={filterCohortId}
+                    onChange={(e) => {
+                      setFilterCohortId(e.target.value);
+                      setSelected(new Set());
+                    }}
+                    className="px-2 py-1 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  >
+                    {cohorts.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                        {c.is_active ? " · פעיל" : ""}
+                      </option>
+                    ))}
+                    <option value={ALL_COHORTS}>כל המחזורים</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={toggleAll}
+                    className="text-xs text-[#22c55e] hover:underline"
+                    disabled={ventures.length === 0}
+                  >
+                    {allSelected ? "ביטול בחירה" : "בחר הכל"}
+                  </button>
+                </div>
               </div>
               <div className="rounded-lg border border-gray-200 bg-white max-h-72 overflow-y-auto divide-y divide-gray-100">
                 {loading ? (
@@ -358,7 +398,7 @@ export default function AdminBulkTasksPage() {
                   </div>
                 ) : ventures.length === 0 ? (
                   <div className="p-4 text-center text-sm text-gray-400">
-                    אין מיזמים עדיין
+                    אין מיזמים במחזור שנבחר
                   </div>
                 ) : (
                   ventures.map((v) => {

@@ -23,7 +23,7 @@ export default async function AdminDemoDayJudgesPage() {
 
   const { data: cohort } = await admin
     .from("cohorts")
-    .select("id, name")
+    .select("id, name, demo_day_judging_open")
     .eq("is_active", true)
     .maybeSingle();
 
@@ -81,7 +81,10 @@ export default async function AdminDemoDayJudgesPage() {
         <p className="text-sm text-gray-600 mt-1">
           {cohort ? `מחזור ${cohort.name} · ` : ""}
           {rows.length} כרטיסי ניקוד · כל מיזם רואה בפורטל את הציון הממוצע,
-          הדירוג ופירוט הקריטריונים שלו בלבד — ללא שמות שופטים. השיפוט סגור.
+          הדירוג ופירוט הקריטריונים שלו בלבד — ללא שמות שופטים.{" "}
+          {cohort?.demo_day_judging_open
+            ? "השיפוט פתוח (נסגר בעמוד המחזורים)."
+            : "השיפוט סגור (נפתח בעמוד המחזורים)."}
         </p>
       </div>
 

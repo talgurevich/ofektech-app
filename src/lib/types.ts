@@ -6,6 +6,8 @@ export interface Cohort {
   id: string;
   name: string;
   is_active: boolean;
+  ending_checkin_open: boolean;
+  demo_day_judging_open: boolean;
   created_at: string;
 }
 

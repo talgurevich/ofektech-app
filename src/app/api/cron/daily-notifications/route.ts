@@ -30,17 +30,37 @@ export async function GET(request: Request) {
     link: string | null;
   }> = [];
 
+  // Reminders only go to the running cohort. Alumni keep their access but
+  // shouldn't be nagged about check-ins and tasks for a programme that ended.
+  const { data: cohort } = await supabase
+    .from("cohorts")
+    .select("id")
+    .eq("is_active", true)
+    .maybeSingle();
+
+  if (!cohort) {
+    return NextResponse.json({ success: true, count: 0, reason: "no active cohort" });
+  }
+
+  const { data: cohortVentures } = await supabase
+    .from("ventures")
+    .select("id")
+    .eq("cohort_id", cohort.id);
+  const cohortVentureIds = new Set((cohortVentures ?? []).map((v) => v.id));
+
   // 1. Lecture passed yesterday -> notify candidates to fill feedback
   const { data: passedLectures } = await supabase
     .from("lectures")
     .select("id, title")
+    .eq("cohort_id", cohort.id)
     .eq("scheduled_date", yesterday);
 
   if (passedLectures && passedLectures.length > 0) {
     const { data: candidates } = await supabase
       .from("profiles")
       .select("id")
-      .eq("role", "candidate");
+      .eq("role", "candidate")
+      .eq("cohort_id", cohort.id);
 
     if (candidates) {
       for (const lecture of passedLectures) {
@@ -73,6 +93,7 @@ export async function GET(request: Request) {
     .from("profiles")
     .select("id")
     .eq("role", "candidate")
+    .eq("cohort_id", cohort.id)
     .lte("created_at", threeDaysAgo);
 
   if (newCandidates) {
@@ -114,6 +135,7 @@ export async function GET(request: Request) {
     .from("profiles")
     .select("id, venture_id")
     .eq("role", "candidate")
+    .eq("cohort_id", cohort.id)
     .lte("created_at", fiveDaysAgo);
 
   if (olderCandidates) {
@@ -155,6 +177,7 @@ export async function GET(request: Request) {
     .from("profiles")
     .select("id, venture_id")
     .eq("role", "candidate")
+    .eq("cohort_id", cohort.id)
     .lte("created_at", sevenDaysAgo);
 
   if (weekOldCandidates) {
@@ -216,6 +239,7 @@ export async function GET(request: Request) {
     const notifiedVentures = new Set<string>();
 
     for (const row of overdueTasks) {
+      if (!cohortVentureIds.has(row.venture_id)) continue;
       const data = (row.data || {}) as Record<string, unknown>;
       if (data.done === true) continue;
       if (notifiedVentures.has(row.venture_id)) continue;

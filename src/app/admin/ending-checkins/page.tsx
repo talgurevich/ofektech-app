@@ -9,17 +9,27 @@ import {
   pilotLabel,
   prototypeLabel,
 } from "@/lib/ending-checkin";
+import { resolveCohortFilter } from "@/lib/cohort-filter";
+import { AdminCohortFilter } from "@/components/admin-cohort-filter";
 
-export default async function AdminEndingCheckinsPage() {
+export default async function AdminEndingCheckinsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cohort?: string }>;
+}) {
   const supabase = await createClient();
+  const filter = await resolveCohortFilter(supabase, (await searchParams).cohort);
 
-  const { data: checkins } = await supabase
+  // `!inner` so the cohort filter on the embedded candidate drops the row.
+  let query = supabase
     .from("checkins")
     .select(
-      "*, candidate:profiles!checkins_candidate_id_fkey(full_name, email, venture:ventures(name))"
+      "*, candidate:profiles!checkins_candidate_id_fkey!inner(full_name, email, cohort_id, venture:ventures(name))"
     )
     .eq("type", "ending")
     .order("submitted_at", { ascending: false });
+  if (filter.cohortId) query = query.eq("candidate.cohort_id", filter.cohortId);
+  const { data: checkins } = await query;
 
   const rows = checkins || [];
   const withPrototype = rows.filter((c) => c.has_prototype && c.has_prototype !== "no").length;
@@ -32,14 +42,17 @@ export default async function AdminEndingCheckinsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <ClipboardCheck className="size-6 text-[#1a2744]" />
-        <h1 className="text-2xl font-bold text-[#1a2744]">שאלוני סיכום</h1>
-        <Badge variant="secondary">{rows.length}</Badge>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <ClipboardCheck className="size-6 text-[#1a2744]" />
+          <h1 className="text-2xl font-bold text-[#1a2744]">שאלוני סיכום</h1>
+          <Badge variant="secondary">{rows.length}</Badge>
+        </div>
+        <AdminCohortFilter cohorts={filter.cohorts} selected={filter.selected} />
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-gray-500">אין שאלוני סיכום עדיין</p>
+        <p className="text-gray-500">אין שאלוני סיכום במחזור שנבחר</p>
       ) : (
         <>
           {/* Summary stats */}

@@ -5,19 +5,35 @@ import {
   PreDemoFeedbackVentureCard,
   type PreDemoFeedbackRow,
 } from "@/components/pre-demo-feedback-venture-card";
+import { resolveCohortFilter } from "@/lib/cohort-filter";
+import { AdminCohortFilter } from "@/components/admin-cohort-filter";
 
-export default async function AdminPreDemoFeedbackPage() {
+export default async function AdminPreDemoFeedbackPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cohort?: string }>;
+}) {
   const supabase = await createClient();
+  const filter = await resolveCohortFilter(supabase, (await searchParams).cohort);
+
+  let venturesQuery = supabase.from("ventures").select("id, name").order("name");
+  if (filter.cohortId) venturesQuery = venturesQuery.eq("cohort_id", filter.cohortId);
 
   const [{ data: rowsRaw }, { data: ventures }] = await Promise.all([
     supabase
       .from("pre_demo_feedback")
       .select("*")
       .order("created_at", { ascending: false }),
-    supabase.from("ventures").select("id, name").order("name"),
+    venturesQuery,
   ]);
 
-  const rows = (rowsRaw ?? []) as PreDemoFeedbackRow[];
+  // Feedback is grouped under the (cohort-filtered) venture list below, so
+  // rows for other cohorts' ventures simply never get rendered; only the total
+  // in the header needs narrowing.
+  const ventureIds = new Set((ventures ?? []).map((v) => v.id));
+  const rows = ((rowsRaw ?? []) as PreDemoFeedbackRow[]).filter((r) =>
+    ventureIds.has(r.venture_id)
+  );
 
   const byVenture = new Map<string, PreDemoFeedbackRow[]>();
   for (const r of rows) {
@@ -43,6 +59,7 @@ export default async function AdminPreDemoFeedbackPage() {
             משובים שנאספו דרך הקישור הפתוח ({rows.length} סה"כ)
           </p>
         </div>
+        <AdminCohortFilter cohorts={filter.cohorts} selected={filter.selected} />
         <Card className="min-w-0">
           <CardContent className="py-3 px-4 flex items-center gap-3">
             <span className="text-xs text-gray-500 whitespace-nowrap">
@@ -57,7 +74,7 @@ export default async function AdminPreDemoFeedbackPage() {
       </div>
 
       {ventureList.length === 0 ? (
-        <p className="text-gray-500 text-sm">אין מיזמים.</p>
+        <p className="text-gray-500 text-sm">אין מיזמים במחזור שנבחר.</p>
       ) : (
         <div className="space-y-6">
           {ventureList.map((v) => (

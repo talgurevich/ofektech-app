@@ -2,7 +2,8 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { useEffect, useState } from "react";
-import type { Profile, Venture } from "@/lib/types";
+import type { Cohort, Profile, Venture } from "@/lib/types";
+import { ALL_COHORTS } from "@/lib/cohort-filter";
 import {
   Card,
   CardContent,
@@ -27,6 +28,9 @@ export default function AdminAssignmentsPage() {
   const [mentors, setMentors] = useState<Profile[]>([]);
   const [ventures, setVentures] = useState<(Venture & { memberCount: number })[]>([]);
   const [assignments, setAssignments] = useState<AssignmentWithJoins[]>([]);
+  const [cohorts, setCohorts] = useState<Cohort[]>([]);
+  // "" until cohorts load, then the active cohort id (or ALL_COHORTS).
+  const [filterCohortId, setFilterCohortId] = useState("");
   const [selectedMentor, setSelectedMentor] = useState("");
   const [selectedVenture, setSelectedVenture] = useState("");
   const [loading, setLoading] = useState(false);
@@ -41,6 +45,7 @@ export default function AdminAssignmentsPage() {
       { data: mentorData },
       { data: ventureData },
       { data: assignmentData },
+      { data: cohortData },
     ] = await Promise.all([
       supabase
         .from("profiles")
@@ -57,10 +62,17 @@ export default function AdminAssignmentsPage() {
           "*, venture:ventures(id, name, description), mentor:profiles!mentor_assignments_mentor_id_fkey(id, full_name, email)"
         )
         .order("assigned_at", { ascending: false }),
+      supabase.from("cohorts").select("*").order("created_at"),
     ]);
 
     if (mentorData) setMentors(mentorData);
     if (assignmentData) setAssignments(assignmentData as AssignmentWithJoins[]);
+    if (cohortData) {
+      setCohorts(cohortData);
+      setFilterCohortId(
+        (prev) => prev || cohortData.find((c) => c.is_active)?.id || ALL_COHORTS
+      );
+    }
 
     if (ventureData) {
       // Get member counts
@@ -138,6 +150,17 @@ export default function AdminAssignmentsPage() {
     loadData();
   }
 
+  // Scope ventures (and therefore assignments) to the selected cohort. Mentors
+  // aren't cohort-bound — the same people often return — so they all stay.
+  const visibleVentures =
+    filterCohortId === ALL_COHORTS
+      ? ventures
+      : ventures.filter((v) => v.cohort_id === filterCohortId);
+  const visibleVentureIds = new Set(visibleVentures.map((v) => v.id));
+  const visibleAssignments = assignments.filter((a) =>
+    visibleVentureIds.has(a.venture_id)
+  );
+
   // Group assignments by mentor
   const assignmentsByMentor = new Map<
     string,
@@ -146,7 +169,7 @@ export default function AdminAssignmentsPage() {
   mentors.forEach((m) => {
     assignmentsByMentor.set(m.id, { mentor: m, assignments: [] });
   });
-  assignments.forEach((a) => {
+  visibleAssignments.forEach((a) => {
     const group = assignmentsByMentor.get(a.mentor_id);
     if (group) {
       group.assignments.push(a);
@@ -154,21 +177,42 @@ export default function AdminAssignmentsPage() {
   });
 
   // Find unassigned ventures
-  const assignedVentureIds = new Set(assignments.map((a) => a.venture_id));
-  const unassignedVentures = ventures.filter(
+  const assignedVentureIds = new Set(visibleAssignments.map((a) => a.venture_id));
+  const unassignedVentures = visibleVentures.filter(
     (v) => !assignedVentureIds.has(v.id)
   );
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-[#1a2744] flex items-center gap-2">
-          <UserCheck className="size-6" />
-          שיבוץ מנטורים
-        </h1>
-        <p className="text-sm text-gray-500 mt-1">
-          שיבוץ מיזמים למנטורים -- כל מנטור יכול לראות רק את המיזמים המשובצים אליו
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-[#1a2744] flex items-center gap-2">
+            <UserCheck className="size-6" />
+            שיבוץ מנטורים
+          </h1>
+          <p className="text-sm text-gray-500 mt-1">
+            שיבוץ מיזמים למנטורים -- כל מנטור יכול לראות רק את המיזמים המשובצים אליו
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <label className="text-xs text-gray-500">מחזור:</label>
+          <select
+            value={filterCohortId}
+            onChange={(e) => {
+              setFilterCohortId(e.target.value);
+              setSelectedVenture("");
+            }}
+            className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+          >
+            {cohorts.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+                {c.is_active ? " · פעיל" : ""}
+              </option>
+            ))}
+            <option value={ALL_COHORTS}>כל המחזורים</option>
+          </select>
+        </div>
       </div>
 
       {/* Assign form */}
@@ -222,7 +266,7 @@ export default function AdminAssignmentsPage() {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
               >
                 <option value="">בחר מיזם</option>
-                {ventures.map((v) => (
+                {visibleVentures.map((v) => (
                   <option key={v.id} value={v.id}>
                     {v.name} ({v.memberCount} חברים)
                   </option>

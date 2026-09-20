@@ -8,6 +8,8 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Mic2, Users, MessageSquare } from "lucide-react";
+import { resolveCohortFilter } from "@/lib/cohort-filter";
+import { AdminCohortFilter } from "@/components/admin-cohort-filter";
 
 const RATING_LABELS: Record<number, { label: string; bg: string }> = {
   1: { label: "נמוך", bg: "bg-red-100 text-red-700" },
@@ -25,24 +27,45 @@ const RATING_KEYS = [
   { key: "rating_followthrough", label: "יישום" },
 ];
 
-export default async function AdminFeedbackPage() {
+export default async function AdminFeedbackPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cohort?: string }>;
+}) {
   const supabase = await createClient();
+  const filter = await resolveCohortFilter(supabase, (await searchParams).cohort);
 
-  const { data: lectureFeedback } = await supabase
+  // Lecture feedback belongs to the lecture's cohort; session feedback to the
+  // venture's. `!inner` on the embedded rows makes the cohort filter drop rows.
+  let lectureQuery = supabase
     .from("lecture_feedback")
-    .select("*, lecture:lectures(title, scheduled_date)")
+    .select("*, lecture:lectures!inner(title, scheduled_date, cohort_id)")
     .order("submitted_at", { ascending: false });
+  if (filter.cohortId) {
+    lectureQuery = lectureQuery.eq("lecture.cohort_id", filter.cohortId);
+  }
 
-  const { data: sessionFeedback } = await supabase
+  let sessionQuery = supabase
     .from("session_feedback")
     .select(
-      "*, session:mentor_sessions(session_date, venture:ventures(name), mentor:profiles!mentor_sessions_mentor_id_fkey(full_name)), submitter:profiles!session_feedback_submitted_by_fkey(full_name, email)"
+      "*, session:mentor_sessions!inner(session_date, venture:ventures!inner(name, cohort_id), mentor:profiles!mentor_sessions_mentor_id_fkey(full_name)), submitter:profiles!session_feedback_submitted_by_fkey(full_name, email)"
     )
     .order("submitted_at", { ascending: false });
+  if (filter.cohortId) {
+    sessionQuery = sessionQuery.eq("session.venture.cohort_id", filter.cohortId);
+  }
+
+  const [{ data: lectureFeedback }, { data: sessionFeedback }] = await Promise.all([
+    lectureQuery,
+    sessionQuery,
+  ]);
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-[#1a2744]">כל המשובים</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-[#1a2744]">כל המשובים</h1>
+        <AdminCohortFilter cohorts={filter.cohorts} selected={filter.selected} />
+      </div>
 
       {/* Session Feedback */}
       <section>

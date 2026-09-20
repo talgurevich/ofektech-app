@@ -15,8 +15,19 @@ export type VentureWithMembers = {
 export default async function PreDemoFeedbackPage() {
   const supabase = await createClient();
 
+  // The open link is for the running cohort's Pre Demo Day only.
+  const { data: cohort } = await supabase
+    .from("cohorts")
+    .select("id")
+    .eq("is_active", true)
+    .maybeSingle();
+
   const [{ data: ventures }, { data: members }] = await Promise.all([
-    supabase.from("ventures").select("id, name").order("name"),
+    supabase
+      .from("ventures")
+      .select("id, name")
+      .eq("cohort_id", cohort?.id ?? "00000000-0000-0000-0000-000000000000")
+      .order("name"),
     supabase
       .from("profiles")
       .select("full_name, venture_id")

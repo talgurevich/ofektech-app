@@ -9,12 +9,23 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { GraduationCap, Check, Plus, Users, Briefcase, Mic2 } from "lucide-react";
+import {
+  GraduationCap,
+  Check,
+  Plus,
+  Users,
+  Briefcase,
+  Mic2,
+  ClipboardCheck,
+  Trophy,
+} from "lucide-react";
 
-async function createCohortAction(formData: FormData) {
-  "use server";
-  const name = String(formData.get("name") || "").trim();
-  if (!name) return;
+// Per-cohort programme phase switches. Both default to off on a new cohort;
+// the admin flips them when the cohort reaches that point of the programme.
+const PHASE_FLAGS = ["ending_checkin_open", "demo_day_judging_open"] as const;
+type PhaseFlag = (typeof PHASE_FLAGS)[number];
+
+async function requireAdmin() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -24,6 +35,14 @@ async function createCohortAction(formData: FormData) {
     .eq("id", user.id)
     .single();
   if (profile?.role !== "admin") redirect("/");
+  return supabase;
+}
+
+async function createCohortAction(formData: FormData) {
+  "use server";
+  const name = String(formData.get("name") || "").trim();
+  if (!name) return;
+  const supabase = await requireAdmin();
   await supabase.from("cohorts").insert({ name, is_active: false });
   revalidatePath("/admin/cohorts");
 }
@@ -32,15 +51,7 @@ async function activateCohortAction(formData: FormData) {
   "use server";
   const id = String(formData.get("id") || "");
   if (!id) return;
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-  if (profile?.role !== "admin") redirect("/");
+  const supabase = await requireAdmin();
 
   // Turn off the currently active cohort first so the partial unique index
   // doesn't reject the new one. Admin policy allows the update.
@@ -53,6 +64,60 @@ async function activateCohortAction(formData: FormData) {
     .update({ is_active: true })
     .eq("id", id);
   revalidatePath("/admin/cohorts");
+}
+
+async function togglePhaseFlagAction(formData: FormData) {
+  "use server";
+  const id = String(formData.get("id") || "");
+  const flag = String(formData.get("flag") || "") as PhaseFlag;
+  const next = formData.get("value") === "true";
+  if (!id || !PHASE_FLAGS.includes(flag)) return;
+  const supabase = await requireAdmin();
+  await supabase.from("cohorts").update({ [flag]: next }).eq("id", id);
+  revalidatePath("/admin/cohorts");
+  // These flags gate what candidates and judges see elsewhere.
+  revalidatePath("/");
+  revalidatePath("/demo-day-judges");
+}
+
+function PhaseToggle({
+  cohortId,
+  flag,
+  value,
+  label,
+  icon: Icon,
+}: {
+  cohortId: string;
+  flag: PhaseFlag;
+  value: boolean;
+  label: string;
+  icon: typeof ClipboardCheck;
+}) {
+  return (
+    <form action={togglePhaseFlagAction}>
+      <input type="hidden" name="id" value={cohortId} />
+      <input type="hidden" name="flag" value={flag} />
+      <input type="hidden" name="value" value={value ? "false" : "true"} />
+      <button
+        type="submit"
+        title={value ? "לחצו לסגירה" : "לחצו לפתיחה"}
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+          value
+            ? "border-[#22c55e]/40 bg-[#22c55e]/10 text-[#16a34a] hover:bg-[#22c55e]/20"
+            : "border-gray-200 bg-white text-gray-500 hover:bg-gray-50"
+        }`}
+      >
+        <Icon className="size-3" />
+        {label}
+        <span
+          className={`mr-0.5 inline-block size-1.5 rounded-full ${
+            value ? "bg-[#22c55e]" : "bg-gray-300"
+          }`}
+        />
+        {value ? "פתוח" : "סגור"}
+      </button>
+    </form>
+  );
 }
 
 export default async function AdminCohortsPage() {
@@ -141,6 +206,8 @@ export default async function AdminCohortsPage() {
           </form>
           <p className="text-[11px] text-gray-400 mt-2">
             מחזור נוצר לא-פעיל. כדי להפוך אותו לברירת המחדל, לחצו "הפוך לפעיל".
+            שאלון הסיכום ושיפוט ה-Demo Day סגורים כברירת מחדל — פותחים אותם
+            כשהמחזור מגיע לשלב הזה.
           </p>
         </CardContent>
       </Card>
@@ -188,6 +255,22 @@ export default async function AdminCohortsPage() {
                         <span className="text-gray-400">
                           · נוצר {formatDate(c.created_at)}
                         </span>
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <PhaseToggle
+                          cohortId={c.id}
+                          flag="ending_checkin_open"
+                          value={!!c.ending_checkin_open}
+                          label="שאלון סיכום"
+                          icon={ClipboardCheck}
+                        />
+                        <PhaseToggle
+                          cohortId={c.id}
+                          flag="demo_day_judging_open"
+                          value={!!c.demo_day_judging_open}
+                          label="שיפוט Demo Day"
+                          icon={Trophy}
+                        />
                       </div>
                     </div>
                   </div>

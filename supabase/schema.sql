@@ -12,6 +12,9 @@ create table cohorts (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   is_active boolean not null default true,
+  -- Programme phase flags, toggled from /admin/cohorts.
+  ending_checkin_open boolean not null default false,
+  demo_day_judging_open boolean not null default false,
   created_at timestamptz not null default now()
 );
 

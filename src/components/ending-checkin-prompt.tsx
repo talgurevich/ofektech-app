@@ -18,7 +18,8 @@ export const ENDING_DISMISS_KEY = "ending-checkin-dismissed";
 
 /**
  * Returns whether the ending (summary) questionnaire is still pending for the
- * current user: a candidate in the active cohort with no `ending` checkin.
+ * current user: a candidate whose cohort has the questionnaire open (toggled
+ * from /admin/cohorts near the end of the programme) and no `ending` checkin.
  */
 export async function isEndingCheckinPending(
   supabase: ReturnType<typeof createClient>
@@ -30,14 +31,19 @@ export async function isEndingCheckinPending(
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, cohort_id, cohort:cohorts(is_active)")
+    .select("role, cohort_id, cohort:cohorts(ending_checkin_open)")
     .eq("id", user.id)
     .single();
 
   if (!profile || profile.role !== "candidate") return false;
-  const cohort = profile.cohort as { is_active: boolean } | { is_active: boolean }[] | null;
-  const isActive = Array.isArray(cohort) ? cohort[0]?.is_active : cohort?.is_active;
-  if (!isActive) return false;
+  const cohort = profile.cohort as
+    | { ending_checkin_open: boolean }
+    | { ending_checkin_open: boolean }[]
+    | null;
+  const isOpen = Array.isArray(cohort)
+    ? cohort[0]?.ending_checkin_open
+    : cohort?.ending_checkin_open;
+  if (!isOpen) return false;
 
   const { data: checkin } = await supabase
     .from("checkins")

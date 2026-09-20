@@ -6,7 +6,6 @@ import {
   ratingColumn,
   type DemoDayTopicKey,
 } from "@/lib/demo-day-topics";
-import { DEMO_DAY_JUDGING_CLOSED } from "@/lib/demo-day-judging";
 
 // Public endpoint: the judges' link has no login, so everything is validated here
 // and written with the service-role client (demo_day_scores has RLS on and no
@@ -17,10 +16,6 @@ function bad(msg: string, status = 400) {
 }
 
 export async function POST(request: Request) {
-  if (DEMO_DAY_JUDGING_CLOSED) {
-    return bad("השיפוט הסתיים ולא ניתן לשלוח או לעדכן ציונים", 410);
-  }
-
   let payload: unknown;
   try {
     payload = await request.json();
@@ -57,11 +52,18 @@ export async function POST(request: Request) {
   // a tampered venture_id can't drop a scorecard onto an old cohort's venture.
   const { data: cohort } = await admin
     .from("cohorts")
-    .select("id")
+    .select("id, demo_day_judging_open")
     .eq("is_active", true)
     .maybeSingle();
 
   if (!cohort) return bad("אין מחזור פעיל", 409);
+
+  // Judging is opened/closed per cohort from /admin/cohorts. This is the check
+  // that actually protects the results: a judge with the form still open in a
+  // tab from the event can't submit a late or edited score once it's closed.
+  if (!cohort.demo_day_judging_open) {
+    return bad("השיפוט הסתיים ולא ניתן לשלוח או לעדכן ציונים", 410);
+  }
 
   const { data: venture } = await admin
     .from("ventures")
