@@ -16,7 +16,9 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname === "/api/pre-demo-feedback" ||
     request.nextUrl.pathname.startsWith("/demo-day-judges") ||
     request.nextUrl.pathname === "/api/demo-day-judges" ||
-    request.nextUrl.pathname === "/demoday-2026"
+    request.nextUrl.pathname === "/demoday-2026" ||
+    // Gated by its own shared passcode, not a portal login.
+    request.nextUrl.pathname.startsWith("/candidates-filtering")
   ) {
     return NextResponse.next({ request });
   }
