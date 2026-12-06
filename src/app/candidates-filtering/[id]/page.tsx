@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { extractUrl, hasAccess, loadCandidates, type QA } from "@/lib/candidates-filtering";
 import { PasscodeGate } from "../gate";
-import { StatusBadge } from "../list";
 
 export const dynamic = "force-dynamic";
 
@@ -71,13 +70,8 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
 
       {/* Header */}
       <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-gray-400">מועמד #{c.id}</p>
-            <h1 className="text-2xl font-bold leading-tight text-[#1a2744]">{c.name}</h1>
-          </div>
-          <StatusBadge status={c.stageA.status} />
-        </div>
+        <p className="text-xs font-semibold text-gray-400">מועמד #{c.id}</p>
+        <h1 className="text-2xl font-bold leading-tight text-[#1a2744]">{c.name}</h1>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-500">
           {c.city && (
             <span className="inline-flex items-center gap-1">

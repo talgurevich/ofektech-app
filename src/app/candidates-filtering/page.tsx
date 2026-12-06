@@ -21,7 +21,6 @@ export default async function CandidatesFilteringPage() {
     name: c.name,
     city: c.city,
     venture: c.stageA.venture,
-    status: c.stageA.status,
     hasPartner: c.hasPartner.startsWith("כן"),
   }));
 

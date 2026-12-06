@@ -9,24 +9,8 @@ export type CandidateListItem = {
   name: string;
   city: string;
   venture: string;
-  status: string;
   hasPartner: boolean;
 };
-
-export function StatusBadge({ status }: { status: string }) {
-  const tone =
-    status === "התקבל"
-      ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20"
-      : status.includes("נדח") || status.includes("לא")
-        ? "bg-red-50 text-red-700 ring-red-600/20"
-        : "bg-amber-50 text-amber-700 ring-amber-600/20";
-  if (!status) return null;
-  return (
-    <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${tone}`}>
-      {status}
-    </span>
-  );
-}
 
 export function CandidateList({ items }: { items: CandidateListItem[] }) {
   const [q, setQ] = useState("");
@@ -62,10 +46,7 @@ export function CandidateList({ items }: { items: CandidateListItem[] }) {
                 {c.id}
               </span>
               <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-semibold text-[#1a2744] leading-snug">{c.name}</h2>
-                  <StatusBadge status={c.status} />
-                </div>
+                <h2 className="font-semibold text-[#1a2744] leading-snug">{c.name}</h2>
                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                   {c.city && (
                     <span className="inline-flex items-center gap-1">
