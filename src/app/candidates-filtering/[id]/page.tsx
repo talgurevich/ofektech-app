@@ -120,7 +120,6 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
           {[
             { q: "תחום המיזם / רעיון מרכזי", a: c.stageA.venture },
             { q: "מאפיין היזם ורקע", a: c.stageA.profile },
-            { q: "דגשים לליווי / הערות בדיקה", a: c.stageA.notes },
           ].map((item) => (
             <div key={item.q}>
               <dt className="text-sm font-semibold text-[#1a2744]">{item.q}</dt>

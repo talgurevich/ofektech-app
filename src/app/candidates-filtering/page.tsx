@@ -34,17 +34,6 @@ export default async function CandidatesFilteringPage() {
         </p>
       </header>
 
-      {data.cohortInsights && (
-        <details className="group mb-6 rounded-2xl border border-gray-200 bg-white">
-          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 sm:px-5 font-semibold text-[#1a2744]">
-            תובנות רוחב על המועמדים
-            <span className="text-gray-400 transition group-open:rotate-180">▾</span>
-          </summary>
-          <div className="whitespace-pre-wrap border-t border-gray-100 px-4 py-4 sm:px-5 text-[15px] leading-7 text-gray-700">
-            {data.cohortInsights}
-          </div>
-        </details>
-      )}
 
       <CandidateList items={items} />
     </main>

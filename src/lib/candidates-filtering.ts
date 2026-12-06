@@ -21,14 +21,13 @@ export type Candidate = {
   program: string;
   social: string;
   hasPartner: string;
-  stageA: { venture: string; profile: string; notes: string; status: string };
+  stageA: { venture: string; profile: string; status: string };
   sections: { about: QA[]; venture: QA[]; team: QA[]; extra: QA[] };
 };
 
 export type CandidatesData = {
   title: string;
   generatedAt: string;
-  cohortInsights: string;
   candidates: Candidate[];
 };
 
