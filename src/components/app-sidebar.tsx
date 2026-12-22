@@ -233,7 +233,7 @@ function SidebarNav({ groups }: { groups: NavGroup[] }) {
                       className={cn(
                         "relative h-10 gap-3 rounded-xl px-3 text-start text-[0.9375rem] text-sidebar-foreground transition-colors",
                         active &&
-                          "bg-white font-semibold text-ink shadow-[0_1px_2px_rgb(26_39_68/0.08)] hover:bg-white before:absolute before:inset-y-2.5 before:start-0 before:w-[3px] before:rounded-full before:bg-brand"
+                          "bg-white font-semibold text-ink shadow-[0_1px_2px_rgb(26_39_68/0.08)] hover:bg-white data-active:bg-white data-active:font-semibold before:absolute before:inset-y-2.5 before:start-0 before:w-[3px] before:rounded-full before:bg-brand"
                       )}
                     >
                       <NavIcon
