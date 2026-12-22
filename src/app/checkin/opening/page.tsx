@@ -126,7 +126,7 @@ export default function OpeningCheckinPage() {
     <main className="max-w-xl mx-auto p-4 md:p-8 w-full">
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-ink">צ׳ק-אין פתיחה</h1>
+        <h1 className="text-2xl font-bold text-[#1a2744]">צ׳ק-אין פתיחה</h1>
         <p className="text-sm text-gray-500 mt-1">
           {STEPS[step].title} — שלב {step + 1} מתוך {STEPS.length}
         </p>
@@ -139,7 +139,7 @@ export default function OpeningCheckinPage() {
             key={s.id}
             onClick={() => setStep(i)}
             className={`h-1.5 flex-1 rounded-full transition-all ${
-              i <= step ? "bg-brand" : "bg-gray-200"
+              i <= step ? "bg-[#22c55e]" : "bg-gray-200"
             }`}
           />
         ))}
@@ -161,9 +161,9 @@ export default function OpeningCheckinPage() {
         >
           {/* Step 0: Venture */}
           {step === 0 && (
-            <Card>
+            <Card className="border-0 shadow-sm">
               <CardContent className="pt-0 space-y-5">
-                <p className="text-lg font-semibold text-ink">
+                <p className="text-lg font-semibold text-[#1a2744]">
                   ספרו לנו על המיזם שלכם
                 </p>
                 <div>
@@ -174,7 +174,7 @@ export default function OpeningCheckinPage() {
                     type="text"
                     value={formData.venture_name}
                     onChange={(e) => updateField("venture_name", e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:border-transparent"
                     placeholder="שם המיזם או תיאור קצר של הרעיון"
                   />
                 </div>
@@ -190,7 +190,7 @@ export default function OpeningCheckinPage() {
                         onClick={() => updateField("venture_stage", opt.value)}
                         className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
                           formData.venture_stage === opt.value
-                            ? "bg-brand/15 text-brand-ink ring-2 ring-brand/30"
+                            ? "bg-[#22c55e]/15 text-[#22c55e] ring-2 ring-[#22c55e]/30"
                             : "bg-gray-50 text-gray-500 hover:bg-gray-100"
                         }`}
                       >
@@ -205,9 +205,9 @@ export default function OpeningCheckinPage() {
 
           {/* Step 1: Expectations */}
           {step === 1 && (
-            <Card>
+            <Card className="border-0 shadow-sm">
               <CardContent className="pt-0 space-y-5">
-                <p className="text-lg font-semibold text-ink">
+                <p className="text-lg font-semibold text-[#1a2744]">
                   ציפיות ויעדים
                 </p>
                 <div>
@@ -218,7 +218,7 @@ export default function OpeningCheckinPage() {
                     value={formData.expectations}
                     onChange={(e) => updateField("expectations", e.target.value)}
                     rows={3}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:border-transparent"
                     placeholder="מה את/ה מצפה לקבל מהתוכנית?"
                   />
                 </div>
@@ -234,7 +234,7 @@ export default function OpeningCheckinPage() {
                         onClick={() => toggleOutcome(opt.value)}
                         className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
                           formData.most_important_outcome.includes(opt.value)
-                            ? "bg-brand/15 text-brand-ink ring-2 ring-brand/30"
+                            ? "bg-[#22c55e]/15 text-[#22c55e] ring-2 ring-[#22c55e]/30"
                             : "bg-gray-50 text-gray-500 hover:bg-gray-100"
                         }`}
                       >
@@ -251,7 +251,7 @@ export default function OpeningCheckinPage() {
                     value={formData.main_goal_3m}
                     onChange={(e) => updateField("main_goal_3m", e.target.value)}
                     rows={2}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:border-transparent"
                     placeholder="מה תרצה/י להשיג עד סוף התוכנית?"
                   />
                 </div>
@@ -261,9 +261,9 @@ export default function OpeningCheckinPage() {
 
           {/* Step 2: Mood */}
           {step === 2 && (
-            <Card>
+            <Card className="border-0 shadow-sm">
               <CardContent className="pt-0 space-y-5">
-                <p className="text-lg font-semibold text-ink">
+                <p className="text-lg font-semibold text-[#1a2744]">
                   איך את/ה מרגיש/ה?
                 </p>
                 <div>
@@ -295,7 +295,7 @@ export default function OpeningCheckinPage() {
                     value={formData.concerns}
                     onChange={(e) => updateField("concerns", e.target.value)}
                     rows={2}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:border-transparent"
                     placeholder="חששות, שאלות, אי-ודאויות..."
                   />
                 </div>
@@ -307,7 +307,7 @@ export default function OpeningCheckinPage() {
                     value={formData.team_notes}
                     onChange={(e) => updateField("team_notes", e.target.value)}
                     rows={2}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:border-transparent"
                     placeholder="משהו שחשוב לך שנדע..."
                   />
                 </div>
@@ -331,7 +331,7 @@ export default function OpeningCheckinPage() {
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground bg-primary hover:bg-ink-deep disabled:opacity-50 transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#22c55e] hover:bg-[#16a34a] disabled:opacity-50 transition-colors shadow-sm"
           >
             {loading ? "שומר..." : "שלח צ׳ק-אין"}
             <Send className="size-4" />
@@ -339,7 +339,7 @@ export default function OpeningCheckinPage() {
         ) : (
           <button
             onClick={() => setStep(step + 1)}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-ink hover:bg-ink/90 transition-colors shadow-sm"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#1a2744] hover:bg-[#1a2744]/90 transition-colors shadow-sm"
           >
             הבא
             <ArrowLeft className="size-4" />

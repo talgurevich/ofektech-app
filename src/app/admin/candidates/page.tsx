@@ -101,8 +101,8 @@ export default function AdminCandidatesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <GraduationCap className="size-6 text-ink" />
-          <h1 className="text-2xl font-bold text-ink">חניכים</h1>
+          <GraduationCap className="size-6 text-[#1a2744]" />
+          <h1 className="text-2xl font-bold text-[#1a2744]">חניכים</h1>
           <Badge variant="secondary">{candidates.length}</Badge>
         </div>
         <div className="flex items-center gap-2">
@@ -110,7 +110,7 @@ export default function AdminCandidatesPage() {
           <select
             value={filterCohortId}
             onChange={(e) => setFilterCohortId(e.target.value)}
-            className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+            className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
           >
             <option value="">כל המחזורים</option>
             {cohorts.map((c) => (
@@ -135,11 +135,11 @@ export default function AdminCandidatesPage() {
           <div key={group.key} className="space-y-3">
             {showGroupHeaders && (
               <div className="flex items-center gap-2 border-b border-gray-100 pb-2">
-                <span className="text-sm font-semibold text-ink">
+                <span className="text-sm font-semibold text-[#1a2744]">
                   {group.title}
                 </span>
                 {group.isActive && (
-                  <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px]">
+                  <Badge className="bg-[#22c55e]/10 text-[#22c55e] border-0 text-[10px]">
                     פעיל
                   </Badge>
                 )}
@@ -155,7 +155,7 @@ export default function AdminCandidatesPage() {
                 const ventureName = c.venture?.name;
 
                 return (
-                  <Card key={c.id}>
+                  <Card key={c.id} className="border-0 shadow-sm">
                     <CardContent className="flex items-center justify-between pt-0">
                       <div className="flex items-center gap-3">
                         <ProfileAvatar
@@ -166,7 +166,7 @@ export default function AdminCandidatesPage() {
                           tone="green"
                         />
                         <div>
-                          <p className="text-sm font-medium text-ink">
+                          <p className="text-sm font-medium text-[#1a2744]">
                             {c.full_name || "---"}
                           </p>
                           <p className="text-xs text-gray-500" dir="ltr">
@@ -175,14 +175,14 @@ export default function AdminCandidatesPage() {
                           <div className="flex items-center gap-1.5 mt-1">
                             {cohortName && (
                               <Badge
-                                className="text-[10px] bg-brand/10 text-brand-ink border-0"
+                                className="text-[10px] bg-[#22c55e]/10 text-[#22c55e] border-0"
                               >
                                 {cohortName}
                               </Badge>
                             )}
                             {ventureName && (
                               <Badge
-                                className="text-[10px] bg-ink/10 text-ink border-0 gap-0.5"
+                                className="text-[10px] bg-[#1a2744]/10 text-[#1a2744] border-0 gap-0.5"
                               >
                                 <Briefcase className="size-2.5" />
                                 {ventureName}
@@ -193,7 +193,7 @@ export default function AdminCandidatesPage() {
                       </div>
                       <Link
                         href={`/admin/candidates/${c.id}`}
-                        className="inline-flex items-center gap-1 rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-ink/90 transition-colors"
+                        className="inline-flex items-center gap-1 rounded-md bg-[#1a2744] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1a2744]/90 transition-colors"
                       >
                         <Eye className="size-3.5" />
                         צפייה

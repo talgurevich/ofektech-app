@@ -63,15 +63,15 @@ export default async function AdminFeedbackPage({
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-ink">כל המשובים</h1>
+        <h1 className="text-2xl font-bold text-[#1a2744]">כל המשובים</h1>
         <AdminCohortFilter cohorts={filter.cohorts} selected={filter.selected} />
       </div>
 
       {/* Session Feedback */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Users className="size-5 text-ink" />
-          <h2 className="text-lg font-semibold text-ink">משובי פגישות מנטורינג</h2>
+          <Users className="size-5 text-[#1a2744]" />
+          <h2 className="text-lg font-semibold text-[#1a2744]">משובי פגישות מנטורינג</h2>
           <Badge variant="secondary">{sessionFeedback?.length || 0}</Badge>
         </div>
         {!sessionFeedback || sessionFeedback.length === 0 ? (
@@ -88,15 +88,15 @@ export default async function AdminFeedbackPage({
               const isMentor = fb.role === "mentor";
 
               return (
-                <Card key={fb.id}>
+                <Card key={fb.id} className="border-0 shadow-sm">
                   <CardContent className="pt-0 space-y-3">
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <div className="flex items-center gap-2">
-                        <div className="flex size-8 items-center justify-center rounded-full bg-ink/10">
-                          <Users className="size-3.5 text-ink" />
+                        <div className="flex size-8 items-center justify-center rounded-full bg-[#1a2744]/10">
+                          <Users className="size-3.5 text-[#1a2744]" />
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-ink">
+                          <p className="text-sm font-medium text-[#1a2744]">
                             {session?.venture?.name || "מיזם"} ↔ {session?.mentor?.full_name || "מנטור"}
                           </p>
                           <p className="text-xs text-gray-500">
@@ -111,8 +111,8 @@ export default async function AdminFeedbackPage({
                         <Badge
                           className={`text-xs border-0 ${
                             isMentor
-                              ? "bg-ink/10 text-ink"
-                              : "bg-brand/10 text-brand-ink"
+                              ? "bg-[#1a2744]/10 text-[#1a2744]"
+                              : "bg-[#22c55e]/10 text-[#22c55e]"
                           }`}
                         >
                           {isMentor ? "מנטור" : "יזם/ית"}
@@ -159,8 +159,8 @@ export default async function AdminFeedbackPage({
       {/* Lecture Feedback */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Mic2 className="size-5 text-ink" />
-          <h2 className="text-lg font-semibold text-ink">משובי הרצאות</h2>
+          <Mic2 className="size-5 text-[#1a2744]" />
+          <h2 className="text-lg font-semibold text-[#1a2744]">משובי הרצאות</h2>
           <Badge variant="secondary">{lectureFeedback?.length || 0}</Badge>
         </div>
         {!lectureFeedback || lectureFeedback.length === 0 ? (
@@ -170,14 +170,14 @@ export default async function AdminFeedbackPage({
             {lectureFeedback.map((fb) => {
               const lecture = fb.lecture as { title: string; scheduled_date: string } | null;
               return (
-                <Card key={fb.id}>
+                <Card key={fb.id} className="border-0 shadow-sm">
                   <CardContent className="pt-0 space-y-2">
                     <div className="flex items-center gap-2">
-                      <div className="flex size-8 items-center justify-center rounded-full bg-brand/10">
-                        <Mic2 className="size-3.5 text-brand-ink" />
+                      <div className="flex size-8 items-center justify-center rounded-full bg-[#22c55e]/10">
+                        <Mic2 className="size-3.5 text-[#22c55e]" />
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-ink">
+                        <p className="text-sm font-medium text-[#1a2744]">
                           {lecture?.title || "הרצאה"}
                         </p>
                         <p className="text-xs text-gray-500">

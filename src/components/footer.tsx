@@ -14,7 +14,7 @@ const ORG_LINKS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-line px-5 py-6 md:px-10">
+    <footer className="border-t border-gray-200 bg-white/50 py-5 px-6">
       <div className="max-w-6xl mx-auto flex flex-col gap-3">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-gray-400">
@@ -31,7 +31,7 @@ export function Footer() {
                   href={l.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-brand-ink transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#22c55e] transition-colors"
                 >
                   <Icon className="size-3.5" />
                   {l.label}
@@ -47,17 +47,17 @@ export function Footer() {
               href="https://www.errn.io"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-500 hover:text-brand-ink transition-colors"
+              className="text-gray-500 hover:text-[#22c55e] transition-colors"
             >
               errn.io
             </a>
           </p>
           <div className="flex items-center gap-4 text-[11px] text-gray-400">
-            <Link href="/terms" className="hover:text-brand-ink transition-colors">
+            <Link href="/terms" className="hover:text-[#22c55e] transition-colors">
               תקנון שימוש
             </Link>
             <span className="text-gray-300">·</span>
-            <Link href="/privacy" className="hover:text-brand-ink transition-colors">
+            <Link href="/privacy" className="hover:text-[#22c55e] transition-colors">
               מדיניות פרטיות
             </Link>
           </div>
@@ -86,7 +86,7 @@ export function LoginFooter() {
                   href={l.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-brand-ink transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-[#22c55e] transition-colors"
                 >
                   <Icon className="size-3.5" />
                   {l.label}
@@ -102,17 +102,17 @@ export function LoginFooter() {
               href="https://www.errn.io"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-400 hover:text-brand-ink transition-colors"
+              className="text-gray-400 hover:text-[#22c55e] transition-colors"
             >
               errn.io
             </a>
           </p>
           <div className="flex items-center gap-4 text-[11px] text-gray-500">
-            <Link href="/terms" className="hover:text-brand-ink transition-colors">
+            <Link href="/terms" className="hover:text-[#22c55e] transition-colors">
               תקנון שימוש
             </Link>
             <span className="text-gray-600">·</span>
-            <Link href="/privacy" className="hover:text-brand-ink transition-colors">
+            <Link href="/privacy" className="hover:text-[#22c55e] transition-colors">
               מדיניות פרטיות
             </Link>
           </div>

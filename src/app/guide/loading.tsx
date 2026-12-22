@@ -1,5 +1,5 @@
-import { FormSkeleton } from "@/components/skeletons";
+import { LoadingScreen } from "@/components/loading-screen";
 
 export default function Loading() {
-  return <FormSkeleton width="default" />;
+  return <LoadingScreen />;
 }

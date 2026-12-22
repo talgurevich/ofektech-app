@@ -99,7 +99,7 @@ export default function EndingCheckinPage() {
     <main className="max-w-xl mx-auto p-4 md:p-8 w-full">
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-ink">שאלון סיכום</h1>
+        <h1 className="text-2xl font-bold text-[#1a2744]">שאלון סיכום</h1>
         <p className="text-sm text-gray-500 mt-1">
           {STEPS[step].title} — שלב {step + 1} מתוך {STEPS.length}
         </p>
@@ -112,7 +112,7 @@ export default function EndingCheckinPage() {
             key={s.id}
             onClick={() => setStep(i)}
             className={`h-1.5 flex-1 rounded-full transition-all ${
-              i <= step ? "bg-brand" : "bg-gray-200"
+              i <= step ? "bg-[#22c55e]" : "bg-gray-200"
             }`}
           />
         ))}
@@ -134,9 +134,9 @@ export default function EndingCheckinPage() {
         >
           {/* Step 0: Product + customers */}
           {step === 0 && (
-            <Card>
+            <Card className="border-0 shadow-sm">
               <CardContent className="pt-0 space-y-5">
-                <p className="text-lg font-semibold text-ink">
+                <p className="text-lg font-semibold text-[#1a2744]">
                   איפה המיזם עומד היום?
                 </p>
                 <div>
@@ -151,7 +151,7 @@ export default function EndingCheckinPage() {
                         onClick={() => updateField("has_prototype", opt.value)}
                         className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
                           formData.has_prototype === opt.value
-                            ? "bg-brand/15 text-brand-ink ring-2 ring-brand/30"
+                            ? "bg-[#22c55e]/15 text-[#22c55e] ring-2 ring-[#22c55e]/30"
                             : "bg-gray-50 text-gray-500 hover:bg-gray-100"
                         }`}
                       >
@@ -170,7 +170,7 @@ export default function EndingCheckinPage() {
                     min={0}
                     value={formData.customers_spoken}
                     onChange={(e) => updateField("customers_spoken", e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:border-transparent"
                     placeholder="מספר משוער, למשל 12"
                   />
                 </div>
@@ -180,9 +180,9 @@ export default function EndingCheckinPage() {
 
           {/* Step 1: Pilot + value proposition */}
           {step === 1 && (
-            <Card>
+            <Card className="border-0 shadow-sm">
               <CardContent className="pt-0 space-y-5">
-                <p className="text-lg font-semibold text-ink">
+                <p className="text-lg font-semibold text-[#1a2744]">
                   ולידציה ובידול
                 </p>
                 <div>
@@ -197,7 +197,7 @@ export default function EndingCheckinPage() {
                         onClick={() => updateField("pilot_status", opt.value)}
                         className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
                           formData.pilot_status === opt.value
-                            ? "bg-brand/15 text-brand-ink ring-2 ring-brand/30"
+                            ? "bg-[#22c55e]/15 text-[#22c55e] ring-2 ring-[#22c55e]/30"
                             : "bg-gray-50 text-gray-500 hover:bg-gray-100"
                         }`}
                       >
@@ -235,7 +235,7 @@ export default function EndingCheckinPage() {
                     value={formData.team_notes}
                     onChange={(e) => updateField("team_notes", e.target.value)}
                     rows={2}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:border-transparent"
                     placeholder="תובנות, בקשות, מה הלאה..."
                   />
                 </div>
@@ -259,7 +259,7 @@ export default function EndingCheckinPage() {
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground bg-primary hover:bg-ink-deep disabled:opacity-50 transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#22c55e] hover:bg-[#16a34a] disabled:opacity-50 transition-colors shadow-sm"
           >
             {loading ? "שומר..." : "שלח שאלון"}
             <Send className="size-4" />
@@ -274,7 +274,7 @@ export default function EndingCheckinPage() {
               setError("");
               setStep(step + 1);
             }}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-ink hover:bg-ink/90 transition-colors shadow-sm"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#1a2744] hover:bg-[#1a2744]/90 transition-colors shadow-sm"
           >
             הבא
             <ArrowLeft className="size-4" />

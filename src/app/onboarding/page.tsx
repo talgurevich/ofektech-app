@@ -31,14 +31,14 @@ const CANDIDATE_STEPS: Step[] = [
     title: "!ברוכים הבאים ל-OfekTech",
     description:
       "הפורטל מלווה אותך לאורך כל התוכנית — ניהול משימות, בניית מצגת משקיעים, הרצאות ועוד. הכל במקום אחד.",
-    icon: <Rocket className="size-8 text-brand-ink" />,
+    icon: <Rocket className="size-8 text-[#22c55e]" />,
     image: "/logo.png",
   },
   {
     title: "משימות",
     description:
       "כאן תנהלו את המשימות שלכם לאורך התוכנית — הגדירו דדליינים, סמנו אחראי ועקבו אחרי ההתקדמות.",
-    icon: <ListTodo className="size-8 text-brand-ink" />,
+    icon: <ListTodo className="size-8 text-[#22c55e]" />,
     image: "/screenshot-candidate.png",
     bullets: [
       "הוסיפו משימות בכל עת עם תאריך יעד ואחראי",
@@ -50,7 +50,7 @@ const CANDIDATE_STEPS: Step[] = [
     title: "חוברת מיזם",
     description:
       "חוברת לבניית מצגת משקיעים — 13 פרקים שתמלאו לאורך התוכנית. כתבו את תוכן המיזם שלכם בכל פרק.",
-    icon: <BookOpen className="size-8 text-brand-ink" />,
+    icon: <BookOpen className="size-8 text-[#22c55e]" />,
     image: "/screenshot-checkin.png",
     bullets: [
       "פרקים כמו: הבעיה, הפתרון, גודל השוק, מודל עסקי ועוד",
@@ -62,7 +62,7 @@ const CANDIDATE_STEPS: Step[] = [
     title: "הרצאות ומשוב",
     description:
       "כל ההרצאות, ההקלטות והמצגות במקום אחד. אחרי כל הרצאה תתבקשו למלא משוב קצר.",
-    icon: <Mic2 className="size-8 text-brand-ink" />,
+    icon: <Mic2 className="size-8 text-[#22c55e]" />,
     image: "/screenshot-candidate.png",
     bullets: [
       "לוח הרצאות מלא עם תאריכים ומרצים",
@@ -78,14 +78,14 @@ const MENTOR_STEPS: Step[] = [
     title: "!תודה שהצטרפת כמנטור/ית",
     description:
       "הפורטל עוזר לך ללוות את היזמים שלך — לעקוב אחרי ההתקדמות שלהם, לראות את המשימות והמדריך שלהם, ולתת משוב מובנה.",
-    icon: <Rocket className="size-8 text-brand-ink" />,
+    icon: <Rocket className="size-8 text-[#22c55e]" />,
     image: "/logo.png",
   },
   {
     title: "החניכים שלך",
     description:
       "בדשבורד תראו את כל החניכים המשובצים אליכם עם סקירת התקדמות מלאה.",
-    icon: <Users className="size-8 text-brand-ink" />,
+    icon: <Users className="size-8 text-[#22c55e]" />,
     image: "/screenshot-mentor.png",
     bullets: [
       "צפייה במשימות של כל חניך/ה — מה פתוח ומה הושלם",
@@ -97,7 +97,7 @@ const MENTOR_STEPS: Step[] = [
     title: "משוב מובנה",
     description:
       "אחרי כל פגישה תתבקשו לדרג את היזם/ית ולכתוב משוב — כך אנחנו מוודאים שהליווי אפקטיבי.",
-    icon: <Star className="size-8 text-brand-ink" />,
+    icon: <Star className="size-8 text-[#22c55e]" />,
     image: "/screenshot-mentor.png",
     bullets: [
       "דירוג ב-5 קריטריונים: מיקוד, התקדמות, מוכנות, יוזמה, יישום",
@@ -112,14 +112,14 @@ const VISITOR_STEPS: Step[] = [
   {
     title: "!ברוכים הבאים ל-OfekTech",
     description: "הוזמנת לצפות בתוכן ההרצאות של התוכנית.",
-    icon: <Rocket className="size-8 text-brand-ink" />,
+    icon: <Rocket className="size-8 text-[#22c55e]" />,
     image: "/logo.png",
   },
   {
     title: "הרצאות ותוכן",
     description:
       "כאן תמצאו את כל ההרצאות, קישורים להקלטות ומצגות.",
-    icon: <Mic2 className="size-8 text-brand-ink" />,
+    icon: <Mic2 className="size-8 text-[#22c55e]" />,
     image: "/screenshot-candidate.png",
     bullets: [
       "לוח הרצאות מלא עם תאריכים ומרצים",
@@ -208,7 +208,7 @@ export default function OnboardingPage() {
   const isLogoStep = current.image === "/logo.png";
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-canvas p-4">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f4f6f9] p-4">
       <ProfileCompletionPrompt />
       <div className="w-full max-w-lg">
         {/* Skip link */}
@@ -235,7 +235,7 @@ export default function OnboardingPage() {
               {current.image && (
                 <div
                   className={`flex items-center justify-center ${
-                    isLogoStep ? "bg-white py-8" : "bg-ink p-4"
+                    isLogoStep ? "bg-white py-8" : "bg-[#1a2744] p-4"
                   }`}
                 >
                   <img
@@ -253,10 +253,10 @@ export default function OnboardingPage() {
               <CardContent className="pt-6 pb-4 space-y-4">
                 {/* Icon + Title */}
                 <div className="flex items-center gap-3">
-                  <div className="flex size-12 items-center justify-center rounded-xl bg-brand/10 shrink-0">
+                  <div className="flex size-12 items-center justify-center rounded-xl bg-[#22c55e]/10 shrink-0">
                     {current.icon}
                   </div>
-                  <h2 className="text-xl font-bold text-ink">
+                  <h2 className="text-xl font-bold text-[#1a2744]">
                     {current.title}
                   </h2>
                 </div>
@@ -274,7 +274,7 @@ export default function OnboardingPage() {
                         key={i}
                         className="flex items-start gap-2 text-sm text-gray-600"
                       >
-                        <span className="mt-0.5 text-brand-ink shrink-0">
+                        <span className="mt-0.5 text-[#22c55e] shrink-0">
                           ✦
                         </span>
                         <span>{b}</span>
@@ -295,7 +295,7 @@ export default function OnboardingPage() {
               onClick={() => setStep(i)}
               className={`h-2 rounded-full transition-all ${
                 i === step
-                  ? "w-6 bg-brand"
+                  ? "w-6 bg-[#22c55e]"
                   : "w-2 bg-gray-300 hover:bg-gray-400"
               }`}
             />
@@ -321,7 +321,7 @@ export default function OnboardingPage() {
             <button
               onClick={completeOnboarding}
               disabled={completing}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground bg-primary hover:bg-ink-deep transition-colors shadow-sm disabled:opacity-70"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#22c55e] hover:bg-[#16a34a] transition-colors shadow-sm disabled:opacity-70"
             >
               {completing ? (
                 <>
@@ -338,7 +338,7 @@ export default function OnboardingPage() {
           ) : (
             <button
               onClick={() => setStep(step + 1)}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-ink hover:bg-ink/90 transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#1a2744] hover:bg-[#1a2744]/90 transition-colors shadow-sm"
             >
               הבא
               <ArrowLeft className="size-4" />

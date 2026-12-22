@@ -24,7 +24,7 @@ export function AdminCohortFilter({
       <select
         value={selected}
         onChange={(e) => router.push(`${pathname}?cohort=${e.target.value}`)}
-        className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+        className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
       >
         {cohorts.map((c) => (
           <option key={c.id} value={c.id}>

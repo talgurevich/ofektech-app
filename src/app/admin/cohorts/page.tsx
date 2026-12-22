@@ -103,7 +103,7 @@ function PhaseToggle({
         title={value ? "לחצו לסגירה" : "לחצו לפתיחה"}
         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
           value
-            ? "border-brand/40 bg-brand/10 text-brand-strong hover:bg-brand/20"
+            ? "border-[#22c55e]/40 bg-[#22c55e]/10 text-[#16a34a] hover:bg-[#22c55e]/20"
             : "border-gray-200 bg-white text-gray-500 hover:bg-gray-50"
         }`}
       >
@@ -111,7 +111,7 @@ function PhaseToggle({
         {label}
         <span
           className={`mr-0.5 inline-block size-1.5 rounded-full ${
-            value ? "bg-brand" : "bg-gray-300"
+            value ? "bg-[#22c55e]" : "bg-gray-300"
           }`}
         />
         {value ? "פתוח" : "סגור"}
@@ -169,12 +169,12 @@ export default async function AdminCohortsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-ink">מחזורים</h1>
+        <h1 className="text-2xl font-bold text-[#1a2744]">מחזורים</h1>
       </div>
 
-      <Card>
+      <Card className="border-0 shadow-sm">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink text-base">
+          <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
             <Plus className="size-5" />
             מחזור חדש
           </CardTitle>
@@ -193,12 +193,12 @@ export default async function AdminCohortsPage() {
                 name="name"
                 required
                 placeholder="למשל: מחזור ג׳"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
               />
             </div>
             <button
               type="submit"
-              className="inline-flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-ink-deep transition-colors"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#22c55e] px-4 py-2 text-sm font-medium text-white hover:bg-[#16a34a] transition-colors"
             >
               <Plus className="size-4" />
               הוספה
@@ -216,20 +216,20 @@ export default async function AdminCohortsPage() {
         {(cohorts || []).map((c) => {
           const stats = countsById.get(c.id);
           return (
-            <Card key={c.id}>
+            <Card key={c.id} className="border-0 shadow-sm">
               <CardContent className="pt-0">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-start gap-3">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand/10">
-                      <GraduationCap className="size-5 text-brand-ink" />
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#22c55e]/10">
+                      <GraduationCap className="size-5 text-[#22c55e]" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="text-base font-semibold text-ink">
+                        <p className="text-base font-semibold text-[#1a2744]">
                           {c.name}
                         </p>
                         {c.is_active && (
-                          <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px]">
+                          <Badge className="bg-[#22c55e]/10 text-[#22c55e] border-0 text-[10px]">
                             <Check className="size-3 ml-0.5" />
                             פעיל
                           </Badge>
@@ -279,7 +279,7 @@ export default async function AdminCohortsPage() {
                       <input type="hidden" name="id" value={c.id} />
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-1 rounded-lg border border-brand/40 bg-white px-3 py-1.5 text-xs font-medium text-brand-ink hover:bg-brand/5 transition-colors"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#22c55e]/40 bg-white px-3 py-1.5 text-xs font-medium text-[#22c55e] hover:bg-[#22c55e]/5 transition-colors"
                       >
                         הפוך לפעיל
                       </button>
@@ -292,7 +292,7 @@ export default async function AdminCohortsPage() {
         })}
 
         {(!cohorts || cohorts.length === 0) && (
-          <Card>
+          <Card className="border-0 shadow-sm">
             <CardContent className="py-12 text-center">
               <GraduationCap className="size-10 mx-auto text-gray-300 mb-3" />
               <p className="text-sm text-gray-400">אין מחזורים עדיין</p>

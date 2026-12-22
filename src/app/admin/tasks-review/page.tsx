@@ -102,8 +102,8 @@ export default function AdminTasksReviewPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <ClipboardCheck className="size-6 text-ink" />
-          <h1 className="text-2xl font-bold text-ink">ביקורות משימות</h1>
+          <ClipboardCheck className="size-6 text-[#1a2744]" />
+          <h1 className="text-2xl font-bold text-[#1a2744]">ביקורות משימות</h1>
           <Badge variant="secondary">{rows.length}</Badge>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -136,7 +136,7 @@ export default function AdminTasksReviewPage() {
           <select
             value={filterCohort}
             onChange={(e) => setFilterCohort(e.target.value)}
-            className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+            className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
           >
             <option value="">כל המחזורים</option>
             {cohorts.map((c) => (
@@ -159,7 +159,7 @@ export default function AdminTasksReviewPage() {
           <Loader2 className="size-5 animate-spin" />
         </div>
       ) : visibleRows.length === 0 ? (
-        <Card>
+        <Card className="border-0 shadow-sm">
           <CardContent className="text-center py-12 text-sm text-gray-400 pt-0">
             אין משימות תחת ביקורת
           </CardContent>
@@ -179,7 +179,7 @@ export default function AdminTasksReviewPage() {
                 href={`/workbook?venture=${row.venture_id}&sheet=tasks&openTask=${row.id}`}
                 className="block"
               >
-                <Card className="hover:shadow-md transition-shadow">
+                <Card className="border-0 shadow-sm hover:shadow-md transition-shadow">
                   <CardContent className="pt-0 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span
@@ -197,7 +197,7 @@ export default function AdminTasksReviewPage() {
                       </span>
                       <ChevronLeft className="size-4 text-gray-300" />
                     </div>
-                    <p className="text-sm font-medium text-ink line-clamp-3 whitespace-pre-wrap leading-relaxed">
+                    <p className="text-sm font-medium text-[#1a2744] line-clamp-3 whitespace-pre-wrap leading-relaxed">
                       {taskText}
                     </p>
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-500">
@@ -209,7 +209,7 @@ export default function AdminTasksReviewPage() {
                         <span className="text-gray-400">· אחראי: {assignee}</span>
                       )}
                       {row.comment_count > 0 && (
-                        <span className="inline-flex items-center gap-1 text-ink">
+                        <span className="inline-flex items-center gap-1 text-[#1a2744]">
                           <MessageSquare className="size-3" />
                           {row.comment_count}
                         </span>

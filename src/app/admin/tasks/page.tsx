@@ -172,7 +172,7 @@ export default function AdminBulkTasksPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-[#1a2744] flex items-center gap-2">
           <ListTodo className="size-6" />
           משימות למיזמים
         </h1>
@@ -193,9 +193,9 @@ export default function AdminBulkTasksPage() {
         </div>
       )}
 
-      <Card>
+      <Card className="border-0 shadow-sm">
         <CardHeader>
-          <CardTitle className="text-base text-ink flex items-center gap-2">
+          <CardTitle className="text-base text-[#1a2744] flex items-center gap-2">
             <Plus className="size-4" />
             פרטי המשימה
           </CardTitle>
@@ -212,7 +212,7 @@ export default function AdminBulkTasksPage() {
                 required
                 rows={4}
                 placeholder="מה צריך לעשות?"
-                className="w-full resize-y rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full resize-y rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
               />
             </div>
 
@@ -226,7 +226,7 @@ export default function AdminBulkTasksPage() {
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   placeholder="בחר או הוסף קטגוריה..."
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
                 />
                 <datalist id="admin-bulk-task-categories">
                   {CATEGORY_OPTIONS.map((c) => (
@@ -243,7 +243,7 @@ export default function AdminBulkTasksPage() {
                   value={assignee}
                   onChange={(e) => setAssignee(e.target.value)}
                   placeholder="שם או צוות"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
                 />
               </div>
               <div>
@@ -254,7 +254,7 @@ export default function AdminBulkTasksPage() {
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
                   dir="ltr"
                 />
               </div>
@@ -267,7 +267,7 @@ export default function AdminBulkTasksPage() {
               <select
                 value={guideChapterId}
                 onChange={(e) => setGuideChapterId(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
               >
                 <option value="">ללא — אל תקשר לפרק</option>
                 {guideChapters.map((c) => (
@@ -293,7 +293,7 @@ export default function AdminBulkTasksPage() {
                 </div>
               )}
               <label
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-gray-300 bg-white px-4 py-2 text-sm text-gray-600 hover:border-brand hover:text-brand-ink ${
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-gray-300 bg-white px-4 py-2 text-sm text-gray-600 hover:border-[#22c55e] hover:text-[#22c55e] ${
                   stagedFiles.length >= MAX_FILES
                     ? "pointer-events-none opacity-50"
                     : ""
@@ -371,7 +371,7 @@ export default function AdminBulkTasksPage() {
                       setFilterCohortId(e.target.value);
                       setSelected(new Set());
                     }}
-                    className="px-2 py-1 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand"
+                    className="px-2 py-1 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
                   >
                     {cohorts.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -384,7 +384,7 @@ export default function AdminBulkTasksPage() {
                   <button
                     type="button"
                     onClick={toggleAll}
-                    className="text-xs text-brand-ink hover:underline"
+                    className="text-xs text-[#22c55e] hover:underline"
                     disabled={ventures.length === 0}
                   >
                     {allSelected ? "ביטול בחירה" : "בחר הכל"}
@@ -412,10 +412,10 @@ export default function AdminBulkTasksPage() {
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggle(v.id)}
-                          className="size-4 accent-brand cursor-pointer"
+                          className="size-4 accent-[#22c55e] cursor-pointer"
                         />
                         <Briefcase className="size-4 text-gray-400 shrink-0" />
-                        <span className="text-sm text-ink flex-1 min-w-0 truncate">
+                        <span className="text-sm text-[#1a2744] flex-1 min-w-0 truncate">
                           {v.name}
                         </span>
                       </label>
@@ -435,7 +435,7 @@ export default function AdminBulkTasksPage() {
               disabled={
                 submitting || !taskText.trim() || selected.size === 0
               }
-              className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-2 rounded-lg text-sm font-medium hover:bg-ink-deep disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-2 bg-[#22c55e] text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-[#16a34a] disabled:opacity-50 transition-colors"
             >
               {submitting ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -576,9 +576,9 @@ function BulkTaskHistory({
   }
 
   return (
-    <Card>
+    <Card className="border-0 shadow-sm">
       <CardHeader>
-        <CardTitle className="text-base text-ink flex items-center gap-2">
+        <CardTitle className="text-base text-[#1a2744] flex items-center gap-2">
           <History className="size-4" />
           משימות שנשלחו
         </CardTitle>
@@ -598,7 +598,7 @@ function BulkTaskHistory({
               <li key={b.id} className="py-3">
                 <div className="flex items-start gap-3">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-ink line-clamp-2">
+                    <p className="text-sm font-medium text-[#1a2744] line-clamp-2">
                       {b.task_text}
                     </p>
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
@@ -615,7 +615,7 @@ function BulkTaskHistory({
                         <button
                           type="button"
                           onClick={() => toggleFiles(b)}
-                          className="inline-flex items-center gap-1 text-brand-ink hover:underline"
+                          className="inline-flex items-center gap-1 text-[#22c55e] hover:underline"
                         >
                           <Paperclip className="size-3" />
                           {b.file_count}
@@ -638,7 +638,7 @@ function BulkTaskHistory({
                               onClick={() =>
                                 downloadFile(f.storage_path, f.file_name)
                               }
-                              className="text-brand-ink hover:underline"
+                              className="text-[#22c55e] hover:underline"
                             >
                               הורדה
                             </button>

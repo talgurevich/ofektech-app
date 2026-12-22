@@ -136,13 +136,13 @@ export default async function LecturesPage() {
   return (
     <main className="max-w-4xl mx-auto p-4 md:p-8">
       <div className="mb-5">
-        <h1 className="text-2xl md:text-3xl font-bold text-ink">סילבוס</h1>
+        <h1 className="text-2xl md:text-3xl font-bold text-[#1a2744]">סילבוס</h1>
         <p className="text-sm text-gray-500 mt-1">לוח הרצאות התוכנית</p>
       </div>
 
-      <Card>
+      <Card className="border-0 shadow-sm">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink">
+          <CardTitle className="flex items-center gap-2 text-[#1a2744]">
             <Mic2 className="size-5" />
             הרצאות
           </CardTitle>
@@ -159,11 +159,11 @@ export default async function LecturesPage() {
                 <div key={group.key} className="space-y-3">
                   {showCohortHeaders && (
                     <div className="flex items-center gap-2 border-b border-gray-100 pb-2">
-                      <span className="text-sm font-semibold text-ink">
+                      <span className="text-sm font-semibold text-[#1a2744]">
                         {group.title}
                       </span>
                       {group.isActive && (
-                        <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px]">
+                        <Badge className="bg-[#22c55e]/10 text-[#22c55e] border-0 text-[10px]">
                           פעיל
                         </Badge>
                       )}
@@ -186,16 +186,16 @@ export default async function LecturesPage() {
                     <div
                       className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
                         hasSubmitted
-                          ? "bg-primary text-primary-foreground"
+                          ? "bg-[#22c55e] text-white"
                           : isPast
-                            ? "bg-ink text-white"
+                            ? "bg-[#1a2744] text-white"
                             : "bg-gray-200 text-gray-500"
                       }`}
                     >
                       {lecture.lecture_number || "#"}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-ink">{lecture.title}</p>
+                      <p className="font-medium text-[#1a2744]">{lecture.title}</p>
                       <div className="flex flex-wrap items-center gap-2 mt-1">
                         <span className="text-xs text-gray-500">
                           {formatDate(lecture.scheduled_date)}
@@ -218,7 +218,7 @@ export default async function LecturesPage() {
                             href={lecture.recording_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-brand-ink hover:underline"
+                            className="inline-flex items-center gap-1 text-xs text-[#22c55e] hover:underline"
                           >
                             <Video className="size-3" /> הקלטה <ExternalLink className="size-2.5" />
                           </a>
@@ -228,7 +228,7 @@ export default async function LecturesPage() {
                             href={lecture.presentation_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-brand-ink hover:underline"
+                            className="inline-flex items-center gap-1 text-xs text-[#22c55e] hover:underline"
                           >
                             <FileText className="size-3" /> מצגת <ExternalLink className="size-2.5" />
                           </a>
@@ -240,7 +240,7 @@ export default async function LecturesPage() {
                         </p>
                       )}
                       <details className="mt-2 group">
-                        <summary className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-ink cursor-pointer list-none">
+                        <summary className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-[#1a2744] cursor-pointer list-none">
                           <Paperclip className="size-3" />
                           חומרים נוספים
                         </summary>
@@ -249,7 +249,7 @@ export default async function LecturesPage() {
                         </div>
                       </details>
                       <details className="mt-1 group">
-                        <summary className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-ink cursor-pointer list-none">
+                        <summary className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-[#1a2744] cursor-pointer list-none">
                           <PencilLine className="size-3" />
                           ההערות שלי
                         </summary>
@@ -260,13 +260,13 @@ export default async function LecturesPage() {
                     </div>
                     <div className="shrink-0">
                       {isCandidate && hasSubmitted ? (
-                        <Badge className="bg-brand/10 text-brand-ink border-0 hover:bg-brand/10">
+                        <Badge className="bg-[#22c55e]/10 text-[#22c55e] border-0 hover:bg-[#22c55e]/10">
                           <CheckCircle2 className="size-3 ml-1" /> הושלם
                         </Badge>
                       ) : isCandidate && isPast ? (
                         <Link
                           href={`/lectures/${lecture.id}/feedback`}
-                          className="inline-flex items-center gap-1 rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-ink/90 transition-colors"
+                          className="inline-flex items-center gap-1 rounded-md bg-[#1a2744] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1a2744]/90 transition-colors"
                         >
                           מלא משוב
                         </Link>

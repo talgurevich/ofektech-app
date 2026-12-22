@@ -397,7 +397,7 @@ export function WorkbookClient({
   return (
     <div className="mx-auto max-w-[1400px] p-4 md:p-6">
       <div className="mb-4 md:mb-6">
-        <h1 className="text-2xl md:text-3xl font-bold text-ink">טבלת עבודה</h1>
+        <h1 className="text-2xl md:text-3xl font-bold text-[#1a2744]">טבלת עבודה</h1>
         {ventureName && (
           <p className="text-sm text-gray-500 mt-1">{ventureName}</p>
         )}
@@ -415,7 +415,7 @@ export function WorkbookClient({
               className={cn(
                 "inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
                 active
-                  ? "border-brand bg-brand/10 text-brand-ink"
+                  ? "border-[#22c55e] bg-[#22c55e]/10 text-[#22c55e]"
                   : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
               )}
             >
@@ -441,7 +441,7 @@ export function WorkbookClient({
           <span className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-amber-700">
             TBD
           </span>
-          <p className="mt-3 text-base font-semibold text-ink">
+          <p className="mt-3 text-base font-semibold text-[#1a2744]">
             הסעיף הזה סגור כרגע
           </p>
           <p className="mt-1 text-sm text-gray-600">
@@ -524,7 +524,7 @@ export function WorkbookClient({
       {/* Add row */}
       <button
         onClick={addRow}
-        className="mt-3 inline-flex items-center gap-2 rounded-lg border border-dashed border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:border-brand hover:text-brand-ink"
+        className="mt-3 inline-flex items-center gap-2 rounded-lg border border-dashed border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:border-[#22c55e] hover:text-[#22c55e]"
       >
         <Plus className="size-4" />
         הוסף שורה
@@ -710,7 +710,7 @@ function WorkbookRow({
               type="button"
               onClick={commitRow}
               title="שמור שינויים בשורה"
-              className="rounded-md bg-primary p-1.5 text-primary-foreground transition-colors hover:bg-ink-deep"
+              className="rounded-md bg-[#22c55e] p-1.5 text-white transition-colors hover:bg-[#16a34a]"
             >
               <Check className="size-4" />
             </button>
@@ -724,7 +724,7 @@ function WorkbookRow({
                   ? "text-amber-600 hover:bg-amber-50"
                   : reviewStatus === "corrected"
                   ? "text-sky-600 hover:bg-sky-50"
-                  : "text-gray-400 hover:bg-gray-100 hover:text-ink"
+                  : "text-gray-400 hover:bg-gray-100 hover:text-[#1a2744]"
               )}
               title="ביקורת ותגובות"
             >
@@ -736,7 +736,7 @@ function WorkbookRow({
                 <MessageSquare className="size-4" />
               )}
               {commentCount > 0 && (
-                <span className="absolute -top-1 -left-1 min-w-[14px] h-[14px] px-1 rounded-full bg-ink text-white text-[9px] leading-[14px] text-center font-medium">
+                <span className="absolute -top-1 -left-1 min-w-[14px] h-[14px] px-1 rounded-full bg-[#1a2744] text-white text-[9px] leading-[14px] text-center font-medium">
                   {commentCount}
                 </span>
               )}
@@ -833,8 +833,8 @@ function PushToChapterDialog({
         dir="rtl"
       >
         <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-          <h3 className="flex items-center gap-2 text-lg font-semibold text-ink">
-            <BookOpen className="size-5 text-brand-ink" />
+          <h3 className="flex items-center gap-2 text-lg font-semibold text-[#1a2744]">
+            <BookOpen className="size-5 text-[#22c55e]" />
             הוספה לחוברת העבודה
           </h3>
           <button
@@ -866,7 +866,7 @@ function PushToChapterDialog({
                 <select
                   value={chapterId}
                   onChange={(e) => setChapterId(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#22c55e]"
                 >
                   {chapters.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -918,7 +918,7 @@ function PushToChapterDialog({
             type="button"
             onClick={submit}
             disabled={busy || !chapterId || chapters.length === 0}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-ink-deep disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#22c55e] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#16a34a] disabled:opacity-50"
           >
             {busy ? (
               <Loader2 className="size-4 animate-spin" />
@@ -972,7 +972,7 @@ function CellEditor({
   contextValue?: string;
 }) {
   const base =
-    "w-full rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm text-gray-800 outline-none transition-colors focus:border-brand focus:bg-white hover:bg-white";
+    "w-full rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm text-gray-800 outline-none transition-colors focus:border-[#22c55e] focus:bg-white hover:bg-white";
 
   const strVal = value == null ? "" : String(value);
 
@@ -998,7 +998,7 @@ function CellEditor({
           type="checkbox"
           checked={!!value}
           onChange={(e) => onChange(e.target.checked)}
-          className="size-4 accent-brand cursor-pointer"
+          className="size-4 accent-[#22c55e] cursor-pointer"
         />
       </div>
     );
@@ -1149,7 +1149,7 @@ function EditableInput({
     column.type === "select_creatable" ? (suggestions ?? column.options ?? []) : [];
 
   const baseInput =
-    "w-full rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm text-gray-800 outline-none transition-colors focus:border-brand focus:bg-white hover:bg-white";
+    "w-full rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm text-gray-800 outline-none transition-colors focus:border-[#22c55e] focus:bg-white hover:bg-white";
 
   return (
     <div className="flex items-center gap-1">
@@ -1186,7 +1186,7 @@ function EditableInput({
           href={value.startsWith("http") ? value : `https://${value}`}
           target="_blank"
           rel="noreferrer"
-          className="shrink-0 rounded p-1 text-gray-400 hover:text-brand-ink"
+          className="shrink-0 rounded p-1 text-gray-400 hover:text-[#22c55e]"
           title="פתח בלשונית חדשה"
         >
           <ExternalLink className="size-3.5" />
@@ -1302,7 +1302,7 @@ function LongTextCell({
         type="button"
         onClick={openModal}
         className={cn(
-          "group flex w-full items-start justify-between gap-2 rounded-md border border-transparent bg-transparent px-2 py-1.5 text-right text-sm text-gray-800 outline-none transition-colors hover:bg-white hover:border-gray-200 focus:border-brand focus:bg-white",
+          "group flex w-full items-start justify-between gap-2 rounded-md border border-transparent bg-transparent px-2 py-1.5 text-right text-sm text-gray-800 outline-none transition-colors hover:bg-white hover:border-gray-200 focus:border-[#22c55e] focus:bg-white",
           !value && "text-gray-400"
         )}
       >
@@ -1312,7 +1312,7 @@ function LongTextCell({
         <span className="flex shrink-0 items-center gap-1">
           {pushed && (
             <BookOpen
-              className="size-3.5 text-brand-ink"
+              className="size-3.5 text-[#22c55e]"
               aria-label="נוסף לחוברת"
             />
           )}
@@ -1331,7 +1331,7 @@ function LongTextCell({
             dir="rtl"
           >
             <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-              <h3 className="text-lg font-semibold text-ink">{column.label}</h3>
+              <h3 className="text-lg font-semibold text-[#1a2744]">{column.label}</h3>
               <button
                 type="button"
                 onClick={cancel}
@@ -1369,7 +1369,7 @@ function LongTextCell({
                 onChange={(e) => setDraft(e.target.value)}
                 autoFocus
                 rows={12}
-                className="w-full resize-y rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-800 outline-none transition-colors focus:border-brand"
+                className="w-full resize-y rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-800 outline-none transition-colors focus:border-[#22c55e]"
                 placeholder={column.placeholder}
                 onKeyDown={(e) => {
                   if (e.key === "Escape") {
@@ -1393,7 +1393,7 @@ function LongTextCell({
                       ? "כתבו תשובה כדי להוסיף אותה לחוברת"
                       : undefined
                   }
-                  className="inline-flex items-center gap-2 rounded-lg border border-brand bg-brand/10 px-4 py-2 text-sm font-medium text-brand-strong transition-colors hover:bg-brand/20 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#22c55e] bg-[#22c55e]/10 px-4 py-2 text-sm font-medium text-[#16a34a] transition-colors hover:bg-[#22c55e]/20 disabled:opacity-50"
                 >
                   {pushing ? (
                     <Loader2 className="size-4 animate-spin" />
@@ -1414,7 +1414,7 @@ function LongTextCell({
                 <button
                   type="button"
                   onClick={save}
-                  className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-ink-deep"
+                  className="rounded-lg bg-[#22c55e] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#16a34a]"
                 >
                   שמור
                 </button>

@@ -173,17 +173,17 @@ export default async function VentureDetailPage({
       <div>
         <Link
           href="/"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors mb-3"
+          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#1a2744] transition-colors mb-3"
         >
           <ArrowRight className="size-4" />
           חזרה למיזמים שלי
         </Link>
         <div className="flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-full bg-ink/10">
-            <Briefcase className="size-5 text-ink" />
+          <div className="flex size-11 items-center justify-center rounded-full bg-[#1a2744]/10">
+            <Briefcase className="size-5 text-[#1a2744]" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-ink">
+            <h1 className="text-2xl font-bold text-[#1a2744]">
               {venture.name}
             </h1>
             {venture.description && (
@@ -199,7 +199,7 @@ export default async function VentureDetailPage({
           {(members || []).map((m) => (
             <Badge
               key={m.id}
-              className="bg-brand/10 text-brand-ink border-0 text-xs gap-1.5"
+              className="bg-[#22c55e]/10 text-[#22c55e] border-0 text-xs gap-1.5"
             >
               {m.avatar_url ? (
                 <img
@@ -208,7 +208,7 @@ export default async function VentureDetailPage({
                   className="size-5 rounded-full object-cover"
                 />
               ) : (
-                <span className="flex size-5 items-center justify-center rounded-full bg-brand/20 text-[8px] font-bold text-brand-ink">
+                <span className="flex size-5 items-center justify-center rounded-full bg-[#22c55e]/20 text-[8px] font-bold text-[#22c55e]">
                   {(m.full_name || m.email || "?").charAt(0)}
                 </span>
               )}
@@ -225,7 +225,7 @@ export default async function VentureDetailPage({
       {/* Workbook CTA */}
       <Link
         href={`/workbook?venture=${ventureId}`}
-        className="flex items-center gap-4 rounded-2xl bg-gradient-to-l from-brand to-brand-strong p-5 text-white shadow-sm transition-all hover:shadow-md"
+        className="flex items-center gap-4 rounded-2xl bg-gradient-to-l from-[#22c55e] to-[#16a34a] p-5 text-white shadow-sm transition-all hover:shadow-md"
       >
         <div className="flex size-12 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm shrink-0">
           <Table2 className="size-6" />
@@ -242,9 +242,9 @@ export default async function VentureDetailPage({
       <TaskCategoryPie tasks={taskRowsForPie} />
 
       {/* Opening questionnaire (per member) */}
-      <Card>
+      <Card className="border-0 shadow-sm">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink">
+          <CardTitle className="flex items-center gap-2 text-[#1a2744]">
             <ClipboardCheck className="size-5" />
             שאלון פתיחה
           </CardTitle>
@@ -268,11 +268,11 @@ export default async function VentureDetailPage({
                       className="size-7 rounded-full object-cover"
                     />
                   ) : (
-                    <span className="flex size-7 items-center justify-center rounded-full bg-brand/20 text-[10px] font-bold text-brand-ink">
+                    <span className="flex size-7 items-center justify-center rounded-full bg-[#22c55e]/20 text-[10px] font-bold text-[#22c55e]">
                       {(m.full_name || m.email || "?").charAt(0)}
                     </span>
                   )}
-                  <p className="text-sm font-semibold text-ink">
+                  <p className="text-sm font-semibold text-[#1a2744]">
                     {m.full_name || m.email}
                     {m.venture_role && (
                       <span className="text-xs font-normal text-gray-500">
@@ -308,7 +308,7 @@ export default async function VentureDetailPage({
                           <p className="text-xs font-medium text-gray-500 mb-0.5">
                             {field.label}
                           </p>
-                          <p className="text-sm text-ink whitespace-pre-wrap leading-relaxed">
+                          <p className="text-sm text-[#1a2744] whitespace-pre-wrap leading-relaxed">
                             {field.value}
                           </p>
                         </div>
@@ -330,9 +330,9 @@ export default async function VentureDetailPage({
       </Card>
 
       {/* Section 1: Tasks (read-only snapshot) */}
-      <Card>
+      <Card className="border-0 shadow-sm">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink">
+          <CardTitle className="flex items-center gap-2 text-[#1a2744]">
             <ListTodo className="size-5" />
             משימות
           </CardTitle>
@@ -352,7 +352,7 @@ export default async function VentureDetailPage({
                 >
                   <Circle className="size-4 text-gray-400 mt-0.5 shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-ink">{task.description}</p>
+                    <p className="text-sm text-[#1a2744]">{task.description}</p>
                     <div className="flex items-center gap-2 mt-1">
                       {task.owner && (
                         <Badge variant="secondary" className="text-[10px]">
@@ -380,7 +380,7 @@ export default async function VentureDetailPage({
                   key={task.id}
                   className="flex items-start gap-3 rounded-lg p-3 bg-green-50/30"
                 >
-                  <CheckCircle2 className="size-4 text-brand-ink mt-0.5 shrink-0" />
+                  <CheckCircle2 className="size-4 text-[#22c55e] mt-0.5 shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-gray-500 line-through">
                       {task.description}
@@ -412,9 +412,9 @@ export default async function VentureDetailPage({
       </Card>
 
       {/* Section 2: Guide */}
-      <Card>
+      <Card className="border-0 shadow-sm">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink">
+          <CardTitle className="flex items-center gap-2 text-[#1a2744]">
             <BookOpen className="size-5" />
             חוברת מיזם
           </CardTitle>
@@ -437,11 +437,11 @@ export default async function VentureDetailPage({
               >
                 <div className="flex items-center gap-2 mb-1">
                   {isFilled ? (
-                    <CheckCircle2 className="size-4 text-brand-ink shrink-0" />
+                    <CheckCircle2 className="size-4 text-[#22c55e] shrink-0" />
                   ) : (
                     <Circle className="size-4 text-gray-300 shrink-0" />
                   )}
-                  <p className="text-sm font-medium text-ink">
+                  <p className="text-sm font-medium text-[#1a2744]">
                     פרק {chapter.chapter_number}: {chapter.title}
                   </p>
                 </div>
@@ -465,11 +465,11 @@ export default async function VentureDetailPage({
       </Card>
 
       {/* Section 3: Meeting summaries */}
-      <Card>
+      <Card className="border-0 shadow-sm">
         <CardHeader>
           <div className="flex items-center justify-between gap-3">
             <div>
-              <CardTitle className="flex items-center gap-2 text-ink">
+              <CardTitle className="flex items-center gap-2 text-[#1a2744]">
                 <MessageSquare className="size-5" />
                 סיכומי פגישות
               </CardTitle>
@@ -479,7 +479,7 @@ export default async function VentureDetailPage({
             </div>
             <Link
               href={`/sessions/new?venture=${ventureId}`}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-primary-foreground bg-primary hover:bg-ink-deep transition-colors shadow-sm shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-white bg-[#22c55e] hover:bg-[#16a34a] transition-colors shadow-sm shrink-0"
             >
               <Plus className="size-4" />
               סיכום חדש
@@ -496,7 +496,7 @@ export default async function VentureDetailPage({
               <Link
                 key={s.id}
                 href={`/sessions/${s.id}/feedback`}
-                className="block rounded-lg border border-gray-100 bg-gray-50/50 p-3 transition-colors hover:bg-brand/5 hover:border-brand/40"
+                className="block rounded-lg border border-gray-100 bg-gray-50/50 p-3 transition-colors hover:bg-[#22c55e]/5 hover:border-[#22c55e]/40"
               >
                 <div className="flex items-center gap-2 mb-2">
                   <CalendarDays className="size-4 text-gray-400" />
@@ -505,7 +505,7 @@ export default async function VentureDetailPage({
                   </span>
                   <span className="mr-auto">
                     {fb ? (
-                      <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px]">
+                      <Badge className="bg-[#22c55e]/10 text-[#22c55e] border-0 text-[10px]">
                         המשוב שלך נשלח ✓
                       </Badge>
                     ) : (

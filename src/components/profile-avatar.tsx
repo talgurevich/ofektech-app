@@ -10,8 +10,8 @@ interface Props {
 }
 
 const TONE_BG: Record<NonNullable<Props["tone"]>, string> = {
-  green: "bg-brand/15 text-brand-ink",
-  navy: "bg-ink/10 text-ink",
+  green: "bg-[#22c55e]/15 text-[#22c55e]",
+  navy: "bg-[#1a2744]/10 text-[#1a2744]",
   gray: "bg-gray-100 text-gray-500",
 };
 

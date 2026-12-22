@@ -239,7 +239,7 @@ export function LectureResourcesSection({
                   href={r.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 min-w-0 text-sm text-ink hover:text-brand-ink truncate"
+                  className="flex-1 min-w-0 text-sm text-[#1a2744] hover:text-[#22c55e] truncate"
                 >
                   {r.title}
                 </a>
@@ -252,7 +252,7 @@ export function LectureResourcesSection({
                   href={r.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-brand-ink shrink-0"
+                  className="text-gray-400 hover:text-[#22c55e] shrink-0"
                   title="פתח בלשונית חדשה"
                 >
                   <ExternalLink className="size-3.5" />
@@ -282,7 +282,7 @@ export function LectureResourcesSection({
               value={linkTitle}
               onChange={(e) => setLinkTitle(e.target.value)}
               placeholder="שם הקישור"
-              className="rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+              className="rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
             />
             <input
               type="url"
@@ -290,13 +290,13 @@ export function LectureResourcesSection({
               value={linkUrl}
               onChange={(e) => setLinkUrl(e.target.value)}
               placeholder="https://..."
-              className="rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+              className="rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
             />
             <button
               type="button"
               onClick={addLink}
               disabled={busy || !linkTitle.trim() || !linkUrl.trim()}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-[#2a3a5c] disabled:opacity-50 transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#1a2744] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#2a3a5c] disabled:opacity-50 transition-colors"
             >
               <LinkIcon className="size-3.5" />
               הוסף קישור
@@ -309,11 +309,11 @@ export function LectureResourcesSection({
               value={fileTitle}
               onChange={(e) => setFileTitle(e.target.value)}
               placeholder="שם תצוגה לקובץ (לא חובה — ברירת מחדל: שם הקובץ)"
-              className="rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+              className="rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
             />
             <label
               className={cn(
-                "inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-ink-deep transition-colors cursor-pointer",
+                "inline-flex items-center justify-center gap-1.5 rounded-md bg-[#22c55e] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#16a34a] transition-colors cursor-pointer",
                 busy && "opacity-50 pointer-events-none"
               )}
             >

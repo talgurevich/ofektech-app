@@ -132,8 +132,8 @@ function ActionButton({
     "group flex w-full items-center gap-4 rounded-2xl p-5 md:p-6 text-right shadow-sm transition-all hover:shadow-md disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:shadow-sm";
   const palette =
     color === "green"
-      ? "bg-gradient-to-l from-brand to-brand-strong text-white"
-      : "bg-gradient-to-l from-ink to-[#2a3a5c] text-white";
+      ? "bg-gradient-to-l from-[#22c55e] to-[#16a34a] text-white"
+      : "bg-gradient-to-l from-[#1a2744] to-[#2a3a5c] text-white";
 
   return (
     <button
@@ -143,7 +143,7 @@ function ActionButton({
         base,
         palette,
         active && "ring-2 ring-offset-2",
-        active && (color === "green" ? "ring-brand" : "ring-ink")
+        active && (color === "green" ? "ring-[#22c55e]" : "ring-[#1a2744]")
       )}
     >
       <div className="flex size-12 md:size-14 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm shrink-0">
@@ -272,7 +272,7 @@ function VenturePickerInline({
           <button
             key={v.id}
             onClick={() => onSelect(v.id)}
-            className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 text-right transition-colors hover:border-brand hover:bg-brand/5 hover:text-brand-ink"
+            className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 text-right transition-colors hover:border-[#22c55e] hover:bg-[#22c55e]/5 hover:text-[#22c55e]"
           >
             <Briefcase className="size-4 shrink-0" />
             <span className="truncate flex-1">{v.name}</span>
@@ -299,7 +299,7 @@ function OptionsGrid({
         {onBack && (
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-brand-ink transition-colors"
+            className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-[#22c55e] transition-colors"
           >
             <ArrowRight className="size-3" />
             החלפת מיזם
@@ -320,7 +320,7 @@ function OptionLink({ option }: { option: Option }) {
   return (
     <Link
       href={option.href}
-      className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:border-brand hover:bg-brand/5 hover:text-brand-ink"
+      className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:border-[#22c55e] hover:bg-[#22c55e]/5 hover:text-[#22c55e]"
     >
       <Icon className="size-4 shrink-0" />
       <span className="truncate">{option.label}</span>

@@ -40,8 +40,8 @@ export default async function AdminCheckinsPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <ClipboardCheck className="size-6 text-ink" />
-          <h1 className="text-2xl font-bold text-ink">שאלוני פתיחה</h1>
+          <ClipboardCheck className="size-6 text-[#1a2744]" />
+          <h1 className="text-2xl font-bold text-[#1a2744]">שאלוני פתיחה</h1>
           <Badge variant="secondary">{checkins?.length || 0}</Badge>
         </div>
         <AdminCohortFilter cohorts={filter.cohorts} selected={filter.selected} />
@@ -54,15 +54,15 @@ export default async function AdminCheckinsPage({
           {checkins.map((c) => {
             const candidate = c.candidate as { full_name: string; email: string } | null;
             return (
-              <Card key={c.id}>
+              <Card key={c.id} className="border-0 shadow-sm">
                 <CardContent className="pt-0 space-y-4">
                   {/* Header */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="flex size-8 items-center justify-center rounded-full bg-brand/10">
-                        <ClipboardCheck className="size-3.5 text-brand-ink" />
+                      <div className="flex size-8 items-center justify-center rounded-full bg-[#22c55e]/10">
+                        <ClipboardCheck className="size-3.5 text-[#22c55e]" />
                       </div>
-                      <span className="font-semibold text-ink">
+                      <span className="font-semibold text-[#1a2744]">
                         {candidate?.full_name || candidate?.email || "—"}
                       </span>
                     </div>
@@ -75,7 +75,7 @@ export default async function AdminCheckinsPage({
                   {c.type === "opening" && (
                     <div className="space-y-2">
                       {c.venture_name && (
-                        <div className="bg-brand/5 rounded-lg px-3 py-2">
+                        <div className="bg-[#22c55e]/5 rounded-lg px-3 py-2">
                           <p className="text-[10px] text-gray-500 mb-0.5">שם המיזם</p>
                           <p className="text-sm text-gray-700 font-medium">{c.venture_name}</p>
                         </div>

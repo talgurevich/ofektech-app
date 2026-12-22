@@ -117,7 +117,7 @@ export function ProfileCompletionPrompt() {
             <AlertTriangle className="size-5 text-amber-600" />
           </div>
           <div className="flex-1">
-            <h2 className="text-lg font-bold text-ink">הפרופיל שלך עדיין לא מלא</h2>
+            <h2 className="text-lg font-bold text-[#1a2744]">הפרופיל שלך עדיין לא מלא</h2>
             <p className="text-sm text-gray-500 mt-0.5">
               כדי להפיק את המרב מהפורטל, נשמח שתשלים/י את הפריטים החסרים.
             </p>
@@ -141,11 +141,11 @@ export function ProfileCompletionPrompt() {
                 key={`${item.href}-${item.label}`}
                 href={item.href}
                 onClick={dismiss}
-                className="flex items-center gap-3 rounded-lg border border-gray-200 px-3 py-2.5 transition-colors hover:border-brand hover:bg-brand/5"
+                className="flex items-center gap-3 rounded-lg border border-gray-200 px-3 py-2.5 transition-colors hover:border-[#22c55e] hover:bg-[#22c55e]/5"
               >
                 <Icon className="size-4 shrink-0 text-gray-500" />
-                <span className="flex-1 text-sm text-ink">{item.label}</span>
-                <span className="text-xs text-brand-ink font-semibold">השלמה ←</span>
+                <span className="flex-1 text-sm text-[#1a2744]">{item.label}</span>
+                <span className="text-xs text-[#22c55e] font-semibold">השלמה ←</span>
               </Link>
             );
           })}
@@ -161,7 +161,7 @@ export function ProfileCompletionPrompt() {
           <Link
             href="/profile"
             onClick={dismiss}
-            className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink/90 transition-colors"
+            className="rounded-lg bg-[#1a2744] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1a2744]/90 transition-colors"
           >
             לפרופיל שלי
           </Link>

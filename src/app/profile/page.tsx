@@ -313,7 +313,7 @@ export default function ProfilePage() {
     <main className="max-w-2xl mx-auto p-4 md:p-8 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-ink">הפרופיל שלי</h1>
+        <h1 className="text-2xl font-bold text-[#1a2744]">הפרופיל שלי</h1>
         <div className="flex items-center gap-2 text-sm">
           {saving && (
             <Badge variant="secondary" className="gap-1">
@@ -322,7 +322,7 @@ export default function ProfilePage() {
             </Badge>
           )}
           {saved && (
-            <Badge className="bg-brand/10 text-brand-ink border-0 gap-1">
+            <Badge className="bg-[#22c55e]/10 text-[#22c55e] border-0 gap-1">
               <Check className="size-3" />
               נשמר
             </Badge>
@@ -332,20 +332,20 @@ export default function ProfilePage() {
 
       {/* Opening check-in CTA — candidates only */}
       {role === "candidate" && !openingCheckinDone && (
-        <Card className="bg-gradient-to-l from-ink/5 to-ink/15 ring-1 ring-ink/20">
+        <Card className="border-0 shadow-sm bg-gradient-to-l from-[#1a2744]/5 to-[#1a2744]/15 ring-1 ring-[#1a2744]/20">
           <CardContent className="flex flex-col items-start gap-3 pt-0">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-full bg-ink/20">
-                <Sparkles className="size-5 text-ink" />
+              <div className="flex size-10 items-center justify-center rounded-full bg-[#1a2744]/20">
+                <Sparkles className="size-5 text-[#1a2744]" />
               </div>
               <div>
-                <p className="font-semibold text-ink">צ׳ק-אין פתיחה</p>
+                <p className="font-semibold text-[#1a2744]">צ׳ק-אין פתיחה</p>
                 <p className="text-sm text-gray-500">ספרו לנו על המיזם, הציפיות והיעדים שלכם</p>
               </div>
             </div>
             <Link
               href="/checkin/opening"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-ink/90 transition-colors"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1a2744] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1a2744]/90 transition-colors"
             >
               מלא עכשיו <ArrowLeft className="size-4" />
             </Link>
@@ -354,20 +354,20 @@ export default function ProfilePage() {
       )}
 
       {role === "candidate" && endingCheckinPending && (
-        <Card className="bg-gradient-to-l from-brand/5 to-brand/15 ring-1 ring-brand/20">
+        <Card className="border-0 shadow-sm bg-gradient-to-l from-[#22c55e]/5 to-[#22c55e]/15 ring-1 ring-[#22c55e]/20">
           <CardContent className="flex flex-col items-start gap-3 pt-0">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-full bg-brand/20">
-                <ClipboardCheck className="size-5 text-brand-strong" />
+              <div className="flex size-10 items-center justify-center rounded-full bg-[#22c55e]/20">
+                <ClipboardCheck className="size-5 text-[#16a34a]" />
               </div>
               <div>
-                <p className="font-semibold text-ink">שאלון סיכום</p>
+                <p className="font-semibold text-[#1a2744]">שאלון סיכום</p>
                 <p className="text-sm text-gray-500">איפה המיזם עומד היום — מוצר, לקוחות, פיילוט והצעת הערך</p>
               </div>
             </div>
             <Link
               href="/checkin/ending"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-ink-deep transition-colors"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#22c55e] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#16a34a] transition-colors"
             >
               מלא עכשיו <ArrowLeft className="size-4" />
             </Link>
@@ -381,18 +381,18 @@ export default function ProfilePage() {
           href="/directory"
           className="block group"
         >
-          <Card className="transition-colors group-hover:bg-gray-50">
+          <Card className="border-0 shadow-sm transition-colors group-hover:bg-gray-50">
             <CardContent className="flex items-center justify-between gap-3 pt-0">
               <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-full bg-brand/15">
-                  <Users className="size-5 text-brand-ink" />
+                <div className="flex size-10 items-center justify-center rounded-full bg-[#22c55e]/15">
+                  <Users className="size-5 text-[#22c55e]" />
                 </div>
                 <div>
-                  <p className="font-semibold text-ink">אנשי המחזור</p>
+                  <p className="font-semibold text-[#1a2744]">אנשי המחזור</p>
                   <p className="text-xs text-gray-500">רשימת חברי המחזור ופרטי קשר</p>
                 </div>
               </div>
-              <ArrowLeft className="size-4 text-gray-400 group-hover:text-brand-ink transition-colors" />
+              <ArrowLeft className="size-4 text-gray-400 group-hover:text-[#22c55e] transition-colors" />
             </CardContent>
           </Card>
         </Link>
@@ -408,8 +408,8 @@ export default function ProfilePage() {
               className="size-24 rounded-full object-cover ring-2 ring-gray-100"
             />
           ) : (
-            <div className="flex size-24 items-center justify-center rounded-full bg-brand/20 ring-2 ring-gray-100">
-              <span className="text-3xl font-bold text-brand-ink">
+            <div className="flex size-24 items-center justify-center rounded-full bg-[#22c55e]/20 ring-2 ring-gray-100">
+              <span className="text-3xl font-bold text-[#22c55e]">
                 {initials}
               </span>
             </div>
@@ -418,7 +418,7 @@ export default function ProfilePage() {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="absolute bottom-0 left-0 flex size-8 items-center justify-center rounded-full bg-ink text-white shadow-md hover:bg-ink/90 transition-colors disabled:opacity-50"
+            className="absolute bottom-0 left-0 flex size-8 items-center justify-center rounded-full bg-[#1a2744] text-white shadow-md hover:bg-[#1a2744]/90 transition-colors disabled:opacity-50"
           >
             {uploading ? (
               <Loader2 className="size-4 animate-spin" />
@@ -434,13 +434,13 @@ export default function ProfilePage() {
             onChange={handleAvatarUpload}
           />
         </div>
-        <p className="text-lg font-semibold text-ink">{fullName}</p>
+        <p className="text-lg font-semibold text-[#1a2744]">{fullName}</p>
       </div>
 
       {/* Card 1: Personal details */}
-      <Card>
+      <Card className="border-0 shadow-sm">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink text-base">
+          <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
             <User className="size-4" />
             פרטים אישיים
           </CardTitle>
@@ -497,9 +497,9 @@ export default function ProfilePage() {
 
       {/* Card 2: Role-specific */}
       {role === "candidate" && (
-        <Card>
+        <Card className="border-0 shadow-sm">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-ink text-base">
+            <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
               <GraduationCap className="size-4" />
               פרטי מיזם
             </CardTitle>
@@ -522,9 +522,9 @@ export default function ProfilePage() {
       )}
 
       {role === "mentor" && (
-        <Card>
+        <Card className="border-0 shadow-sm">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-ink text-base">
+            <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
               <Briefcase className="size-4" />
               פרטים מקצועיים
             </CardTitle>
@@ -557,9 +557,9 @@ export default function ProfilePage() {
 
       {/* Submitted meeting feedback / summaries */}
       {(role === "candidate" || role === "mentor") && (
-        <Card id="submitted-feedback" className="scroll-mt-4">
+        <Card id="submitted-feedback" className="border-0 shadow-sm scroll-mt-4">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-ink text-base">
+            <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
               <MessageSquare className="size-4" />
               המשובים שלי
             </CardTitle>
@@ -576,18 +576,18 @@ export default function ProfilePage() {
                 <Link
                   key={`${item.kind}-${item.session_id}`}
                   href={`/sessions/${item.session_id}/feedback`}
-                  className="block rounded-lg border border-gray-100 bg-gray-50/50 p-3 transition-colors hover:bg-brand/5 hover:border-brand/40"
+                  className="block rounded-lg border border-gray-100 bg-gray-50/50 p-3 transition-colors hover:bg-[#22c55e]/5 hover:border-[#22c55e]/40"
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <Briefcase className="size-4 text-gray-400" />
-                    <span className="text-sm font-medium text-ink truncate">
+                    <span className="text-sm font-medium text-[#1a2744] truncate">
                       {item.venture_name}
                     </span>
                     <Badge
                       className={`text-[10px] border-0 ${
                         item.kind === "feedback"
-                          ? "bg-brand/10 text-brand-ink"
-                          : "bg-ink/10 text-ink"
+                          ? "bg-[#22c55e]/10 text-[#22c55e]"
+                          : "bg-[#1a2744]/10 text-[#1a2744]"
                       }`}
                     >
                       {item.kind === "feedback" ? "משוב" : "סיכום"}

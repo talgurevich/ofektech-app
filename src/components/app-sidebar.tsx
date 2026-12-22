@@ -1,6 +1,6 @@
 "use client";
 
-import Link, { useLinkStatus } from "next/link";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
@@ -11,7 +11,9 @@ import {
   Mic2,
   MessageSquare,
   BarChart3,
+  CalendarDays,
   LogOut,
+  Menu,
   UserCheck,
   GraduationCap,
   Briefcase,
@@ -20,8 +22,6 @@ import {
   Library,
   Star,
   Trophy,
-  Ellipsis,
-  type LucideIcon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -36,7 +36,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarInset,
-  useSidebar,
+  SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { Footer } from "@/components/footer";
@@ -56,110 +56,74 @@ interface AppSidebarProps {
   children: React.ReactNode;
 }
 
-type NavLink = { href: string; label: string; icon: LucideIcon };
-type NavGroup = { label?: string; links: NavLink[] };
-
-const profileLink: NavLink = {
-  href: "/profile",
-  label: "הפרופיל שלי",
-  icon: UserCircle,
-};
-
-const candidateGroups: NavGroup[] = [
-  {
-    links: [
-      { href: "/", label: "הפורטל שלי", icon: LayoutDashboard },
-      { href: "/lectures", label: "סילבוס", icon: Mic2 },
-      { href: "/guide", label: "חוברת מיזם", icon: BookOpen },
-      { href: "/workbook", label: "טבלת עבודה", icon: Table2 },
-    ],
-  },
-  {
-    label: "המחזור",
-    links: [
-      { href: "/directory", label: "אנשי המחזור", icon: Users },
-      { href: "/bibliography", label: "ביבליוגרפיה", icon: Library },
-      { href: "/pre-demo-feedback", label: "משוב פרה-דמו", icon: Star },
-    ],
-  },
+const candidateLinks = [
+  { href: "/", label: "הפורטל שלי", icon: LayoutDashboard },
+  { href: "/lectures", label: "סילבוס", icon: Mic2 },
+  { href: "/guide", label: "חוברת מיזם", icon: BookOpen },
+  { href: "/workbook", label: "טבלת עבודה", icon: Table2 },
+  { href: "/bibliography", label: "ביבליוגרפיה", icon: Library },
+  { href: "/directory", label: "אנשי המחזור", icon: Users },
+  { href: "/pre-demo-feedback", label: "משוב פרה-דמו", icon: Star },
+  { href: "/profile", label: "הפרופיל שלי", icon: UserCircle },
 ];
 
-const mentorGroups: NavGroup[] = [
-  {
-    links: [
-      { href: "/", label: "החניכים שלי", icon: LayoutDashboard },
-      { href: "/lectures", label: "סילבוס", icon: Mic2 },
-      { href: "/directory", label: "אנשי המחזור", icon: Users },
-      { href: "/bibliography", label: "ביבליוגרפיה", icon: Library },
-      { href: "/pre-demo-feedback", label: "משוב פרה-דמו", icon: Star },
-    ],
-  },
+const mentorLinks = [
+  { href: "/", label: "החניכים שלי", icon: Users },
+  { href: "/lectures", label: "סילבוס", icon: Mic2 },
+  { href: "/bibliography", label: "ביבליוגרפיה", icon: Library },
+  { href: "/directory", label: "אנשי המחזור", icon: Users },
+  { href: "/pre-demo-feedback", label: "משוב פרה-דמו", icon: Star },
+  { href: "/profile", label: "הפרופיל שלי", icon: UserCircle },
 ];
 
-const visitorGroups: NavGroup[] = [
-  {
-    links: [
-      { href: "/", label: "הרצאות", icon: Mic2 },
-      { href: "/bibliography", label: "ביבליוגרפיה", icon: Library },
-    ],
-  },
+const visitorLinks = [
+  { href: "/", label: "הרצאות", icon: Mic2 },
+  { href: "/bibliography", label: "ביבליוגרפיה", icon: Library },
+  { href: "/profile", label: "הפרופיל שלי", icon: UserCircle },
 ];
 
-const demoDayResultsLink: NavLink = {
+const adminLinks = [
+  { href: "/admin", label: "סקירה", icon: BarChart3 },
+  { href: "/admin/cohorts", label: "מחזורים", icon: GraduationCap },
+  { href: "/admin/users", label: "משתמשים", icon: Users },
+  { href: "/admin/candidates", label: "חניכים", icon: GraduationCap },
+  { href: "/admin/ventures", label: "מיזמים", icon: Briefcase },
+  { href: "/admin/assignments", label: "שיבוצים", icon: UserCheck },
+  { href: "/admin/tasks", label: "משימות למיזמים", icon: ListTodo },
+  { href: "/admin/tasks-review", label: "ביקורות משימות", icon: ClipboardCheck },
+  { href: "/admin/lectures", label: "הרצאות", icon: Mic2 },
+  { href: "/admin/bibliography", label: "ביבליוגרפיה", icon: Library },
+  { href: "/admin/feedback", label: "משובים", icon: MessageSquare },
+  { href: "/admin/pre-demo-feedback", label: "משוב טרום־הדגמה", icon: Star },
+  { href: "/admin/checkins", label: "שאלוני פתיחה", icon: ClipboardCheck },
+  { href: "/admin/ending-checkins", label: "שאלוני סיכום", icon: ClipboardCheck },
+  { href: "/profile", label: "הפרופיל שלי", icon: UserCircle },
+];
+
+const demoDayResultsLink = {
   href: "/admin/demo-day-judges",
   label: "תוצאות שיפוט Demo Day",
   icon: Trophy,
 };
 
-// Only the owner sees the Demo Day link. The page itself redirects other
-// admins, so this is presentation, not the access control.
-function adminGroups(showDemoDayResults: boolean): NavGroup[] {
-  return [
-    {
-      links: [{ href: "/admin", label: "סקירה", icon: BarChart3 }],
-    },
-    {
-      label: "אנשים ומיזמים",
-      links: [
-        { href: "/admin/cohorts", label: "מחזורים", icon: GraduationCap },
-        { href: "/admin/users", label: "משתמשים", icon: Users },
-        { href: "/admin/candidates", label: "חניכים", icon: UserCircle },
-        { href: "/admin/ventures", label: "מיזמים", icon: Briefcase },
-        { href: "/admin/assignments", label: "שיבוצים", icon: UserCheck },
-      ],
-    },
-    {
-      label: "תוכן התוכנית",
-      links: [
-        { href: "/admin/lectures", label: "הרצאות", icon: Mic2 },
-        { href: "/admin/bibliography", label: "ביבליוגרפיה", icon: Library },
-        { href: "/admin/tasks", label: "משימות למיזמים", icon: ListTodo },
-        { href: "/admin/tasks-review", label: "ביקורות משימות", icon: ClipboardCheck },
-      ],
-    },
-    {
-      label: "משובים ושאלונים",
-      links: [
-        { href: "/admin/feedback", label: "משובים", icon: MessageSquare },
-        { href: "/admin/pre-demo-feedback", label: "משוב טרום־הדגמה", icon: Star },
-        { href: "/admin/checkins", label: "שאלוני פתיחה", icon: ClipboardCheck },
-        { href: "/admin/ending-checkins", label: "שאלוני סיכום", icon: ClipboardCheck },
-        ...(showDemoDayResults ? [demoDayResultsLink] : []),
-      ],
-    },
-  ];
-}
-
-function getGroups(role: UserRole, showDemoDayResults = false): NavGroup[] {
+function getLinks(role: UserRole, showDemoDayResults = false) {
   switch (role) {
     case "candidate":
-      return candidateGroups;
+      return candidateLinks;
     case "mentor":
-      return mentorGroups;
+      return mentorLinks;
     case "visitor":
-      return visitorGroups;
+      return visitorLinks;
     case "admin":
-      return adminGroups(showDemoDayResults);
+      // Only the owner sees the link. The page itself redirects other admins, so
+      // this is presentation, not the access control.
+      return showDemoDayResults
+        ? [
+            ...adminLinks.slice(0, -1),
+            demoDayResultsLink,
+            adminLinks[adminLinks.length - 1],
+          ]
+        : adminLinks;
   }
 }
 
@@ -176,181 +140,6 @@ function getRoleLabel(role: UserRole) {
   }
 }
 
-function isActivePath(pathname: string, href: string) {
-  if (href === "/" || href === "/admin") return pathname === href;
-  return pathname === href || pathname.startsWith(href + "/");
-}
-
-/**
- * Rendered inside a <Link>: the moment a link is clicked, its icon gives way to
- * a spinner until the next screen starts to render. This is what tells the user
- * the tap registered.
- */
-function NavIcon({ icon: Icon, className }: { icon: LucideIcon; className?: string }) {
-  const { pending } = useLinkStatus();
-  if (pending) {
-    return (
-      <span
-        aria-hidden
-        className={cn(
-          "inline-block shrink-0 animate-spin rounded-full border-2 border-brand-strong border-e-transparent",
-          className
-        )}
-      />
-    );
-  }
-  return <Icon className={className} />;
-}
-
-function SidebarNav({ groups }: { groups: NavGroup[] }) {
-  const pathname = usePathname();
-  const { setOpenMobile } = useSidebar();
-
-  return (
-    <>
-      {groups.map((group, i) => (
-        <SidebarGroup key={group.label ?? i} className="px-3 py-1.5">
-          {group.label && (
-            <SidebarGroupLabel className="h-7 px-3 text-xs font-medium text-gray-400">
-              {group.label}
-            </SidebarGroupLabel>
-          )}
-          <SidebarGroupContent>
-            <SidebarMenu className="gap-0.5">
-              {group.links.map((link) => {
-                const active = isActivePath(pathname, link.href);
-                return (
-                  <SidebarMenuItem key={link.href}>
-                    <SidebarMenuButton
-                      isActive={active}
-                      render={
-                        <Link
-                          href={link.href}
-                          aria-current={active ? "page" : undefined}
-                          onClick={() => setOpenMobile(false)}
-                        />
-                      }
-                      className={cn(
-                        "relative h-10 gap-3 rounded-xl px-3 text-start text-[0.9375rem] text-sidebar-foreground transition-colors",
-                        active &&
-                          "bg-white font-semibold text-ink shadow-[0_1px_2px_rgb(26_39_68/0.08)] hover:bg-white before:absolute before:inset-y-2.5 before:start-0 before:w-[3px] before:rounded-full before:bg-brand"
-                      )}
-                    >
-                      <NavIcon
-                        icon={link.icon}
-                        className={cn("size-[1.125rem]", active ? "text-ink" : "text-gray-500")}
-                      />
-                      <span>{link.label}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      ))}
-    </>
-  );
-}
-
-/** Thumb-reach navigation on phones: the four main screens plus the full menu. */
-function MobileTabBar({ links }: { links: NavLink[] }) {
-  const pathname = usePathname();
-  const { setOpenMobile } = useSidebar();
-
-  return (
-    <nav
-      aria-label="ניווט ראשי"
-      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
-    >
-      {links.map((link) => {
-        const active = isActivePath(pathname, link.href);
-        return (
-          <Link
-            key={link.href}
-            href={link.href}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "relative flex min-w-0 flex-1 flex-col items-center gap-1 px-1 pt-2.5 pb-2 text-[0.6875rem] transition-colors",
-              active ? "font-semibold text-ink" : "text-gray-500"
-            )}
-          >
-            {active && (
-              <span className="absolute top-0 h-[3px] w-8 rounded-b-full bg-brand" />
-            )}
-            <NavIcon icon={link.icon} className="size-5" />
-            <span className="max-w-full truncate">{link.label}</span>
-          </Link>
-        );
-      })}
-      <button
-        type="button"
-        onClick={() => setOpenMobile(true)}
-        className="flex min-w-0 flex-1 flex-col items-center gap-1 px-1 pt-2.5 pb-2 text-[0.6875rem] text-gray-500"
-      >
-        <Ellipsis className="size-5" />
-        <span>עוד</span>
-      </button>
-    </nav>
-  );
-}
-
-function UserBlock({
-  fullName,
-  avatarUrl,
-  role,
-}: {
-  fullName?: string;
-  avatarUrl?: string | null;
-  role: UserRole;
-}) {
-  const pathname = usePathname();
-  const { setOpenMobile } = useSidebar();
-  const active = isActivePath(pathname, profileLink.href);
-
-  return (
-    <div className="flex items-center gap-1">
-      <Link
-        href={profileLink.href}
-        onClick={() => setOpenMobile(false)}
-        aria-current={active ? "page" : undefined}
-        className={cn(
-          "flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2 transition-colors hover:bg-sidebar-accent",
-          active && "bg-white shadow-[0_1px_2px_rgb(26_39_68/0.08)] hover:bg-white"
-        )}
-      >
-        {avatarUrl ? (
-          <img
-            src={avatarUrl}
-            alt=""
-            className="size-9 shrink-0 rounded-full object-cover"
-          />
-        ) : (
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white">
-            {fullName?.charAt(0) ?? "?"}
-          </span>
-        )}
-        <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold text-ink">
-            {fullName || profileLink.label}
-          </span>
-          <span className="block text-xs text-gray-500">{getRoleLabel(role)}</span>
-        </span>
-      </Link>
-      <form action="/auth/logout" method="POST">
-        <button
-          type="submit"
-          title="התנתקות"
-          aria-label="התנתקות"
-          className="flex size-9 items-center justify-center rounded-xl text-gray-500 transition-colors hover:bg-sidebar-accent hover:text-ink"
-        >
-          <LogOut className="size-[1.125rem] -scale-x-100" />
-        </button>
-      </form>
-    </div>
-  );
-}
-
 export function AppSidebarLayout({
   role,
   fullName,
@@ -358,44 +147,126 @@ export function AppSidebarLayout({
   showDemoDayResults,
   children,
 }: AppSidebarProps) {
-  const groups = getGroups(role, showDemoDayResults);
-  const tabLinks = [...groups.flatMap((g) => g.links).slice(0, 3), profileLink];
+  const pathname = usePathname();
+  const links = getLinks(role, showDemoDayResults);
 
   return (
     <SidebarProvider>
-      <Sidebar side="right" collapsible="offcanvas" className="border-s-0">
-        <SidebarHeader className="flex-row items-center justify-between px-6 pt-6 pb-4">
-          <Link href="/" dir="ltr" aria-label="OfekTech">
-            <img src="/logo.png" alt="OfekTech" className="h-9 w-auto object-contain" />
+      <Sidebar
+        side="right"
+        collapsible="offcanvas"
+        className="border-l-0"
+      >
+        {/* Header with logo */}
+        <SidebarHeader className="px-4 py-5">
+          <Link href="/" className="flex items-center justify-end" dir="ltr">
+            <span className="inline-flex items-center rounded-lg bg-white/95 px-3 py-2 shadow-sm ring-1 ring-white/10">
+              <img
+                src="/logo.png"
+                alt="OfekTech"
+                className="h-8 w-auto object-contain"
+              />
+            </span>
           </Link>
-          <div className="hidden md:block">
-            <NotificationBell />
-          </div>
+          {fullName && (
+            <div className="mt-3 px-1 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={fullName}
+                    className="size-8 rounded-full object-cover shrink-0"
+                  />
+                ) : (
+                  <div className="flex size-8 items-center justify-center rounded-full bg-[#22c55e]/20 shrink-0">
+                    <span className="text-sm font-bold text-[#22c55e]">
+                      {fullName.charAt(0)}
+                    </span>
+                  </div>
+                )}
+                <div>
+                  <p className="text-sm font-medium text-sidebar-foreground">
+                    {fullName}
+                  </p>
+                  <p className="text-xs text-sidebar-foreground/60">
+                    {getRoleLabel(role)}
+                  </p>
+                </div>
+              </div>
+              <NotificationBell />
+            </div>
+          )}
         </SidebarHeader>
 
-        <SidebarContent className="gap-0 pb-4">
-          <SidebarNav groups={groups} />
+        {/* Navigation */}
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>ניווט</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {links.map((link) => {
+                  const isActive =
+                    link.href === "/"
+                      ? pathname === "/"
+                      : pathname === link.href || pathname.startsWith(link.href + "/");
+                  return (
+                    <SidebarMenuItem key={link.href}>
+                      <SidebarMenuButton
+                        isActive={isActive}
+                        tooltip={link.label}
+                        render={<Link href={link.href} />}
+                        className={cn(
+                          "text-right",
+                          isActive &&
+                            "bg-[#22c55e]/10 text-[#22c55e] font-semibold hover:bg-[#22c55e]/15 hover:text-[#22c55e]"
+                        )}
+                      >
+                        <link.icon className="size-4" />
+                        <span>{link.label}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
         </SidebarContent>
 
-        <SidebarFooter className="gap-2 border-t border-sidebar-border px-3 py-3">
-          <UserBlock fullName={fullName} avatarUrl={avatarUrl} role={role} />
-          <span className="px-2 text-[0.6875rem] text-gray-400" dir="ltr">
-            v{APP_VERSION}
-          </span>
+        {/* Footer with logout */}
+        <SidebarFooter className="px-4 py-4 border-t border-sidebar-border">
+          <div className="flex items-center justify-between gap-2">
+            <form action="/auth/logout" method="POST" className="flex-1">
+              <button
+                type="submit"
+                className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+              >
+                <LogOut className="size-4" />
+                <span>התנתקות</span>
+              </button>
+            </form>
+            <span
+              className="px-2 text-[11px] text-sidebar-foreground/40 shrink-0"
+              dir="ltr"
+            >
+              v{APP_VERSION}
+            </span>
+          </div>
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset className="flex min-h-screen min-w-0 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-white/95 px-5 py-2.5 backdrop-blur md:hidden">
-          <Link href="/" aria-label="OfekTech">
-            <img src="/logo.png" alt="OfekTech" className="h-7 w-auto" />
-          </Link>
-          <NotificationBell />
+      <SidebarInset className="flex flex-col min-h-screen">
+        {/* Mobile header with trigger */}
+        <header className="flex items-center gap-2 border-b px-4 py-3 md:hidden">
+          <SidebarTrigger>
+            <Menu className="size-5" />
+          </SidebarTrigger>
+          <Link href="/"><img src="/logo.png" alt="OfekTech" className="h-7 w-auto" /></Link>
+          <div className="mr-auto">
+            <NotificationBell />
+          </div>
         </header>
         <div className="flex-1">{children}</div>
         <Footer />
-        <div className="h-16 md:hidden" aria-hidden />
-        <MobileTabBar links={tabLinks} />
         <ProfileCompletionPrompt />
         <EndingCheckinPrompt />
       </SidebarInset>

@@ -22,15 +22,15 @@ export function VentureKpiCard({ ventures }: { ventures: { id: string; name: str
   return (
     <div className="relative" ref={ref}>
       <Card
-        className="cursor-pointer hover:shadow-md transition-shadow"
+        className="border-0 shadow-sm cursor-pointer hover:shadow-md transition-shadow"
         onClick={() => setOpen(!open)}
       >
         <CardContent className="flex items-center gap-4 pt-0">
-          <div className="flex size-10 items-center justify-center rounded-lg bg-brand/10">
-            <Briefcase className="size-5 text-brand-ink" />
+          <div className="flex size-10 items-center justify-center rounded-lg bg-[#22c55e]/10">
+            <Briefcase className="size-5 text-[#22c55e]" />
           </div>
           <div>
-            <p className="text-2xl font-bold text-ink">{ventures.length}</p>
+            <p className="text-2xl font-bold text-[#1a2744]">{ventures.length}</p>
             <p className="text-xs text-gray-500">מיזמים</p>
           </div>
         </CardContent>
@@ -39,7 +39,7 @@ export function VentureKpiCard({ ventures }: { ventures: { id: string; name: str
       {open && (
         <div className="absolute z-50 top-full mt-2 right-0 w-64 bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
           <div className="p-3 border-b border-gray-100">
-            <p className="text-sm font-semibold text-ink">המיזמים שלי</p>
+            <p className="text-sm font-semibold text-[#1a2744]">המיזמים שלי</p>
           </div>
           <div className="max-h-60 overflow-y-auto">
             {ventures.map((v) => (
@@ -50,8 +50,8 @@ export function VentureKpiCard({ ventures }: { ventures: { id: string; name: str
                 onClick={() => setOpen(false)}
               >
                 <div className="flex items-center gap-2">
-                  <Briefcase className="size-3.5 text-brand-ink" />
-                  <span className="text-sm text-ink">{v.name}</span>
+                  <Briefcase className="size-3.5 text-[#22c55e]" />
+                  <span className="text-sm text-[#1a2744]">{v.name}</span>
                 </div>
                 <ChevronLeft className="size-3.5 text-gray-400" />
               </Link>

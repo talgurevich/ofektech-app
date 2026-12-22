@@ -370,7 +370,7 @@ export default function AdminBibliographyPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-[#1a2744] flex items-center gap-2">
           <Library className="size-6" />
           ניהול ביבליוגרפיה
         </h1>
@@ -396,7 +396,7 @@ export default function AdminBibliographyPage() {
         <select
           value={filterCohortId}
           onChange={(e) => setFilterCohortId(e.target.value)}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand bg-white"
+          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e] bg-white"
         >
           <option value="">כל המחזורים</option>
           {cohorts.map((c) => (
@@ -408,7 +408,7 @@ export default function AdminBibliographyPage() {
 
         <button
           onClick={() => setShowNew((v) => !v)}
-          className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink-deep transition-colors"
+          className="inline-flex items-center gap-1.5 bg-[#22c55e] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#16a34a] transition-colors"
         >
           <Plus className="size-4" />
           פריט חדש
@@ -417,9 +417,9 @@ export default function AdminBibliographyPage() {
 
       {/* New entry form */}
       {showNew && (
-        <Card>
+        <Card className="border-0 shadow-sm">
           <CardHeader>
-            <CardTitle className="text-base text-ink flex items-center gap-2">
+            <CardTitle className="text-base text-[#1a2744] flex items-center gap-2">
               <Plus className="size-4" />
               פריט חדש
             </CardTitle>
@@ -448,11 +448,11 @@ export default function AdminBibliographyPage() {
           <div key={group.key} className="space-y-3">
             {showCohortHeaders && (
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-semibold text-ink">
+                <h2 className="text-base font-semibold text-[#1a2744]">
                   {group.title}
                 </h2>
                 {group.isActive && (
-                  <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px]">
+                  <Badge className="bg-[#22c55e]/10 text-[#22c55e] border-0 text-[10px]">
                     פעיל
                   </Badge>
                 )}
@@ -464,7 +464,7 @@ export default function AdminBibliographyPage() {
 
             <div className="space-y-3">
               {group.items.map((entry) => (
-                <Card key={entry.id}>
+                <Card key={entry.id} className="border-0 shadow-sm">
                   <CardContent className="pt-0">
                     {editingId === entry.id ? (
                       <EntryForm
@@ -488,16 +488,16 @@ export default function AdminBibliographyPage() {
                             className="size-16 rounded-lg object-cover shrink-0 bg-gray-50"
                           />
                         ) : (
-                          <div className="flex size-16 items-center justify-center rounded-lg bg-brand/10 shrink-0">
+                          <div className="flex size-16 items-center justify-center rounded-lg bg-[#22c55e]/10 shrink-0">
                             <KindIcon
                               kind={entry.kind}
-                              className="size-7 text-brand-ink"
+                              className="size-7 text-[#22c55e]"
                             />
                           </div>
                         )}
                         <div className="flex-1 min-w-0 space-y-1.5">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <Badge className="bg-ink/10 text-ink border-0 text-[10px] gap-1">
+                            <Badge className="bg-[#1a2744]/10 text-[#1a2744] border-0 text-[10px] gap-1">
                               <KindIcon kind={entry.kind} className="size-3" />
                               {KIND_LABELS[entry.kind] || entry.kind}
                             </Badge>
@@ -510,7 +510,7 @@ export default function AdminBibliographyPage() {
                               </Badge>
                             )}
                           </div>
-                          <p className="font-semibold text-ink">
+                          <p className="font-semibold text-[#1a2744]">
                             {entry.title}
                           </p>
                           {entry.author && (
@@ -529,7 +529,7 @@ export default function AdminBibliographyPage() {
                                 href={entry.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-xs text-brand-ink hover:underline"
+                                className="inline-flex items-center gap-1.5 text-xs text-[#22c55e] hover:underline"
                               >
                                 <ExternalLink className="size-3.5" />
                                 קישור
@@ -540,7 +540,7 @@ export default function AdminBibliographyPage() {
                                 href={entry.file_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-xs text-brand-ink hover:underline"
+                                className="inline-flex items-center gap-1.5 text-xs text-[#22c55e] hover:underline"
                               >
                                 <Paperclip className="size-3.5" />
                                 {entry.file_name || "קובץ מצורף"}
@@ -556,7 +556,7 @@ export default function AdminBibliographyPage() {
                         <div className="flex items-center gap-1 shrink-0">
                           <button
                             onClick={() => startEdit(entry)}
-                            className="p-2 text-gray-400 hover:text-ink transition-colors rounded-lg hover:bg-gray-100"
+                            className="p-2 text-gray-400 hover:text-[#1a2744] transition-colors rounded-lg hover:bg-gray-100"
                           >
                             <Pencil className="size-4" />
                           </button>
@@ -745,7 +745,7 @@ function EntryForm({
             value={form.cohort_id}
             onChange={(e) => setForm({ ...form, cohort_id: e.target.value })}
             required
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand bg-white"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e] bg-white"
           >
             <option value="">בחר מחזור</option>
             {cohorts.map((c) => (
@@ -766,7 +766,7 @@ function EntryForm({
             onChange={(e) =>
               setForm({ ...form, kind: e.target.value as BibliographyKind })
             }
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand bg-white"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e] bg-white"
           >
             {KIND_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -787,7 +787,7 @@ function EntryForm({
           onChange={(e) => setForm({ ...form, title: e.target.value })}
           required
           placeholder="כותרת הפריט"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
         />
       </div>
 
@@ -801,7 +801,7 @@ function EntryForm({
             value={form.author}
             onChange={(e) => setForm({ ...form, author: e.target.value })}
             placeholder="שם המחבר או מקור"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
           />
         </div>
 
@@ -814,7 +814,7 @@ function EntryForm({
             value={form.url}
             onChange={(e) => setForm({ ...form, url: e.target.value })}
             placeholder="https://"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
             dir="ltr"
           />
         </div>
@@ -853,10 +853,10 @@ function EntryForm({
               accept="image/*"
               onChange={handleCoverChange}
               disabled={coverUploading}
-              className="block w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-ink/10 file:text-ink hover:file:bg-ink/20 file:cursor-pointer disabled:opacity-50"
+              className="block w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-[#1a2744]/10 file:text-[#1a2744] hover:file:bg-[#1a2744]/20 file:cursor-pointer disabled:opacity-50"
             />
             {coverUploading && (
-              <Upload className="size-4 text-ink animate-pulse shrink-0" />
+              <Upload className="size-4 text-[#1a2744] animate-pulse shrink-0" />
             )}
           </div>
         )}
@@ -874,12 +874,12 @@ function EntryForm({
         </label>
         {form.file.file_url && form.file.file_name ? (
           <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
-            <Paperclip className="size-4 text-brand-ink shrink-0" />
+            <Paperclip className="size-4 text-[#22c55e] shrink-0" />
             <a
               href={form.file.file_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 min-w-0 truncate text-sm text-ink hover:underline"
+              className="flex-1 min-w-0 truncate text-sm text-[#1a2744] hover:underline"
               dir="ltr"
             >
               {form.file.file_name}
@@ -905,10 +905,10 @@ function EntryForm({
               type="file"
               onChange={handleFileChange}
               disabled={uploading}
-              className="block w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-brand/10 file:text-brand-ink hover:file:bg-brand/20 file:cursor-pointer disabled:opacity-50"
+              className="block w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-[#22c55e]/10 file:text-[#22c55e] hover:file:bg-[#22c55e]/20 file:cursor-pointer disabled:opacity-50"
             />
             {uploading && (
-              <Upload className="size-4 text-brand-ink animate-pulse shrink-0" />
+              <Upload className="size-4 text-[#22c55e] animate-pulse shrink-0" />
             )}
           </div>
         )}
@@ -929,7 +929,7 @@ function EntryForm({
           onChange={(e) => setForm({ ...form, description: e.target.value })}
           placeholder="תיאור קצר (אופציונלי)"
           rows={3}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
         />
       </div>
 
@@ -937,7 +937,7 @@ function EntryForm({
         <button
           type="submit"
           disabled={submitting || uploading || coverUploading}
-          className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink-deep disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-1.5 bg-[#22c55e] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#16a34a] disabled:opacity-50 transition-colors"
         >
           <Check className="size-4" />
           {submitLabel}

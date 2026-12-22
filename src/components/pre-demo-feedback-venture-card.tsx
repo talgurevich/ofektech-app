@@ -87,7 +87,7 @@ export function PreDemoFeedbackVentureCard({
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <CardTitle className="text-lg text-ink">{ventureName}</CardTitle>
+          <CardTitle className="text-lg text-[#1a2744]">{ventureName}</CardTitle>
           <Badge variant="secondary">{items.length} משובים</Badge>
         </div>
         {items.length > 0 ? (
@@ -98,10 +98,10 @@ export function PreDemoFeedbackVentureCard({
                 className="rounded-md bg-gray-50 px-3 py-2 space-y-1.5"
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-xs font-semibold text-ink">
+                  <span className="text-xs font-semibold text-[#1a2744]">
                     {axis.title}
                   </span>
-                  <span className="text-sm font-semibold text-ink">
+                  <span className="text-sm font-semibold text-[#1a2744]">
                     {axis.value == null ? "—" : axis.value.toFixed(1)}
                     <span className="text-xs font-normal text-gray-400">
                       {" "}
@@ -136,7 +136,7 @@ export function PreDemoFeedbackVentureCard({
             >
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-2 text-sm">
-                  <span className="font-medium text-ink">
+                  <span className="font-medium text-[#1a2744]">
                     {r.reviewer_name}
                   </span>
                   {r.reviewer_role ? (
@@ -161,7 +161,7 @@ export function PreDemoFeedbackVentureCard({
                       key={axis.key}
                       className="rounded-md bg-gray-50 p-3 space-y-2"
                     >
-                      <div className="text-xs font-semibold text-ink">
+                      <div className="text-xs font-semibold text-[#1a2744]">
                         {axis.title}
                       </div>
                       {axis.topics.map((t) => {

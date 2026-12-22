@@ -44,8 +44,8 @@ export default async function AdminEndingCheckinsPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <ClipboardCheck className="size-6 text-ink" />
-          <h1 className="text-2xl font-bold text-ink">שאלוני סיכום</h1>
+          <ClipboardCheck className="size-6 text-[#1a2744]" />
+          <h1 className="text-2xl font-bold text-[#1a2744]">שאלוני סיכום</h1>
           <Badge variant="secondary">{rows.length}</Badge>
         </div>
         <AdminCohortFilter cohorts={filter.cohorts} selected={filter.selected} />
@@ -63,10 +63,10 @@ export default async function AdminEndingCheckinsPage({
               { label: "סה״כ שיחות עם לקוחות", value: totalCustomers },
               { label: "בהירות הצעת ערך (ממוצע)", value: avgClarity ? `${avgClarity}/5` : "—" },
             ].map((s) => (
-              <Card key={s.label}>
+              <Card key={s.label} className="border-0 shadow-sm">
                 <CardContent className="pt-0">
                   <p className="text-[11px] text-gray-500">{s.label}</p>
-                  <p className="text-xl font-bold text-ink">{s.value}</p>
+                  <p className="text-xl font-bold text-[#1a2744]">{s.value}</p>
                 </CardContent>
               </Card>
             ))}
@@ -83,15 +83,15 @@ export default async function AdminEndingCheckinsPage({
                 ? candidate?.venture[0]
                 : candidate?.venture;
               return (
-                <Card key={c.id}>
+                <Card key={c.id} className="border-0 shadow-sm">
                   <CardContent className="pt-0 space-y-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="flex size-8 items-center justify-center rounded-full bg-brand/10">
-                          <ClipboardCheck className="size-3.5 text-brand-ink" />
+                        <div className="flex size-8 items-center justify-center rounded-full bg-[#22c55e]/10">
+                          <ClipboardCheck className="size-3.5 text-[#22c55e]" />
                         </div>
                         <div>
-                          <span className="font-semibold text-ink">
+                          <span className="font-semibold text-[#1a2744]">
                             {candidate?.full_name || candidate?.email || "—"}
                           </span>
                           {venture?.name && (
@@ -105,7 +105,7 @@ export default async function AdminEndingCheckinsPage({
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <div className="bg-brand/5 rounded-lg px-3 py-2">
+                      <div className="bg-[#22c55e]/5 rounded-lg px-3 py-2">
                         <p className="text-[10px] text-gray-500 mb-0.5">מוצר / אב-טיפוס להצגה</p>
                         <p className="text-sm text-gray-700 font-medium">{prototypeLabel(c.has_prototype) || "—"}</p>
                       </div>

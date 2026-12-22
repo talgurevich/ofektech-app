@@ -145,11 +145,11 @@ export default async function BibliographyPage() {
     <main className="max-w-4xl mx-auto p-4 md:p-8 space-y-6">
       <div>
         <div className="flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-full bg-ink/10">
-            <Library className="size-5 text-ink" />
+          <div className="flex size-11 items-center justify-center rounded-full bg-[#1a2744]/10">
+            <Library className="size-5 text-[#1a2744]" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-ink">ביבליוגרפיה</h1>
+            <h1 className="text-2xl font-bold text-[#1a2744]">ביבליוגרפיה</h1>
             <p className="text-sm text-gray-500">
               חומרי קריאה, צפייה והאזנה לחברי המחזור
             </p>
@@ -158,7 +158,7 @@ export default async function BibliographyPage() {
       </div>
 
       {entries.length === 0 ? (
-        <Card>
+        <Card className="border-0 shadow-sm">
           <CardContent className="py-10 text-center">
             <Library className="size-10 text-gray-300 mx-auto mb-3" />
             <p className="text-sm text-gray-400">אין פריטים בביבליוגרפיה עדיין</p>
@@ -169,11 +169,11 @@ export default async function BibliographyPage() {
           <section key={group.key} className="space-y-3">
             {showCohortHeaders && (
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-semibold text-ink">
+                <h2 className="text-lg font-semibold text-[#1a2744]">
                   {group.title}
                 </h2>
                 {group.isActive && (
-                  <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px]">
+                  <Badge className="bg-[#22c55e]/10 text-[#22c55e] border-0 text-[10px]">
                     פעיל
                   </Badge>
                 )}
@@ -185,7 +185,7 @@ export default async function BibliographyPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {group.items.map((entry) => (
-                <Card key={entry.id}>
+                <Card key={entry.id} className="border-0 shadow-sm">
                   <CardHeader>
                     <div className="flex items-start gap-3">
                       {entry.cover_url ? (
@@ -195,19 +195,19 @@ export default async function BibliographyPage() {
                           className="size-16 rounded-lg object-cover shrink-0 bg-gray-50"
                         />
                       ) : (
-                        <div className="flex size-16 items-center justify-center rounded-lg bg-brand/10 shrink-0">
+                        <div className="flex size-16 items-center justify-center rounded-lg bg-[#22c55e]/10 shrink-0">
                           <KindIcon
                             kind={entry.kind}
-                            className="size-7 text-brand-ink"
+                            className="size-7 text-[#22c55e]"
                           />
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
-                        <Badge className="bg-ink/10 text-ink border-0 text-[10px] mb-1.5 gap-1">
+                        <Badge className="bg-[#1a2744]/10 text-[#1a2744] border-0 text-[10px] mb-1.5 gap-1">
                           <KindIcon kind={entry.kind} className="size-3" />
                           {KIND_LABELS[entry.kind] || entry.kind}
                         </Badge>
-                        <CardTitle className="text-base text-ink leading-snug">
+                        <CardTitle className="text-base text-[#1a2744] leading-snug">
                           {entry.title}
                         </CardTitle>
                         {entry.author && (
@@ -231,7 +231,7 @@ export default async function BibliographyPage() {
                             href={entry.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-ink hover:underline"
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22c55e] hover:underline"
                           >
                             <ExternalLink className="size-4" />
                             פתח/י קישור
@@ -242,7 +242,7 @@ export default async function BibliographyPage() {
                             href={entry.file_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-ink hover:underline"
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22c55e] hover:underline"
                           >
                             <Paperclip className="size-4" />
                             {entry.file_name || "הורד/י קובץ"}

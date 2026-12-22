@@ -1,5 +1,5 @@
-import { ListSkeleton } from "@/components/skeletons";
+import { LoadingScreen } from "@/components/loading-screen";
 
 export default function Loading() {
-  return <ListSkeleton filters action={false} />;
+  return <LoadingScreen />;
 }

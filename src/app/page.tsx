@@ -10,9 +10,6 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button-variants";
-import { Page, Section, Rows, Row, EmptyState } from "@/components/ui/page";
-import { HorizonBand, type HorizonLecture } from "@/components/horizon-band";
 import {
   CheckCircle2,
   Clock,
@@ -122,7 +119,7 @@ async function VisitorDashboard({
       <AnimatedContainer>
         <AnimatedItem>
           <div className="mb-2">
-            <h1 className="text-2xl font-bold text-ink">
+            <h1 className="text-2xl font-bold text-[#1a2744]">
               שלום{fullName ? `, ${fullName}` : ""}
             </h1>
             <p className="text-sm text-gray-500 mt-1">
@@ -132,9 +129,9 @@ async function VisitorDashboard({
         </AnimatedItem>
 
         <AnimatedItem>
-          <Card>
+          <Card className="border-0 shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-ink">
+              <CardTitle className="flex items-center gap-2 text-[#1a2744]">
                 <Mic2 className="size-5" />
                 הרצאות
               </CardTitle>
@@ -150,11 +147,11 @@ async function VisitorDashboard({
                   {lectureGroups.map((group) => (
                     <div key={group.key} className="space-y-3">
                       <div className="flex items-center gap-2 border-b border-gray-100 pb-2">
-                        <span className="text-sm font-semibold text-ink">
+                        <span className="text-sm font-semibold text-[#1a2744]">
                           {group.title}
                         </span>
                         {group.isActive && (
-                          <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px]">
+                          <Badge className="bg-[#22c55e]/10 text-[#22c55e] border-0 text-[10px]">
                             פעיל
                           </Badge>
                         )}
@@ -176,14 +173,14 @@ async function VisitorDashboard({
                             <div
                               className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
                                 isPast
-                                  ? "bg-ink text-white"
+                                  ? "bg-[#1a2744] text-white"
                                   : "bg-gray-200 text-gray-500"
                               }`}
                             >
                               {lecture.lecture_number || "#"}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="font-medium text-ink">
+                              <p className="font-medium text-[#1a2744]">
                                 {lecture.title}
                               </p>
                               <div className="flex flex-wrap items-center gap-2 mt-1">
@@ -202,12 +199,12 @@ async function VisitorDashboard({
                                   </Badge>
                                 )}
                                 {isPast && lecture.recording_url && (
-                                  <a href={lecture.recording_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-brand-ink hover:underline">
+                                  <a href={lecture.recording_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-[#22c55e] hover:underline">
                                     <Video className="size-3" /> הקלטה <ExternalLink className="size-2.5" />
                                   </a>
                                 )}
                                 {isPast && lecture.presentation_url && (
-                                  <a href={lecture.presentation_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-brand-ink hover:underline">
+                                  <a href={lecture.presentation_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-[#22c55e] hover:underline">
                                     <FileText className="size-3" /> מצגת <ExternalLink className="size-2.5" />
                                   </a>
                                 )}
@@ -303,267 +300,289 @@ async function CandidateDashboard({
 }) {
   const supabase = await createClient();
 
-  // Everything below is independent, so it is fetched in one round trip
-  // instead of one query after another.
-  const [
-    endingCheckinPending,
-    venture,
-    ventureMembers,
-    candidateTaskRows,
-    mentor,
-    lectures,
-    demoDay,
-  ] = await Promise.all([
-    // Ending (summary) questionnaire: pending while the cohort has it open
-    // (toggled from /admin/cohorts) and the candidate hasn't filled it.
-    (async () => {
-      if (!cohortId) return false;
-      const [{ data: cohort }, { data: endingCheckin }] = await Promise.all([
-        supabase
-          .from("cohorts")
-          .select("ending_checkin_open")
-          .eq("id", cohortId)
-          .maybeSingle(),
-        supabase
-          .from("checkins")
-          .select("id")
-          .eq("candidate_id", userId)
-          .eq("type", "ending")
-          .limit(1)
-          .maybeSingle(),
-      ]);
-      return !!cohort?.ending_checkin_open && !endingCheckin;
-    })(),
-
-    (async () => {
-      if (!ventureId) return null;
-      const { data } = await supabase
-        .from("ventures")
-        .select("name, name_confirmed")
-        .eq("id", ventureId)
-        .single();
-      return data;
-    })(),
-
-    (async (): Promise<{ id: string; full_name: string }[]> => {
-      if (!ventureId) return [];
-      const { data } = await supabase
-        .from("profiles")
-        .select("id, full_name")
-        .eq("venture_id", ventureId)
-        .neq("id", userId)
-        .order("full_name");
-      return data || [];
-    })(),
-
-    // This venture's tasks, for the category breakdown
-    (async (): Promise<{ data: Record<string, unknown> }[]> => {
-      if (!ventureId) return [];
-      const { data: rows } = await supabase
-        .from("workbook_entries")
-        .select("data")
-        .eq("venture_id", ventureId)
-        .eq("sheet_key", "tasks");
-      return (rows || []).map((r) => ({
-        data: (r.data || {}) as Record<string, unknown>,
-      }));
-    })(),
-
-    // Assigned mentor (via venture)
-    (async () => {
-      if (!ventureId) return null;
-      const { data: mentorAssignment } = await supabase
-        .from("mentor_assignments")
-        .select("mentor_id")
-        .eq("venture_id", ventureId)
+  // Ending (summary) questionnaire: pending while the cohort has it open
+  // (toggled from /admin/cohorts) and the candidate hasn't filled it.
+  let endingCheckinPending = false;
+  if (cohortId) {
+    const { data: cohort } = await supabase
+      .from("cohorts")
+      .select("ending_checkin_open")
+      .eq("id", cohortId)
+      .maybeSingle();
+    if (cohort?.ending_checkin_open) {
+      const { data: endingCheckin } = await supabase
+        .from("checkins")
+        .select("id")
+        .eq("candidate_id", userId)
+        .eq("type", "ending")
         .limit(1)
         .maybeSingle();
-      if (!mentorAssignment?.mentor_id) return null;
-      const { data: mentorProfile } = await supabase
-        .from("profiles")
-        .select("full_name, avatar_url, phone, email, expertise")
-        .eq("id", mentorAssignment.mentor_id)
-        .single();
-      return mentorProfile;
-    })(),
+      endingCheckinPending = !endingCheckin;
+    }
+  }
 
-    // The cohort's lectures, drawn as the horizon at the top of the screen
-    (async (): Promise<HorizonLecture[]> => {
-      if (!cohortId) return [];
-      const { data } = await supabase
-        .from("lectures")
-        .select("id, title, scheduled_date, lecture_number")
-        .eq("cohort_id", cohortId)
-        .order("scheduled_date", { ascending: true });
-      return data || [];
-    })(),
+  // Get venture info + members
+  let ventureName: string | null = null;
+  let ventureNameConfirmed = true;
+  let ventureMembers: { id: string; full_name: string }[] = [];
+  if (ventureId) {
+    const { data: venture } = await supabase
+      .from("ventures")
+      .select("name, name_confirmed")
+      .eq("id", ventureId)
+      .single();
+    ventureName = venture?.name || null;
+    ventureNameConfirmed = venture?.name_confirmed ?? true;
 
-    // Demo Day judges' score. demo_day_scores has RLS on and no policies, so it
-    // is read with the service role and reduced here to this venture's averages;
-    // per-judge rows never leave the server. Rank is over the same set the admin
-    // leaderboard ranks: judgeable ventures of the venture's cohort, raw average.
-    (async (): Promise<{
-      summary: VentureSummary;
-      rank: { rank: number; of: number } | null;
-    } | null> => {
-      if (!ventureId || !cohortId) return null;
-      const admin = createAdminClient();
-      const { data: cohortVentures } = await admin
-        .from("ventures")
-        .select("id, name")
-        .eq("cohort_id", cohortId);
-      const judgeableIds = new Set(
-        (cohortVentures ?? [])
-          .filter((v) => isJudgeableVenture(v.name))
-          .map((v) => v.id)
-      );
-      if (judgeableIds.size === 0) return null;
+    const { data: members } = await supabase
+      .from("profiles")
+      .select("id, full_name")
+      .eq("venture_id", ventureId)
+      .neq("id", userId)
+      .order("full_name");
+    ventureMembers = members || [];
+  }
+
+  // Demo Day judges' score. demo_day_scores has RLS on and no policies, so it
+  // is read with the service role and reduced here to this venture's averages;
+  // per-judge rows never leave the server. Rank is over the same set the admin
+  // leaderboard ranks: judgeable ventures of the venture's cohort, raw average.
+  let demoDaySummary: VentureSummary | null = null;
+  let demoDayRank: { rank: number; of: number } | null = null;
+  if (ventureId && cohortId) {
+    const admin = createAdminClient();
+    const { data: cohortVentures } = await admin
+      .from("ventures")
+      .select("id, name")
+      .eq("cohort_id", cohortId);
+    const judgeableIds = new Set(
+      (cohortVentures ?? [])
+        .filter((v) => isJudgeableVenture(v.name))
+        .map((v) => v.id)
+    );
+    if (judgeableIds.size > 0) {
       const { data: scoreRows } = await admin
         .from("demo_day_scores")
         .select("*")
         .in("venture_id", [...judgeableIds]);
       const rows = (scoreRows ?? []) as ScoreRow[];
       const own = rows.filter((r) => r.venture_id === ventureId);
-      if (own.length === 0) return null;
-      return {
-        summary: summarizeVenture(ventureId, own),
-        rank: rankVentures(rows).get(ventureId) ?? null,
-      };
-    })(),
-  ]);
+      if (own.length > 0) {
+        demoDaySummary = summarizeVenture(ventureId, own);
+        demoDayRank = rankVentures(rows).get(ventureId) ?? null;
+      }
+    }
+  }
 
-  const ventureName = venture?.name || null;
-  const ventureNameConfirmed = venture?.name_confirmed ?? true;
+  // Get this venture's tasks for the category pie
+  let candidateTaskRows: { data: Record<string, unknown> }[] = [];
+  if (ventureId) {
+    const { data: rows } = await supabase
+      .from("workbook_entries")
+      .select("data")
+      .eq("venture_id", ventureId)
+      .eq("sheet_key", "tasks");
+    candidateTaskRows = (rows || []).map((r) => ({
+      data: (r.data || {}) as Record<string, unknown>,
+    }));
+  }
+
+  // Get assigned mentor (via venture)
+  let mentorName: string | null = null;
+  let mentorAvatar: string | null = null;
+  let mentorPhone: string | null = null;
+  let mentorEmail: string | null = null;
+  let mentorExpertise: string | null = null;
+  if (ventureId) {
+    const { data: mentorAssignment } = await supabase
+      .from("mentor_assignments")
+      .select("mentor_id")
+      .eq("venture_id", ventureId)
+      .limit(1)
+      .maybeSingle();
+
+    if (mentorAssignment?.mentor_id) {
+      const { data: mentorProfile } = await supabase
+        .from("profiles")
+        .select("full_name, avatar_url, phone, email, expertise")
+        .eq("id", mentorAssignment.mentor_id)
+        .single();
+      mentorName = mentorProfile?.full_name || null;
+      mentorAvatar = mentorProfile?.avatar_url || null;
+      mentorPhone = mentorProfile?.phone || null;
+      mentorEmail = mentorProfile?.email || null;
+      mentorExpertise = mentorProfile?.expertise || null;
+    }
+  }
+
 
   return (
-    <Page width="wide">
+    <main className="max-w-6xl mx-auto p-4 md:p-8">
       {ventureId && !ventureNameConfirmed ? (
         <VentureNamePrompt currentName={ventureName ?? ""} />
       ) : null}
+      <AnimatedContainer>
+        {/* Ending questionnaire banner */}
+        {endingCheckinPending && (
+          <AnimatedItem>
+            <Link
+              href="/checkin/ending"
+              className="group flex items-center gap-3 rounded-xl bg-[#22c55e] px-4 py-3 text-white shadow-md transition-colors hover:bg-[#16a34a]"
+            >
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/20">
+                <ClipboardCheck className="size-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold">שאלון סיכום התוכנית מחכה לכם</p>
+                <p className="text-xs text-white/85">
+                  4 שאלות קצרות על המוצר, הלקוחות, הפיילוט והצעת הערך — לוקח כדקה
+                </p>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-[#16a34a] group-hover:bg-white/90">
+                מלא עכשיו <ArrowLeft className="size-4" />
+              </span>
+            </Link>
+          </AnimatedItem>
+        )}
 
-      <HorizonBand
-        greeting={`שלום${fullName ? `, ${fullName}` : ""}`}
-        subline="ברוכים הבאים לפורטל OfekTech"
-        lectures={lectures}
-      />
-
-      {endingCheckinPending && (
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-brand/12 px-5 py-4">
-          <ClipboardCheck className="size-6 shrink-0 text-brand-ink" />
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold text-foreground">
-              שאלון סיכום התוכנית מחכה לכם
-            </p>
-            <p className="text-sm text-muted-foreground">
-              4 שאלות קצרות על המוצר, הלקוחות, הפיילוט והצעת הערך. לוקח כדקה.
+        {/* Greeting */}
+        <AnimatedItem>
+          <div className="mb-2">
+            <h1 className="text-2xl font-bold text-[#1a2744]">
+              שלום{fullName ? `, ${fullName}` : ""}
+            </h1>
+            <p className="text-sm text-gray-500 mt-1">
+              ברוכים הבאים לפורטל OfekTech
             </p>
           </div>
-          <Link href="/checkin/ending" className={buttonVariants()}>
-            למלא את השאלון
-          </Link>
-        </div>
-      )}
+        </AnimatedItem>
 
-      <div className="mt-12 grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <div className="min-w-0">
-          <Section title="המיזם שלך">
-            {ventureId && ventureName ? (
-              <div className="border-y border-line py-5">
-                <VentureNameEditable currentName={ventureName} />
-                {ventureMembers.length > 0 && (
-                  <p className="mt-1.5 text-sm text-muted-foreground">
-                    עם {ventureMembers.map((m) => m.full_name).join(", ")}
-                  </p>
-                )}
-              </div>
-            ) : (
-              <EmptyState
-                icon={Briefcase}
-                title="עדיין לא שויכת למיזם"
-                description="כדי להצטרף למיזם, פנו לצוות OfekTech. הפרטים בצד העמוד."
-              />
-            )}
-          </Section>
-
-          {demoDay && (
-            <Section>
-              <DemoDayScoreCard summary={demoDay.summary} rank={demoDay.rank} />
-            </Section>
-          )}
-
-          <Section
-            title="הוספה מהירה"
-            description="סיכום פגישה או שורה חדשה באחד מגיליונות טבלת העבודה"
-          >
-            <DashboardActions />
-          </Section>
-
-          {ventureId && (
-            <Section>
-              <TaskCategoryPie tasks={candidateTaskRows} />
-            </Section>
-          )}
-        </div>
-
-        <aside className="min-w-0">
-          {mentor?.full_name && (
-            <Section title="המנטור/ית שלך">
-              <div className="rounded-2xl bg-well p-5">
-                <div className="flex items-center gap-4">
-                  {mentor.avatar_url ? (
-                    <img
-                      src={mentor.avatar_url}
-                      alt=""
-                      className="size-14 shrink-0 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-ink text-xl font-semibold text-white">
-                      {mentor.full_name.charAt(0)}
-                    </span>
-                  )}
-                  <div className="min-w-0">
-                    <p className="text-lg leading-tight font-semibold text-foreground">
-                      {mentor.full_name}
+        {/* Venture info card */}
+        <AnimatedItem>
+          {ventureId && ventureName ? (
+            <Card className="border-0 shadow-md bg-gradient-to-br from-[#1a2744]/10 via-white to-[#22c55e]/10 ring-1 ring-[#1a2744]/10">
+              <CardContent className="pt-0 space-y-4">
+                {/* Venture name */}
+                <div className="flex items-center gap-3 pb-3 border-b border-[#1a2744]/10">
+                  <div className="flex size-12 items-center justify-center rounded-full bg-[#1a2744]/15 shrink-0">
+                    <Briefcase className="size-6 text-[#1a2744]" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[11px] font-medium text-gray-500 tracking-wide">
+                      מיזם
                     </p>
-                    {mentor.expertise && (
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {mentor.expertise}
+                    <VentureNameEditable currentName={ventureName} />
+                    {ventureMembers.length > 0 && (
+                      <p className="text-xs text-gray-500 mt-1">
+                        שותפים: {ventureMembers.map((m) => m.full_name).join(", ")}
                       </p>
                     )}
                   </div>
                 </div>
-                {(mentor.phone || mentor.email) && (
-                  <div className="mt-4 flex flex-col items-start gap-2 border-t border-line pt-4">
-                    {mentor.phone && (
-                      <a
-                        href={`tel:${mentor.phone.replace(/-/g, "")}`}
-                        className="inline-flex items-center gap-2 text-sm font-medium text-brand-ink hover:underline"
-                        dir="ltr"
-                      >
-                        <Phone className="size-4" />
-                        {mentor.phone}
-                      </a>
+
+                {/* Assigned mentor */}
+                {mentorName && (
+                  <div className="flex items-start gap-3">
+                    {mentorAvatar ? (
+                      <img
+                        src={mentorAvatar}
+                        alt={mentorName}
+                        className="size-12 rounded-full object-cover shrink-0"
+                      />
+                    ) : (
+                      <div className="flex size-12 items-center justify-center rounded-full bg-[#22c55e]/20 shrink-0">
+                        <span className="text-base font-bold text-[#22c55e]">
+                          {mentorName.charAt(0)}
+                        </span>
+                      </div>
                     )}
-                    {mentor.email && (
-                      <a
-                        href={`mailto:${mentor.email}`}
-                        className="inline-flex items-center gap-2 text-sm font-medium break-all text-brand-ink hover:underline"
-                        dir="ltr"
-                      >
-                        <Mail className="size-4 shrink-0" />
-                        {mentor.email}
-                      </a>
-                    )}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[11px] font-medium text-gray-500 tracking-wide">
+                        המנטור/ית שלך
+                      </p>
+                      <p className="text-base font-semibold text-[#1a2744] leading-tight">
+                        {mentorName}
+                      </p>
+                      {mentorExpertise && (
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          {mentorExpertise}
+                        </p>
+                      )}
+                      <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-2">
+                        {mentorPhone && (
+                          <a
+                            href={`tel:${mentorPhone.replace(/-/g, "")}`}
+                            className="inline-flex items-center gap-1.5 text-sm text-[#22c55e] hover:underline"
+                            dir="ltr"
+                          >
+                            <Phone className="size-3.5" />
+                            {mentorPhone}
+                          </a>
+                        )}
+                        {mentorEmail && (
+                          <a
+                            href={`mailto:${mentorEmail}`}
+                            className="inline-flex items-center gap-1.5 text-sm text-[#22c55e] hover:underline break-all"
+                            dir="ltr"
+                          >
+                            <Mail className="size-3.5 shrink-0" />
+                            {mentorEmail}
+                          </a>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 )}
-              </div>
-            </Section>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card className="border-0 shadow-sm bg-amber-50/50">
+              <CardContent className="pt-0">
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-full bg-amber-100">
+                    <Briefcase className="size-5 text-amber-600" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-[#1a2744]">אינך משויך/ת למיזם עדיין</p>
+                    <p className="text-xs text-gray-500">פנה לצוות OfekTech להצטרפות למיזם</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           )}
+        </AnimatedItem>
 
-          <TeamContactCard />
-        </aside>
-      </div>
-    </Page>
+        {/* Demo Day judges' score */}
+        {demoDaySummary && (
+          <AnimatedItem>
+            <DemoDayScoreCard summary={demoDaySummary} rank={demoDayRank} />
+          </AnimatedItem>
+        )}
+
+        {/* Quick-action buttons */}
+        <AnimatedItem>
+          <DashboardActions />
+        </AnimatedItem>
+
+        {/* Task category breakdown */}
+        {ventureId && (
+          <AnimatedItem>
+            <TaskCategoryPie tasks={candidateTaskRows} />
+          </AnimatedItem>
+        )}
+
+
+        {/* Contact — always last */}
+        <AnimatedItem>
+          <TeamContactCard
+            mentorName={mentorName}
+            mentorAvatar={mentorAvatar}
+            mentorPhone={mentorPhone}
+            mentorExpertise={mentorExpertise}
+          />
+        </AnimatedItem>
+      </AnimatedContainer>
+    </main>
   );
 }
 
@@ -692,7 +711,7 @@ async function MentorDashboard({
         {/* Greeting */}
         <AnimatedItem>
           <div className="mb-2">
-            <h1 className="text-2xl font-bold text-ink">
+            <h1 className="text-2xl font-bold text-[#1a2744]">
               שלום{fullName ? `, ${fullName}` : ""}
             </h1>
             <p className="text-sm text-gray-500 mt-1">
@@ -713,13 +732,13 @@ async function MentorDashboard({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <VentureKpiCard ventures={ventureStats.map(v => ({ id: v.id, name: v.name }))} />
 
-            <Card>
+            <Card className="border-0 shadow-sm">
               <CardContent className="flex items-center gap-4 pt-0">
-                <div className="flex size-10 items-center justify-center rounded-lg bg-brand/10">
-                  <CalendarDays className="size-5 text-brand-ink" />
+                <div className="flex size-10 items-center justify-center rounded-lg bg-[#22c55e]/10">
+                  <CalendarDays className="size-5 text-[#22c55e]" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-ink">
+                  <p className="text-2xl font-bold text-[#1a2744]">
                     {totalSessions || 0}
                   </p>
                   <p className="text-xs text-gray-500">סה״כ פגישות</p>
@@ -727,13 +746,13 @@ async function MentorDashboard({
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="border-0 shadow-sm">
               <CardContent className="flex items-center gap-4 pt-0">
-                <div className="flex size-10 items-center justify-center rounded-lg bg-brand/10">
-                  <MessageSquare className="size-5 text-brand-ink" />
+                <div className="flex size-10 items-center justify-center rounded-lg bg-[#22c55e]/10">
+                  <MessageSquare className="size-5 text-[#22c55e]" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-ink">
+                  <p className="text-2xl font-bold text-[#1a2744]">
                     {totalFeedback || 0}
                   </p>
                   <p className="text-xs text-gray-500">משובים שניתנו</p>
@@ -754,7 +773,7 @@ async function MentorDashboard({
                     <a
                       key={v.id}
                       href={`#venture-${v.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-3 py-1.5 text-xs font-medium text-ink hover:bg-brand/15 hover:text-brand-ink transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#1a2744]/5 px-3 py-1.5 text-xs font-medium text-[#1a2744] hover:bg-[#22c55e]/15 hover:text-[#22c55e] transition-colors"
                     >
                       <Briefcase className="size-3" />
                       <span className="truncate max-w-[140px]">{v.name}</span>
@@ -778,21 +797,21 @@ async function MentorDashboard({
                   <Card
                     key={venture.id}
                     id={`venture-${venture.id}`}
-                    className="scroll-mt-24"
+                    className="border-0 shadow-sm scroll-mt-24"
                   >
                     <CardContent className="pt-0 space-y-4">
                       {/* Venture header + entrepreneur contacts */}
-                      <div className="rounded-xl bg-gradient-to-br from-ink/10 via-white to-brand/10 ring-1 ring-ink/10 p-4 space-y-4">
+                      <div className="rounded-xl bg-gradient-to-br from-[#1a2744]/10 via-white to-[#22c55e]/10 ring-1 ring-[#1a2744]/10 p-4 space-y-4">
                         {/* Venture name */}
                         <div className="flex items-center gap-3">
-                          <div className="flex size-12 items-center justify-center rounded-full bg-ink/15 shrink-0">
-                            <Briefcase className="size-6 text-ink" />
+                          <div className="flex size-12 items-center justify-center rounded-full bg-[#1a2744]/15 shrink-0">
+                            <Briefcase className="size-6 text-[#1a2744]" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-[11px] font-medium text-gray-500 tracking-wide">
                               מיזם
                             </p>
-                            <p className="text-xl font-bold text-ink leading-tight">
+                            <p className="text-xl font-bold text-[#1a2744] leading-tight">
                               {venture.name}
                             </p>
                           </div>
@@ -800,7 +819,7 @@ async function MentorDashboard({
 
                         {/* Entrepreneurs */}
                         {venture.members.length > 0 ? (
-                          <div className="border-t border-ink/10 pt-3 space-y-3">
+                          <div className="border-t border-[#1a2744]/10 pt-3 space-y-3">
                             <p className="text-[11px] font-medium text-gray-500 tracking-wide">
                               יזמים במיזם
                             </p>
@@ -813,14 +832,14 @@ async function MentorDashboard({
                                     className="size-10 rounded-full object-cover shrink-0"
                                   />
                                 ) : (
-                                  <div className="flex size-10 items-center justify-center rounded-full bg-brand/20 shrink-0">
-                                    <span className="text-sm font-bold text-brand-ink">
+                                  <div className="flex size-10 items-center justify-center rounded-full bg-[#22c55e]/20 shrink-0">
+                                    <span className="text-sm font-bold text-[#22c55e]">
                                       {(m.full_name || m.email || "?").charAt(0)}
                                     </span>
                                   </div>
                                 )}
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-semibold text-ink leading-tight">
+                                  <p className="text-sm font-semibold text-[#1a2744] leading-tight">
                                     {m.full_name || m.email}
                                   </p>
                                   {m.venture_role && (
@@ -832,7 +851,7 @@ async function MentorDashboard({
                                     {m.phone && (
                                       <a
                                         href={`tel:${m.phone.replace(/-/g, "")}`}
-                                        className="inline-flex items-center gap-1.5 text-xs text-brand-ink hover:underline"
+                                        className="inline-flex items-center gap-1.5 text-xs text-[#22c55e] hover:underline"
                                         dir="ltr"
                                       >
                                         <Phone className="size-3" />
@@ -842,7 +861,7 @@ async function MentorDashboard({
                                     {m.email && (
                                       <a
                                         href={`mailto:${m.email}`}
-                                        className="inline-flex items-center gap-1.5 text-xs text-brand-ink hover:underline break-all"
+                                        className="inline-flex items-center gap-1.5 text-xs text-[#22c55e] hover:underline break-all"
                                         dir="ltr"
                                       >
                                         <Mail className="size-3 shrink-0" />
@@ -855,7 +874,7 @@ async function MentorDashboard({
                             ))}
                           </div>
                         ) : (
-                          <p className="text-xs text-gray-400 border-t border-ink/10 pt-3">
+                          <p className="text-xs text-gray-400 border-t border-[#1a2744]/10 pt-3">
                             אין יזמים משובצים
                           </p>
                         )}
@@ -872,7 +891,7 @@ async function MentorDashboard({
                           </div>
                           <div className="flex items-center gap-3 text-xs">
                             <span className="inline-flex items-center gap-1 text-gray-500">
-                              <span className="size-2 rounded-full bg-brand" />
+                              <span className="size-2 rounded-full bg-[#22c55e]" />
                               {venture.completedTasks} הושלמו
                             </span>
                             <span className="inline-flex items-center gap-1 text-gray-500">
@@ -883,7 +902,7 @@ async function MentorDashboard({
                         </div>
                         <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden flex">
                           <div
-                            className="h-full bg-brand transition-all duration-500"
+                            className="h-full bg-[#22c55e] transition-all duration-500"
                             style={{ width: `${donePercent}%` }}
                           />
                           <div
@@ -907,7 +926,7 @@ async function MentorDashboard({
                         </div>
                         <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-brand transition-all duration-500"
+                            className="h-full rounded-full bg-[#22c55e] transition-all duration-500"
                             style={{ width: `${guidePercent}%` }}
                           />
                         </div>
@@ -938,7 +957,7 @@ async function MentorDashboard({
           </AnimatedItem>
         ) : (
           <AnimatedItem>
-            <Card>
+            <Card className="border-0 shadow-sm">
               <CardContent className="py-12 text-center">
                 <Briefcase className="size-12 mx-auto text-gray-300 mb-3" />
                 <p className="text-gray-400 text-sm">אין מיזמים משובצים</p>
@@ -956,7 +975,17 @@ async function MentorDashboard({
   );
 }
 
-function TeamContactCard() {
+function TeamContactCard({
+  mentorName,
+  mentorAvatar,
+  mentorPhone,
+  mentorExpertise,
+}: {
+  mentorName?: string | null;
+  mentorAvatar?: string | null;
+  mentorPhone?: string | null;
+  mentorExpertise?: string | null;
+}) {
   const contacts = [
     { name: "טל גורביץ׳", phone: "050-442-5322" },
     { name: "אתי אילן", phone: "050-735-4911" },
@@ -965,30 +994,72 @@ function TeamContactCard() {
   ];
 
   return (
-    <Section title="צוות OfekTech" description="לכל שאלה, אפשר להתקשר או לכתוב">
-      <Rows>
+    <Card className="border-0 shadow-sm">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
+          <Phone className="size-4" />
+          צוות OfekTech
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {mentorName && (
+          <div className="flex items-center gap-3 bg-[#22c55e]/5 rounded-lg px-3 py-2 mb-1">
+            {mentorAvatar ? (
+              <img
+                src={mentorAvatar}
+                alt={mentorName}
+                className="size-8 rounded-full object-cover shrink-0"
+              />
+            ) : (
+              <div className="flex size-8 items-center justify-center rounded-full bg-[#22c55e]/20 shrink-0">
+                <span className="text-sm font-bold text-[#22c55e]">
+                  {mentorName.charAt(0)}
+                </span>
+              </div>
+            )}
+            <div className="flex-1 min-w-0">
+              <p className="text-[10px] text-gray-500">המנטור/ית שלך</p>
+              <p className="text-sm font-semibold text-[#1a2744]">{mentorName}</p>
+              {mentorExpertise && (
+                <p className="text-xs text-gray-500">{mentorExpertise}</p>
+              )}
+            </div>
+            {mentorPhone && (
+              <a
+                href={`tel:${mentorPhone.replace(/-/g, "")}`}
+                className="inline-flex items-center gap-1 text-xs text-[#22c55e] hover:underline shrink-0"
+                dir="ltr"
+              >
+                <Phone className="size-3" />
+                {mentorPhone}
+              </a>
+            )}
+          </div>
+        )}
         {contacts.map((c) => (
-          <Row key={c.phone} className="justify-between py-3">
-            <span className="text-sm font-medium text-foreground">{c.name}</span>
+          <div key={c.phone} className="flex items-center justify-between">
+            <span className="text-sm font-medium text-[#1a2744]">{c.name}</span>
             <a
               href={`tel:${c.phone.replace(/-/g, "")}`}
-              className="tabular inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-brand-ink"
+              className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#22c55e] transition-colors"
               dir="ltr"
             >
               <Phone className="size-3.5" />
               {c.phone}
             </a>
-          </Row>
+          </div>
         ))}
-      </Rows>
-      <a
-        href="mailto:ofektech.innovation@gmail.com"
-        className="mt-4 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-brand-ink"
-        dir="ltr"
-      >
-        <Mail className="size-4" />
-        ofektech.innovation@gmail.com
-      </a>
-    </Section>
+        <div className="border-t pt-3 mt-3">
+          <a
+            href="mailto:ofektech.innovation@gmail.com"
+            className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#22c55e] transition-colors"
+            dir="ltr"
+          >
+            <Mail className="size-3.5" />
+            ofektech.innovation@gmail.com
+          </a>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

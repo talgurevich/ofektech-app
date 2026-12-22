@@ -22,8 +22,6 @@ export default async function AdminLayout({
   if (profile?.role !== "admin") redirect("/");
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 pt-8 pb-16 md:px-10 md:pt-12">
-      {children}
-    </main>
+    <main className="max-w-5xl mx-auto p-6">{children}</main>
   );
 }

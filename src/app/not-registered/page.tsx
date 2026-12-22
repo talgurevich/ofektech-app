@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export default function NotRegisteredPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-canvas p-6">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f4f6f9] p-6">
       <div className="w-full max-w-md text-center space-y-6">
         <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-red-100">
           <svg
@@ -22,7 +22,7 @@ export default function NotRegisteredPage() {
         </div>
 
         <div>
-          <h1 className="text-2xl font-bold text-ink">
+          <h1 className="text-2xl font-bold text-[#1a2744]">
             משתמש/ת לא רשום/ה
           </h1>
           <p className="text-gray-600 mt-3 leading-relaxed">
@@ -36,7 +36,7 @@ export default function NotRegisteredPage() {
           <p className="text-sm text-gray-500 mb-2">לשאלות ניתן לפנות אלינו:</p>
           <a
             href="mailto:ofektech.innovation@gmail.com"
-            className="inline-flex items-center gap-2 text-brand-ink font-medium hover:underline"
+            className="inline-flex items-center gap-2 text-[#22c55e] font-medium hover:underline"
             dir="ltr"
           >
             <Mail className="size-4" />
@@ -46,7 +46,7 @@ export default function NotRegisteredPage() {
 
         <Link
           href="/login"
-          className="inline-flex items-center gap-2 rounded-xl bg-ink px-6 py-3 text-sm font-semibold text-white hover:bg-ink/90 transition-colors"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#1a2744] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1a2744]/90 transition-colors"
         >
           חזרה לדף הכניסה
         </Link>

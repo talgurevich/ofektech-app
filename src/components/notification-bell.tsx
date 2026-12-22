@@ -138,7 +138,7 @@ export function NotificationBell() {
       {/* Bell button */}
       <button
         onClick={() => setOpen((prev) => !prev)}
-        className="relative flex items-center justify-center size-9 rounded-xl text-gray-500 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+        className="relative flex items-center justify-center size-9 rounded-lg text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
         aria-label="התראות"
       >
         <Bell className="size-5" />
@@ -151,10 +151,10 @@ export function NotificationBell() {
 
       {/* Dropdown */}
       {open && (
-        <div className="absolute left-0 md:left-auto md:right-0 top-full mt-2 w-[calc(100vw-2rem)] md:w-96 bg-white rounded-2xl shadow-lift ring-1 ring-line z-50 overflow-hidden">
+        <div className="absolute left-0 md:left-auto md:right-0 top-full mt-2 w-[calc(100vw-2rem)] md:w-96 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-            <h3 className="text-sm font-semibold text-ink">התראות</h3>
+            <h3 className="text-sm font-semibold text-[#1a2744]">התראות</h3>
             <button
               onClick={() => setOpen(false)}
               className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -179,14 +179,14 @@ export function NotificationBell() {
                     onClick={() => handleNotificationClick(n)}
                     className={`w-full flex items-start gap-3 px-4 py-3 text-right transition-colors hover:bg-gray-50 ${
                       !n.read
-                        ? "border-r-[3px] border-r-brand bg-brand/[0.03]"
+                        ? "border-r-[3px] border-r-[#22c55e] bg-[#22c55e]/[0.03]"
                         : "border-r-[3px] border-r-transparent opacity-60"
                     }`}
                   >
                     <div
                       className={`mt-0.5 flex items-center justify-center size-8 shrink-0 rounded-full ${
                         !n.read
-                          ? "bg-brand/10 text-brand-ink"
+                          ? "bg-[#22c55e]/10 text-[#22c55e]"
                           : "bg-gray-100 text-gray-400"
                       }`}
                     >
@@ -196,7 +196,7 @@ export function NotificationBell() {
                       <p
                         className={`text-sm leading-snug ${
                           !n.read
-                            ? "font-medium text-ink"
+                            ? "font-medium text-[#1a2744]"
                             : "text-gray-500"
                         }`}
                       >
@@ -222,7 +222,7 @@ export function NotificationBell() {
             <div className="border-t border-gray-100 px-4 py-2.5">
               <button
                 onClick={markAllRead}
-                className="w-full text-center text-sm font-medium text-brand-ink hover:text-brand-strong transition-colors"
+                className="w-full text-center text-sm font-medium text-[#22c55e] hover:text-[#16a34a] transition-colors"
               >
                 סמן הכל כנקרא
               </button>

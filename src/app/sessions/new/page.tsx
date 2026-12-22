@@ -233,25 +233,25 @@ function NewSessionForm() {
         <div className="mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors mb-3"
+            className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#1a2744] transition-colors mb-3"
           >
             <ArrowRight className="size-4" />
             חזרה
           </Link>
-          <h1 className="text-2xl font-bold text-ink">סיכום פגישת מנטורינג</h1>
+          <h1 className="text-2xl font-bold text-[#1a2744]">סיכום פגישת מנטורינג</h1>
           <p className="text-sm text-gray-500 mt-1">
             בחרו את המיזם שעבורו תרצו לכתוב סיכום פגישה.
           </p>
         </div>
 
-        <Card>
+        <Card className="border-0 shadow-sm">
           <CardContent className="pt-0">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {mentorVentures.map((v) => (
                 <button
                   key={v.id}
                   onClick={() => selectVentureForMentor(v.id, v.name)}
-                  className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 text-right transition-colors hover:border-brand hover:bg-brand/5 hover:text-brand-ink"
+                  className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 text-right transition-colors hover:border-[#22c55e] hover:bg-[#22c55e]/5 hover:text-[#22c55e]"
                 >
                   <Briefcase className="size-4 shrink-0" />
                   <span className="truncate flex-1">{v.name}</span>
@@ -269,12 +269,12 @@ function NewSessionForm() {
       <div className="mb-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors mb-3"
+          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#1a2744] transition-colors mb-3"
         >
           <ArrowRight className="size-4" />
           חזרה
         </Link>
-        <h1 className="text-2xl font-bold text-ink">סיכום פגישת מנטורינג</h1>
+        <h1 className="text-2xl font-bold text-[#1a2744]">סיכום פגישת מנטורינג</h1>
         <p className="text-sm text-gray-500 mt-1">
           {role === "mentor"
             ? "רשמו את סיכום הפגישה מנקודת מבטכם — חברי המיזם יראו את הסיכום."
@@ -288,7 +288,7 @@ function NewSessionForm() {
         </div>
       )}
 
-      <Card>
+      <Card className="border-0 shadow-sm">
         <CardContent className="pt-0 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -303,7 +303,7 @@ function NewSessionForm() {
                     const next = mentorVentures.find((v) => v.id === e.target.value);
                     if (next) selectVentureForMentor(next.id, next.name);
                   }}
-                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent text-sm font-medium text-ink bg-gray-50"
+                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:border-transparent text-sm font-medium text-[#1a2744] bg-gray-50"
                 >
                   {mentorVentures.map((v) => (
                     <option key={v.id} value={v.id}>
@@ -312,7 +312,7 @@ function NewSessionForm() {
                   ))}
                 </select>
               ) : (
-                <p className="text-sm font-medium text-ink bg-gray-50 rounded-lg px-3 py-2.5">
+                <p className="text-sm font-medium text-[#1a2744] bg-gray-50 rounded-lg px-3 py-2.5">
                   {ventureName || "—"}
                 </p>
               )}
@@ -326,7 +326,7 @@ function NewSessionForm() {
                 type="date"
                 value={sessionDate}
                 onChange={(e) => setSessionDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:border-transparent"
                 dir="ltr"
               />
             </div>
@@ -336,7 +336,7 @@ function NewSessionForm() {
             mentor ? (
               <p className="text-xs text-gray-500">
                 ייפתח משוב עבור{" "}
-                <span className="font-medium text-ink">{mentor.name}</span>
+                <span className="font-medium text-[#1a2744]">{mentor.name}</span>
               </p>
             ) : (
               <p className="text-xs text-amber-600">
@@ -354,7 +354,7 @@ function NewSessionForm() {
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               rows={10}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
+              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:border-transparent"
               placeholder="על מה דיברתם? אילו החלטות התקבלו? מה המשימות להמשך?"
             />
           </div>
@@ -372,7 +372,7 @@ function NewSessionForm() {
         <button
           onClick={handleSubmit}
           disabled={loading || !summary.trim() || !mentor || !ventureId}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground bg-primary hover:bg-ink-deep disabled:opacity-50 transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#22c55e] hover:bg-[#16a34a] disabled:opacity-50 transition-colors shadow-sm"
         >
           {loading ? "שומר..." : "שלח סיכום"}
           <Send className="size-4" />

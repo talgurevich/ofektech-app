@@ -27,8 +27,8 @@ export default async function CandidatesFilteringPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
       <header className="mb-6">
-        <p className="text-xs font-semibold tracking-wide text-ink/60">OfekTech · מחזור ג׳</p>
-        <h1 className="text-2xl sm:text-3xl font-bold text-ink">{data.title}</h1>
+        <p className="text-xs font-semibold tracking-wide text-[#1a2744]/60">OfekTech · מחזור ג׳</p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#1a2744]">{data.title}</h1>
         <p className="mt-1 text-sm text-gray-500">
           {data.candidates.length} מועמדים · לחצו על מועמד לצפייה בכל הפרטים
         </p>

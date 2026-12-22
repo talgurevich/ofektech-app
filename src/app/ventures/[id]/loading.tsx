@@ -1,5 +1,5 @@
-import { DetailSkeleton } from "@/components/skeletons";
+import { LoadingScreen } from "@/components/loading-screen";
 
 export default function Loading() {
-  return <DetailSkeleton width="wide" />;
+  return <LoadingScreen />;
 }

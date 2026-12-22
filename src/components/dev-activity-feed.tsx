@@ -73,7 +73,7 @@ export function DevActivityFeed() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl bg-gradient-to-l from-[#0b1428] via-[#11203d] to-ink p-8 text-center">
+      <div className="rounded-2xl bg-gradient-to-l from-[#0b1428] via-[#11203d] to-[#1a2744] p-8 text-center">
         <Loader2 className="mx-auto size-5 animate-spin text-white/40" />
       </div>
     );
@@ -86,20 +86,20 @@ export function DevActivityFeed() {
 
   return (
     <div
-      className="rounded-2xl bg-gradient-to-l from-[#0b1428] via-[#11203d] to-ink text-white shadow-lg overflow-hidden"
+      className="rounded-2xl bg-gradient-to-l from-[#0b1428] via-[#11203d] to-[#1a2744] text-white shadow-lg overflow-hidden"
       dir="rtl"
     >
       <div className="px-5 py-4 border-b border-white/5">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2">
-            <Sparkles className="size-5 text-brand-ink" />
+            <Sparkles className="size-5 text-[#22c55e]" />
             <h3 className="text-base font-semibold">פעילות פיתוח אחרונה</h3>
           </div>
           <a
             href={`https://github.com/${REPO}/commits/main`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-white/60 hover:text-brand-ink transition-colors"
+            className="inline-flex items-center gap-1 text-xs text-white/60 hover:text-[#22c55e] transition-colors"
           >
             <GitBranch className="size-3.5" />
             <span dir="ltr">{REPO}</span>
@@ -121,8 +121,8 @@ export function DevActivityFeed() {
             const sha = c.sha.slice(0, 7);
             return (
               <li key={c.sha} className="relative pl-1 group">
-                <span className="absolute -right-[21px] top-1 flex size-4 items-center justify-center rounded-full bg-brand/20 ring-2 ring-ink">
-                  <GitCommit className="size-2.5 text-brand-ink" />
+                <span className="absolute -right-[21px] top-1 flex size-4 items-center justify-center rounded-full bg-[#22c55e]/20 ring-2 ring-[#1a2744]">
+                  <GitCommit className="size-2.5 text-[#22c55e]" />
                 </span>
                 <a
                   href={c.html_url}
