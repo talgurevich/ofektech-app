@@ -12,14 +12,14 @@ export default function TermsPage() {
       <section className="border-b border-gray-100 py-12 px-6 text-center">
         <div className="mb-4">
           <p className="text-xl md:text-2xl font-bold tracking-wide">
-            <span className="text-[#1a2744]">OFEK</span>
-            <span className="text-[#22c55e]">TECH</span>
+            <span className="text-ink">OFEK</span>
+            <span className="text-brand-ink">TECH</span>
           </p>
-          <p className="text-[10px] text-[#22c55e] tracking-[0.3em] mt-1">
+          <p className="text-[10px] text-brand-ink tracking-[0.3em] mt-1">
             יזמות · חדשנות · טכנולוגיה
           </p>
         </div>
-        <h1 className="text-3xl md:text-4xl font-bold text-[#1a2744]">תקנון שימוש</h1>
+        <h1 className="text-3xl md:text-4xl font-bold text-ink">תקנון שימוש</h1>
         <p className="text-sm text-gray-400 mt-4">תאריך עדכון אחרון: 21 באפריל 2026</p>
       </section>
 
@@ -98,7 +98,7 @@ export default function TermsPage() {
           לכל שאלה, הבהרה או בקשה הנוגעת לתקנון זה ניתן לפנות אלינו באימייל:{" "}
           <a
             href="mailto:ofektech.innovation@gmail.com"
-            className="text-[#22c55e] hover:underline"
+            className="text-brand-ink hover:underline"
             dir="ltr"
           >
             ofektech.innovation@gmail.com
@@ -112,7 +112,7 @@ export default function TermsPage() {
 
         <Link
           href="/login"
-          className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#22c55e] transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-brand-ink transition-colors"
         >
           <ArrowRight className="size-4" />
           חזרה לפורטל
@@ -125,7 +125,7 @@ export default function TermsPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="text-xl font-bold text-[#1a2744] mb-3">{title}</h2>
+      <h2 className="text-xl font-bold text-ink mb-3">{title}</h2>
       <div className="space-y-3">{children}</div>
     </section>
   );

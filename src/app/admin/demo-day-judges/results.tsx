@@ -185,7 +185,7 @@ export function DemoDayResults({
             className={cn(
               "px-3 py-1.5 text-sm transition-colors",
               mode === "raw"
-                ? "bg-[#1a2744] text-white"
+                ? "bg-ink text-white"
                 : "bg-white text-gray-700 hover:bg-gray-50"
             )}
           >
@@ -197,7 +197,7 @@ export function DemoDayResults({
             className={cn(
               "px-3 py-1.5 text-sm transition-colors",
               mode === "normalized"
-                ? "bg-[#1a2744] text-white"
+                ? "bg-ink text-white"
                 : "bg-white text-gray-700 hover:bg-gray-50"
             )}
           >
@@ -270,9 +270,9 @@ export function DemoDayResults({
                     className={cn(
                       "size-9 shrink-0 rounded-full flex items-center justify-center font-bold text-sm",
                       index === 0
-                        ? "bg-yellow-400 text-[#1a2744]"
+                        ? "bg-yellow-400 text-ink"
                         : index === 1
-                          ? "bg-gray-300 text-[#1a2744]"
+                          ? "bg-gray-300 text-ink"
                           : index === 2
                             ? "bg-amber-600/70 text-white"
                             : "bg-gray-100 text-gray-600"
@@ -286,7 +286,7 @@ export function DemoDayResults({
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-[#1a2744] truncate">
+                    <h3 className="font-semibold text-ink truncate">
                       {entry.venture.name}
                     </h3>
                     {entry.venture.members.length > 0 ? (
@@ -297,7 +297,7 @@ export function DemoDayResults({
                   </div>
 
                   <div className="text-end shrink-0">
-                    <div className="text-lg font-bold text-[#1a2744]">
+                    <div className="text-lg font-bold text-ink">
                       {mode === "raw"
                         ? entry.raw.toFixed(2)
                         : (entry.normalized >= 0 ? "+" : "") +
@@ -322,7 +322,7 @@ export function DemoDayResults({
                   {entry.axisScores.map((a) => (
                     <span key={a.key}>
                       {a.title}:{" "}
-                      <span className="font-semibold text-[#1a2744]">
+                      <span className="font-semibold text-ink">
                         {a.score.toFixed(2)}
                       </span>
                     </span>
@@ -361,7 +361,7 @@ export function DemoDayResults({
                             key={r.id}
                             className="border-b border-gray-100 last:border-0"
                           >
-                            <td className="py-2 pe-3 whitespace-nowrap font-medium text-[#1a2744]">
+                            <td className="py-2 pe-3 whitespace-nowrap font-medium text-ink">
                               {r.judge_name}
                             </td>
                             {DEMO_DAY_TOPIC_KEYS.map((k) => (
@@ -388,7 +388,7 @@ export function DemoDayResults({
                               ).toFixed(2)}
                             </td>
                           ))}
-                          <td className="py-2 ps-3 text-center font-bold text-[#1a2744]">
+                          <td className="py-2 ps-3 text-center font-bold text-ink">
                             {entry.raw.toFixed(2)}
                           </td>
                         </tr>
@@ -416,7 +416,7 @@ export function DemoDayResults({
       {/* Completeness grid */}
       <Card>
         <CardContent className="py-4">
-          <h2 className="font-semibold text-[#1a2744] mb-3">
+          <h2 className="font-semibold text-ink mb-3">
             השלמת שיפוט (שופט × מיזם)
           </h2>
           <div className="overflow-x-auto">
@@ -445,7 +445,7 @@ export function DemoDayResults({
                       key={v.id}
                       className="border-b border-gray-100 last:border-0"
                     >
-                      <td className="py-2 pe-3 whitespace-nowrap text-[#1a2744] sticky start-0 bg-white">
+                      <td className="py-2 pe-3 whitespace-nowrap text-ink sticky start-0 bg-white">
                         {v.name}
                       </td>
                       {judges.map((j) => (

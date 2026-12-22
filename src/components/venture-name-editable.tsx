@@ -67,7 +67,7 @@ export function VentureNameEditable({ currentName }: { currentName: string }) {
       <button
         type="button"
         onClick={() => handleOpenChange(true)}
-        className="group inline-flex items-center gap-1.5 text-xl font-bold text-[#1a2744] leading-tight hover:text-[#22c55e] transition-colors"
+        className="group inline-flex items-center gap-1.5 text-xl font-bold text-ink leading-tight hover:text-brand-ink transition-colors"
         title="שינוי שם המיזם"
       >
         <span>{currentName}</span>

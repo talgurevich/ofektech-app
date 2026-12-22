@@ -31,7 +31,7 @@ export function CandidateList({ items }: { items: CandidateListItem[] }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="חיפוש לפי שם, עיר או מיזם"
-          className="w-full rounded-xl border border-gray-200 bg-white py-3 pr-10 pl-4 text-base outline-none focus:border-[#1a2744] focus:ring-2 focus:ring-[#1a2744]/15"
+          className="w-full rounded-xl border border-gray-200 bg-white py-3 pr-10 pl-4 text-base outline-none focus:border-ink focus:ring-2 focus:ring-ink/15"
         />
       </div>
 
@@ -40,13 +40,13 @@ export function CandidateList({ items }: { items: CandidateListItem[] }) {
           <li key={c.id}>
             <Link
               href={`/candidates-filtering/${c.id}`}
-              className="group flex h-full gap-3 rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-[#1a2744]/40 hover:shadow-sm active:bg-gray-50"
+              className="group flex h-full gap-3 rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-ink/40 hover:shadow-sm active:bg-gray-50"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1a2744] text-sm font-bold text-white">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-bold text-white">
                 {c.id}
               </span>
               <div className="min-w-0 flex-1">
-                <h2 className="font-semibold text-[#1a2744] leading-snug">{c.name}</h2>
+                <h2 className="font-semibold text-ink leading-snug">{c.name}</h2>
                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                   {c.city && (
                     <span className="inline-flex items-center gap-1">
@@ -63,7 +63,7 @@ export function CandidateList({ items }: { items: CandidateListItem[] }) {
                 </div>
                 <p className="mt-2 line-clamp-2 text-sm leading-6 text-gray-700">{c.venture}</p>
               </div>
-              <ChevronLeft className="mt-2 h-4 w-4 shrink-0 self-center text-gray-300 transition group-hover:text-[#1a2744]" />
+              <ChevronLeft className="mt-2 h-4 w-4 shrink-0 self-center text-gray-300 transition group-hover:text-ink" />
             </Link>
           </li>
         ))}

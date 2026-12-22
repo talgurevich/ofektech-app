@@ -65,15 +65,15 @@ const KIND_ICON: Record<ActivityKind, LucideIcon> = {
 };
 
 const KIND_TINT: Record<ActivityKind, string> = {
-  workbook_added: "text-[#22c55e]",
-  workbook_updated: "text-[#1a2744]",
+  workbook_added: "text-brand-ink",
+  workbook_updated: "text-ink",
   workbook_deleted: "text-red-500",
-  workbook_task_done: "text-[#22c55e]",
+  workbook_task_done: "text-brand-ink",
   workbook_task_reopened: "text-amber-500",
-  profile_updated: "text-[#1a2744]",
+  profile_updated: "text-ink",
   guide_updated: "text-indigo-500",
   lecture_feedback: "text-sky-500",
-  session_feedback: "text-[#22c55e]",
+  session_feedback: "text-brand-ink",
   meeting_summary_submitted: "text-emerald-500",
 };
 
@@ -138,7 +138,7 @@ export function VentureActivityFeed({
           <>
             <Icon className={`size-4 shrink-0 mt-0.5 ${tint}`} />
             <div className="flex-1 min-w-0">
-              <p className="text-[#1a2744] leading-snug">
+              <p className="text-ink leading-snug">
                 <span className="font-medium">{actorName}</span>{" "}
                 <span className="text-gray-600">{item.summary}</span>
                 {rowLabel && (
@@ -153,7 +153,7 @@ export function VentureActivityFeed({
                   {formatRelativeHe(item.created_at)}
                 </p>
                 {ventureName && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#1a2744]/5 px-1.5 py-0.5 text-[10px] text-[#1a2744]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-ink/5 px-1.5 py-0.5 text-[10px] text-ink">
                     <Briefcase className="size-2.5" />
                     {ventureName}
                   </span>

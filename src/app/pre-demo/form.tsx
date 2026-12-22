@@ -85,7 +85,7 @@ export function PreDemoFeedbackForm({
             <Check className="size-6 text-green-700" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-[#1a2744]">
+            <h2 className="text-lg font-semibold text-ink">
               המשוב נשלח בהצלחה
             </h2>
             <p className="text-sm text-gray-600 mt-1">
@@ -112,7 +112,7 @@ export function PreDemoFeedbackForm({
               id="venture"
               value={ventureId}
               onChange={(e) => setVentureId(e.target.value)}
-              className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a2744]/30"
+              className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ink/30"
               required
             >
               <option value="">— בחר מיזם —</option>
@@ -144,7 +144,7 @@ export function PreDemoFeedbackForm({
                 id="reviewer_role"
                 value={reviewerRole}
                 onChange={(e) => setReviewerRole(e.target.value)}
-                className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a2744]/30"
+                className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ink/30"
               >
                 <option value="">— בחר תפקיד (אופציונלי) —</option>
                 {PRE_DEMO_ROLE_OPTIONS.map((r) => (
@@ -161,7 +161,7 @@ export function PreDemoFeedbackForm({
       {PRE_DEMO_AXES.map((axis) => (
         <Card key={axis.key}>
           <CardContent className="pt-6 space-y-5">
-            <h2 className="text-lg font-bold text-[#1a2744]">{axis.title}</h2>
+            <h2 className="text-lg font-bold text-ink">{axis.title}</h2>
 
             <div className="space-y-5">
               {axis.topics.map((topic) => (
@@ -170,7 +170,7 @@ export function PreDemoFeedbackForm({
                   className="space-y-2 border-t border-gray-100 pt-4 first:border-0 first:pt-0"
                 >
                   <div>
-                    <h3 className="text-sm font-medium text-[#1a2744]">
+                    <h3 className="text-sm font-medium text-ink">
                       {topic.label} <span className="text-red-500">*</span>
                     </h3>
                     {topic.hint ? (
@@ -242,7 +242,7 @@ function StarRow({
             type="button"
             onClick={() => onChange(n)}
             onMouseEnter={() => setHover(n)}
-            className="p-1 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-[#1a2744]/30"
+            className="p-1 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-ink/30"
             role="radio"
             aria-checked={value === n}
             aria-label={`${n} כוכבים`}

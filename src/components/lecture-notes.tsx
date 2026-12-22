@@ -92,7 +92,7 @@ export function LectureNotes({ lectureId }: Props) {
         }}
         rows={5}
         placeholder="ההערות הפרטיות שלך מההרצאה..."
-        className="w-full resize-y rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 outline-none transition-colors focus:border-[#22c55e]"
+        className="w-full resize-y rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 outline-none transition-colors focus:border-brand"
       />
       <div className="flex items-center justify-end gap-1 h-4 text-xs">
         {saveState === "saving" && (
@@ -103,8 +103,8 @@ export function LectureNotes({ lectureId }: Props) {
         )}
         {saveState === "saved" && (
           <>
-            <Check className="size-3 text-[#22c55e]" />
-            <span className="text-[#22c55e]">נשמר</span>
+            <Check className="size-3 text-brand-ink" />
+            <span className="text-brand-ink">נשמר</span>
           </>
         )}
         {saveState === "error" && (

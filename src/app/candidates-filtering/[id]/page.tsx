@@ -31,7 +31,7 @@ function whatsappHref(phone: string) {
 function Answer({ item }: { item: QA }) {
   return (
     <div className="py-4 first:pt-0 last:pb-0">
-      <dt className="text-sm font-semibold text-[#1a2744]">{item.q}</dt>
+      <dt className="text-sm font-semibold text-ink">{item.q}</dt>
       <dd className="mt-1.5 whitespace-pre-wrap break-words text-[15px] leading-7 text-gray-700">
         {item.a || <span className="text-gray-400">—</span>}
       </dd>
@@ -62,7 +62,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
     <main className="mx-auto max-w-3xl px-4 pb-28 pt-4 sm:pb-16 sm:pt-8">
       <Link
         href="/candidates-filtering"
-        className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#1a2744]"
+        className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink"
       >
         <ArrowRight className="h-4 w-4" />
         כל המועמדים
@@ -71,7 +71,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
       {/* Header */}
       <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
         <p className="text-xs font-semibold text-gray-400">מועמד #{c.id}</p>
-        <h1 className="text-2xl font-bold leading-tight text-[#1a2744]">{c.name}</h1>
+        <h1 className="text-2xl font-bold leading-tight text-ink">{c.name}</h1>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-500">
           {c.city && (
             <span className="inline-flex items-center gap-1">
@@ -114,15 +114,15 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
       </section>
 
       {/* Stage A review */}
-      <section className="mt-4 rounded-2xl border border-[#1a2744]/15 bg-[#1a2744]/[0.03] p-5 sm:p-6">
-        <h2 className="mb-3 text-lg font-bold text-[#1a2744]">סיכום שלב א׳</h2>
+      <section className="mt-4 rounded-2xl border border-ink/15 bg-ink/[0.03] p-5 sm:p-6">
+        <h2 className="mb-3 text-lg font-bold text-ink">סיכום שלב א׳</h2>
         <dl className="space-y-4">
           {[
             { q: "תחום המיזם / רעיון מרכזי", a: c.stageA.venture },
             { q: "מאפיין היזם ורקע", a: c.stageA.profile },
           ].map((item) => (
             <div key={item.q}>
-              <dt className="text-sm font-semibold text-[#1a2744]">{item.q}</dt>
+              <dt className="text-sm font-semibold text-ink">{item.q}</dt>
               <dd className="mt-1 whitespace-pre-wrap text-[15px] leading-7 text-gray-700">{item.a || "—"}</dd>
             </div>
           ))}
@@ -130,9 +130,9 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
       </section>
 
       {/* Jump links */}
-      <nav className="sticky top-0 z-10 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-[#f4f6f9]/95 px-4 py-2 backdrop-blur">
+      <nav className="sticky top-0 z-10 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-canvas/95 px-4 py-2 backdrop-blur">
         {sections.map((s) => (
-          <a key={s.key} href={`#${s.key}`} className="shrink-0 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700 hover:border-[#1a2744]/40">
+          <a key={s.key} href={`#${s.key}`} className="shrink-0 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700 hover:border-ink/40">
             {s.title}
           </a>
         ))}
@@ -141,7 +141,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
       {/* Full application */}
       {sections.map((s) => (
         <section key={s.key} id={s.key} className="mt-3 scroll-mt-16 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
-          <h2 className="mb-4 text-lg font-bold text-[#1a2744]">{s.title}</h2>
+          <h2 className="mb-4 text-lg font-bold text-ink">{s.title}</h2>
           <dl className="divide-y divide-gray-100">
             {s.items.map((qa) => (
               <Answer key={qa.q} item={qa} />

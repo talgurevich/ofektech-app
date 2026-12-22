@@ -164,10 +164,10 @@ export function AdminNotesCard({
   const visibleNotes = showResolved ? notes : open;
 
   return (
-    <Card id="admin-notes" className="border-0 shadow-sm ring-1 ring-amber-200/60 bg-amber-50/30">
+    <Card id="admin-notes" className="ring-1 ring-amber-200/60 bg-amber-50/30">
       <CardHeader>
         <div className="flex items-center justify-between w-full">
-          <CardTitle className="flex items-center gap-2 text-base text-[#1a2744]">
+          <CardTitle className="flex items-center gap-2 text-base text-ink">
             <StickyNote className="size-5 text-amber-600" />
             הערות אדמין
           </CardTitle>
@@ -181,7 +181,7 @@ export function AdminNotesCard({
               <button
                 type="button"
                 onClick={() => setShowResolved((v) => !v)}
-                className="text-xs text-gray-500 hover:text-[#1a2744]"
+                className="text-xs text-gray-500 hover:text-ink"
               >
                 {showResolved ? "הסתר טופלו" : `הצג ${resolved.length} שטופלו`}
               </button>
@@ -305,7 +305,7 @@ export function AdminNotesCard({
                             type="button"
                             onClick={() => saveEdit(note.id)}
                             disabled={loading || !editContent.trim()}
-                            className="p-1.5 text-[#22c55e] hover:bg-[#22c55e]/10 rounded-lg transition-colors disabled:opacity-50"
+                            className="p-1.5 text-brand-ink hover:bg-brand/10 rounded-lg transition-colors disabled:opacity-50"
                           >
                             <Check className="size-4" />
                           </button>
@@ -332,7 +332,7 @@ export function AdminNotesCard({
                           className={`text-sm flex-1 whitespace-pre-wrap ${
                             isResolved
                               ? "text-gray-500 line-through"
-                              : "text-[#1a2744]"
+                              : "text-ink"
                           }`}
                         >
                           {note.content}
@@ -360,7 +360,7 @@ export function AdminNotesCard({
                             className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] transition-colors ${
                               isResolved
                                 ? "text-gray-500 hover:bg-gray-100"
-                                : "text-[#22c55e] hover:bg-[#22c55e]/10"
+                                : "text-brand-ink hover:bg-brand/10"
                             }`}
                           >
                             {isResolved ? (
@@ -379,7 +379,7 @@ export function AdminNotesCard({
                             <button
                               type="button"
                               onClick={() => startEdit(note)}
-                              className="p-1 text-gray-400 hover:text-[#1a2744] transition-colors rounded-md hover:bg-gray-100"
+                              className="p-1 text-gray-400 hover:text-ink transition-colors rounded-md hover:bg-gray-100"
                             >
                               <Pencil className="size-3.5" />
                             </button>

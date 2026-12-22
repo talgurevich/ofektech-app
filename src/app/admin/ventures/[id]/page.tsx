@@ -163,17 +163,17 @@ export default async function AdminVentureDetailPage({
       <div>
         <Link
           href="/admin/ventures"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#1a2744] transition-colors mb-3"
+          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors mb-3"
         >
           <ArrowRight className="size-4" />
           חזרה למיזמים
         </Link>
         <div className="flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-full bg-[#1a2744]/10">
-            <Briefcase className="size-5 text-[#1a2744]" />
+          <div className="flex size-11 items-center justify-center rounded-full bg-ink/10">
+            <Briefcase className="size-5 text-ink" />
           </div>
           <div className="flex-1 min-w-0">
-            <h1 className="text-2xl font-bold text-[#1a2744]">
+            <h1 className="text-2xl font-bold text-ink">
               {ventureRow.name}
             </h1>
             {ventureRow.description && (
@@ -181,7 +181,7 @@ export default async function AdminVentureDetailPage({
             )}
           </div>
           {ventureRow.cohort && (
-            <Badge className="bg-[#22c55e]/10 text-[#22c55e] border-0 text-xs">
+            <Badge className="bg-brand/10 text-brand-ink border-0 text-xs">
               {ventureRow.cohort.name}
             </Badge>
           )}
@@ -189,9 +189,9 @@ export default async function AdminVentureDetailPage({
       </div>
 
       {/* Members */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base text-[#1a2744]">
+          <CardTitle className="flex items-center gap-2 text-base text-ink">
             <Users className="size-5" />
             חברי המיזם ({memberList.length})
           </CardTitle>
@@ -202,7 +202,7 @@ export default async function AdminVentureDetailPage({
               {memberList.map((m) => (
                 <Badge
                   key={m.id}
-                  className="bg-[#22c55e]/10 text-[#22c55e] border-0 text-sm gap-1.5 py-1.5 pr-1.5"
+                  className="bg-brand/10 text-brand-ink border-0 text-sm gap-1.5 py-1.5 pr-1.5"
                 >
                   {m.avatar_url ? (
                     <img
@@ -211,7 +211,7 @@ export default async function AdminVentureDetailPage({
                       className="size-5 rounded-full object-cover"
                     />
                   ) : (
-                    <span className="flex size-5 items-center justify-center rounded-full bg-[#22c55e]/20 text-[9px] font-bold text-[#22c55e]">
+                    <span className="flex size-5 items-center justify-center rounded-full bg-brand/20 text-[9px] font-bold text-brand-ink">
                       {(m.full_name || m.email || "?").charAt(0)}
                     </span>
                   )}
@@ -229,9 +229,9 @@ export default async function AdminVentureDetailPage({
       </Card>
 
       {/* Mentors */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base text-[#1a2744]">
+          <CardTitle className="flex items-center gap-2 text-base text-ink">
             <UserCheck className="size-5" />
             מנטורים ({mentors.length})
           </CardTitle>
@@ -242,7 +242,7 @@ export default async function AdminVentureDetailPage({
               {mentors.map((mentor) => (
                 <Badge
                   key={mentor.id}
-                  className="bg-[#1a2744]/10 text-[#1a2744] border-0 text-sm gap-1.5 py-1.5 pr-1.5"
+                  className="bg-ink/10 text-ink border-0 text-sm gap-1.5 py-1.5 pr-1.5"
                 >
                   {mentor.avatar_url ? (
                     <img
@@ -251,7 +251,7 @@ export default async function AdminVentureDetailPage({
                       className="size-5 rounded-full object-cover"
                     />
                   ) : (
-                    <span className="flex size-5 items-center justify-center rounded-full bg-[#1a2744]/20 text-[9px] font-bold text-[#1a2744]">
+                    <span className="flex size-5 items-center justify-center rounded-full bg-ink/20 text-[9px] font-bold text-ink">
                       {(mentor.full_name || mentor.email || "?").charAt(0)}
                     </span>
                   )}
@@ -272,7 +272,7 @@ export default async function AdminVentureDetailPage({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Link
           href={`/workbook?venture=${ventureId}`}
-          className="flex items-center gap-3 rounded-2xl bg-gradient-to-l from-[#22c55e] to-[#16a34a] p-4 text-white shadow-sm transition-all hover:shadow-md"
+          className="flex items-center gap-3 rounded-2xl bg-gradient-to-l from-brand to-brand-strong p-4 text-white shadow-sm transition-all hover:shadow-md"
         >
           <div className="flex size-10 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm shrink-0">
             <Table2 className="size-5" />
@@ -287,7 +287,7 @@ export default async function AdminVentureDetailPage({
 
         <Link
           href={`/guide?venture=${ventureId}`}
-          className="flex items-center gap-3 rounded-2xl bg-gradient-to-l from-[#1a2744] to-[#2c3e64] p-4 text-white shadow-sm transition-all hover:shadow-md"
+          className="flex items-center gap-3 rounded-2xl bg-gradient-to-l from-ink to-[#2c3e64] p-4 text-white shadow-sm transition-all hover:shadow-md"
         >
           <div className="flex size-10 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm shrink-0">
             <BookOpen className="size-5" />
@@ -302,9 +302,9 @@ export default async function AdminVentureDetailPage({
       </div>
 
       {/* Meeting summaries */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base text-[#1a2744]">
+          <CardTitle className="flex items-center gap-2 text-base text-ink">
             <MessageSquare className="size-5" />
             סיכומי פגישות מנטור
           </CardTitle>
@@ -323,14 +323,14 @@ export default async function AdminVentureDetailPage({
                 <Link
                   key={s.id}
                   href={`/sessions/${s.id}/feedback`}
-                  className="block rounded-lg border border-gray-100 bg-gray-50/50 p-3 transition-colors hover:bg-[#22c55e]/5 hover:border-[#22c55e]/40"
+                  className="block rounded-lg border border-gray-100 bg-gray-50/50 p-3 transition-colors hover:bg-brand/5 hover:border-brand/40"
                 >
                   <div className="flex flex-wrap items-center gap-2 mb-2">
-                    <Badge className="bg-[#1a2744]/10 text-[#1a2744] border-0 text-[10px] gap-1">
+                    <Badge className="bg-ink/10 text-ink border-0 text-[10px] gap-1">
                       <CalendarDays className="size-3" />
                       {formatDate(s.session_date)}
                     </Badge>
-                    <Badge className="bg-[#22c55e]/10 text-[#22c55e] border-0 text-[10px] gap-1">
+                    <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px] gap-1">
                       <UserCheck className="size-3" />
                       {mentorName}
                     </Badge>
@@ -363,10 +363,10 @@ export default async function AdminVentureDetailPage({
       </Card>
 
       {/* Activity feed */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
           <div className="flex items-center justify-between w-full">
-            <CardTitle className="flex items-center gap-2 text-base text-[#1a2744]">
+            <CardTitle className="flex items-center gap-2 text-base text-ink">
               <ActivityIcon className="size-5" />
               פעילות
             </CardTitle>
@@ -438,7 +438,7 @@ function PageLink({
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-1 text-xs text-[#1a2744] hover:text-[#22c55e] px-3 py-1.5 rounded-lg hover:bg-gray-50 transition-colors"
+      className="inline-flex items-center gap-1 text-xs text-ink hover:text-brand-ink px-3 py-1.5 rounded-lg hover:bg-gray-50 transition-colors"
     >
       {direction === "prev" && <Icon className="size-4" />}
       {label}

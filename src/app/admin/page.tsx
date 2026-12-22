@@ -256,23 +256,23 @@ export default async function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-[#1a2744]">סקירה כללית</h1>
+      <h1 className="text-2xl font-bold text-ink">סקירה כללית</h1>
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        <StatCard label="יזמים" value={totalCandidates || 0} icon={<Users className="size-5 text-[#22c55e]" />} href="/admin/candidates" />
-        <StatCard label="מנטורים" value={totalMentors || 0} icon={<Users className="size-5 text-[#22c55e]" />} href="/admin/users" />
-        <StatCard label="מאזינים" value={totalVisitors || 0} icon={<Headphones className="size-5 text-[#22c55e]" />} href="/admin/users" />
-        <StatCard label="מיזמים פעילים" value={totalVentures || 0} icon={<Briefcase className="size-5 text-[#22c55e]" />} href="/admin/ventures" />
-        <StatCard label="סה״כ הרצאות" value={totalLectures || 0} icon={<Mic2 className="size-5 text-[#22c55e]" />} href="/admin/lectures" />
+        <StatCard label="יזמים" value={totalCandidates || 0} icon={<Users className="size-5 text-brand-ink" />} href="/admin/candidates" />
+        <StatCard label="מנטורים" value={totalMentors || 0} icon={<Users className="size-5 text-brand-ink" />} href="/admin/users" />
+        <StatCard label="מאזינים" value={totalVisitors || 0} icon={<Headphones className="size-5 text-brand-ink" />} href="/admin/users" />
+        <StatCard label="מיזמים פעילים" value={totalVentures || 0} icon={<Briefcase className="size-5 text-brand-ink" />} href="/admin/ventures" />
+        <StatCard label="סה״כ הרצאות" value={totalLectures || 0} icon={<Mic2 className="size-5 text-brand-ink" />} href="/admin/lectures" />
       </div>
 
       {/* Open admin notes across all ventures */}
       {openNotes.length > 0 && (
-        <Card className="border-0 shadow-sm ring-1 ring-amber-200/60 bg-amber-50/30">
+        <Card className="ring-1 ring-amber-200/60 bg-amber-50/30">
           <CardHeader>
             <div className="flex items-center justify-between w-full">
-              <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
+              <CardTitle className="flex items-center gap-2 text-ink text-base">
                 <StickyNote className="size-5 text-amber-600" />
                 הערות אדמין פתוחות
               </CardTitle>
@@ -302,17 +302,17 @@ export default async function AdminDashboard() {
                         {meta.label}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm text-[#1a2744] line-clamp-2 whitespace-pre-wrap">
+                        <p className="text-sm text-ink line-clamp-2 whitespace-pre-wrap">
                           {note.content}
                         </p>
                         <p className="text-[11px] text-gray-400 mt-1">
-                          <span className="font-medium text-[#1a2744]">
+                          <span className="font-medium text-ink">
                             {note.venture?.name || "מיזם"}
                           </span>
                           {membersLabel && (
                             <>
                               {" · "}
-                              <span className="text-[#1a2744]">{membersLabel}</span>
+                              <span className="text-ink">{membersLabel}</span>
                             </>
                           )}
                           {" · "}
@@ -331,10 +331,10 @@ export default async function AdminDashboard() {
       )}
 
       {/* Cross-venture activity feed */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
           <div className="flex items-center justify-between w-full">
-            <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
+            <CardTitle className="flex items-center gap-2 text-ink text-base">
               <Activity className="size-5" />
               פעילות אחרונה — כל המיזמים
             </CardTitle>
@@ -358,10 +358,10 @@ export default async function AdminDashboard() {
 
           {/* Latest admin-broadcast task — per-venture completion */}
           {latestBulk && latestBulkAssignedVentures.length > 0 && (
-            <Card className="border-0 shadow-sm">
+            <Card>
               <CardHeader>
                 <div className="flex items-center justify-between w-full gap-3">
-                  <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
+                  <CardTitle className="flex items-center gap-2 text-ink text-base">
                     <Send className="size-5" />
                     המשימה האחרונה — סטטוס ביצוע
                   </CardTitle>
@@ -369,7 +369,7 @@ export default async function AdminDashboard() {
                     {latestBulkDoneVentures.length} / {latestBulkAssignedVentures.length}
                   </Badge>
                 </div>
-                <p className="mt-2 text-sm text-[#1a2744] line-clamp-2 whitespace-pre-wrap">
+                <p className="mt-2 text-sm text-ink line-clamp-2 whitespace-pre-wrap">
                   {latestBulk.task_text}
                 </p>
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-gray-500">
@@ -381,7 +381,7 @@ export default async function AdminDashboard() {
               <CardContent className="space-y-3">
                 <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[#22c55e] transition-all"
+                    className="h-full rounded-full bg-brand transition-all"
                     style={{
                       width: `${
                         latestBulkAssignedVentures.length
@@ -407,7 +407,7 @@ export default async function AdminDashboard() {
                             className="flex items-center gap-2 rounded-lg px-3 py-1.5 bg-red-50/50 hover:bg-red-50 transition-colors"
                           >
                             <XCircle className="size-3.5 text-red-400 shrink-0" />
-                            <span className="text-xs text-[#1a2744] truncate">
+                            <span className="text-xs text-ink truncate">
                               {v.name}
                               {members.length > 0 && (
                                 <span className="text-gray-400 font-normal">
@@ -435,10 +435,10 @@ export default async function AdminDashboard() {
                           <Link
                             key={v.id}
                             href={`/workbook?venture=${v.id}&sheet=tasks`}
-                            className="flex items-center gap-2 rounded-lg px-3 py-1.5 bg-[#22c55e]/5 hover:bg-[#22c55e]/10 transition-colors"
+                            className="flex items-center gap-2 rounded-lg px-3 py-1.5 bg-brand/5 hover:bg-brand/10 transition-colors"
                           >
-                            <CheckCircle2 className="size-3.5 text-[#22c55e] shrink-0" />
-                            <span className="text-xs text-[#1a2744] truncate">
+                            <CheckCircle2 className="size-3.5 text-brand-ink shrink-0" />
+                            <span className="text-xs text-ink truncate">
                               {v.name}
                               {members.length > 0 && (
                                 <span className="text-gray-400 font-normal">
@@ -458,9 +458,9 @@ export default async function AdminDashboard() {
           )}
 
           {/* Guide progress per venture */}
-          <Card className="border-0 shadow-sm">
+          <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
+              <CardTitle className="flex items-center gap-2 text-ink text-base">
                 <BookOpen className="size-5" />
                 התקדמות במדריך
               </CardTitle>
@@ -478,7 +478,7 @@ export default async function AdminDashboard() {
                       className="block rounded-lg px-2 py-1.5 -mx-2 hover:bg-gray-50 transition-colors"
                     >
                       <div className="flex items-center justify-between mb-1 gap-2">
-                        <span className="text-sm font-medium text-[#1a2744] truncate">
+                        <span className="text-sm font-medium text-ink truncate">
                           {v.name}
                           {v.memberNames && (
                             <span className="text-gray-500 font-normal"> — {v.memberNames}</span>
@@ -489,7 +489,7 @@ export default async function AdminDashboard() {
                       <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all ${
-                            percent === 100 ? "bg-[#22c55e]" : percent > 50 ? "bg-[#22c55e]/70" : percent > 0 ? "bg-[#1a2744]/40" : "bg-gray-200"
+                            percent === 100 ? "bg-brand" : percent > 50 ? "bg-brand/70" : percent > 0 ? "bg-ink/40" : "bg-gray-200"
                           }`}
                           style={{ width: `${percent}%` }}
                         />
@@ -506,10 +506,10 @@ export default async function AdminDashboard() {
         <div className="space-y-6">
 
           {/* Mentor meeting summaries — last 14 days */}
-          <Card className="border-0 shadow-sm">
+          <Card>
             <CardHeader>
               <div className="flex items-center justify-between w-full">
-                <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
+                <CardTitle className="flex items-center gap-2 text-ink text-base">
                   <FileText className="size-5" />
                   סיכומי פגישת מנטור — שבועיים אחרונים
                 </CardTitle>
@@ -521,7 +521,7 @@ export default async function AdminDashboard() {
             <CardContent className="space-y-3">
               <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[#22c55e] transition-all"
+                  className="h-full rounded-full bg-brand transition-all"
                   style={{
                     width: `${
                       ventures?.length
@@ -547,7 +547,7 @@ export default async function AdminDashboard() {
                           className="flex items-center gap-2 rounded-lg px-3 py-1.5 bg-red-50/50 hover:bg-red-50 transition-colors"
                         >
                           <XCircle className="size-3.5 text-red-400 shrink-0" />
-                          <span className="text-xs text-[#1a2744] truncate">
+                          <span className="text-xs text-ink truncate">
                             {v.name}
                             {members.length > 0 && (
                               <span className="text-gray-400 font-normal">
@@ -576,11 +576,11 @@ export default async function AdminDashboard() {
                         <Link
                           key={v.id}
                           href={`/ventures/${v.id}`}
-                          className="flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 bg-[#22c55e]/5 hover:bg-[#22c55e]/10 transition-colors"
+                          className="flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 bg-brand/5 hover:bg-brand/10 transition-colors"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <CheckCircle2 className="size-3.5 text-[#22c55e] shrink-0" />
-                            <span className="text-xs text-[#1a2744] truncate">
+                            <CheckCircle2 className="size-3.5 text-brand-ink shrink-0" />
+                            <span className="text-xs text-ink truncate">
                               {v.name}
                               {members.length > 0 && (
                                 <span className="text-gray-400 font-normal">
@@ -603,10 +603,10 @@ export default async function AdminDashboard() {
           </Card>
 
           {/* Recent mentor sessions */}
-          <Card className="border-0 shadow-sm">
+          <Card>
             <CardHeader>
               <div className="flex items-center justify-between w-full">
-                <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
+                <CardTitle className="flex items-center gap-2 text-ink text-base">
                   <Star className="size-5" />
                   משובי מנטורים
                 </CardTitle>
@@ -629,12 +629,12 @@ export default async function AdminDashboard() {
                         className="flex items-center justify-between rounded-lg px-3 py-2 hover:bg-gray-50 transition-colors"
                       >
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-[#1a2744] truncate">
+                          <p className="text-sm font-medium text-ink truncate">
                             {venture?.name || "מיזם"} ← {mentor?.full_name || "מנטור"}
                           </p>
                           <p className="text-xs text-gray-500">{formatDate(session.session_date)}</p>
                         </div>
-                        <Badge className={`text-[10px] border-0 shrink-0 ${hasFeedback ? "bg-[#22c55e]/10 text-[#22c55e]" : "bg-gray-100 text-gray-400"}`}>
+                        <Badge className={`text-[10px] border-0 shrink-0 ${hasFeedback ? "bg-brand/10 text-brand-ink" : "bg-gray-100 text-gray-400"}`}>
                           {hasFeedback ? "✓ משוב" : "ממתין"}
                         </Badge>
                       </Link>
@@ -642,7 +642,7 @@ export default async function AdminDashboard() {
                   })}
                 </div>
               )}
-              <Link href="/admin/feedback" className="inline-flex items-center gap-1 text-xs text-[#1a2744] hover:text-[#22c55e] transition-colors mt-3">
+              <Link href="/admin/feedback" className="inline-flex items-center gap-1 text-xs text-ink hover:text-brand-ink transition-colors mt-3">
                 צפייה בכל המשובים
                 <ChevronLeft className="size-3.5" />
               </Link>
@@ -650,10 +650,10 @@ export default async function AdminDashboard() {
           </Card>
 
           {/* Recent workbook tasks (open + done) */}
-          <Card className="border-0 shadow-sm">
+          <Card>
             <CardHeader>
               <div className="flex items-center justify-between w-full">
-                <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
+                <CardTitle className="flex items-center gap-2 text-ink text-base">
                   <ListTodo className="size-5" />
                   משימות מטבלת העבודה
                 </CardTitle>
@@ -677,24 +677,24 @@ export default async function AdminDashboard() {
                         key={task.id}
                         href={`/workbook?venture=${task.venture_id}&sheet=tasks`}
                         className={`flex items-start gap-2 rounded-lg px-3 py-2 transition-colors ${
-                          task.done ? "bg-[#22c55e]/5 hover:bg-[#22c55e]/10" : "bg-gray-50/60 hover:bg-gray-100/70"
+                          task.done ? "bg-brand/5 hover:bg-brand/10" : "bg-gray-50/60 hover:bg-gray-100/70"
                         }`}
                       >
                         {task.done ? (
-                          <CheckCircle2 className="size-3.5 text-[#22c55e] shrink-0 mt-0.5" />
+                          <CheckCircle2 className="size-3.5 text-brand-ink shrink-0 mt-0.5" />
                         ) : (
                           <Circle className="size-3.5 text-gray-400 shrink-0 mt-0.5" />
                         )}
                         <div className="min-w-0 flex-1">
                           <p
                             className={`text-xs line-clamp-1 ${
-                              task.done ? "text-gray-500 line-through" : "text-[#1a2744]"
+                              task.done ? "text-gray-500 line-through" : "text-ink"
                             }`}
                           >
                             {task.description || "—"}
                           </p>
                           <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#1a2744]/5 px-1.5 py-0.5 text-[10px] text-[#1a2744]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-ink/5 px-1.5 py-0.5 text-[10px] text-ink">
                               <Briefcase className="size-2.5" />
                               {ventureName}
                             </span>
@@ -740,11 +740,11 @@ function StatCard({
   const inner = (
     <Card className={`border-0 shadow-sm h-full ${href ? "transition-shadow hover:shadow-md" : ""}`}>
       <CardContent className="flex items-center gap-4 pt-0">
-        <div className="flex size-10 items-center justify-center rounded-lg bg-[#22c55e]/10">
+        <div className="flex size-10 items-center justify-center rounded-lg bg-brand/10">
           {icon}
         </div>
         <div>
-          <p className="text-2xl font-bold text-[#1a2744]">{value}</p>
+          <p className="text-2xl font-bold text-ink">{value}</p>
           <p className="text-xs text-gray-500">{label}</p>
         </div>
       </CardContent>

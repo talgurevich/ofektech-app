@@ -38,14 +38,14 @@ function roleLabel(role: string | null | undefined): string {
 function roleBadgeClass(role: string | null | undefined): string {
   switch (role) {
     case "mentor":
-      return "bg-[#1a2744]/10 text-[#1a2744]";
+      return "bg-ink/10 text-ink";
     case "admin":
       return "bg-amber-100 text-amber-700";
     case "visitor":
       return "bg-gray-100 text-gray-500";
     case "candidate":
     default:
-      return "bg-[#22c55e]/10 text-[#22c55e]";
+      return "bg-brand/10 text-brand-ink";
   }
 }
 
@@ -93,7 +93,7 @@ export default async function PublicProfilePage({
       <div>
         <Link
           href="/directory"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#1a2744] transition-colors"
+          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors"
         >
           <ArrowRight className="size-4" />
           חזרה לאנשי המחזור
@@ -108,7 +108,7 @@ export default async function PublicProfilePage({
           size={104}
         />
         <div>
-          <h1 className="text-2xl font-bold text-[#1a2744]">{fullName}</h1>
+          <h1 className="text-2xl font-bold text-ink">{fullName}</h1>
           <div className="mt-1 flex items-center justify-center gap-2 flex-wrap">
             {profile.role && (
               <span
@@ -140,9 +140,9 @@ export default async function PublicProfilePage({
       </div>
 
       {profile.bio && (
-        <Card className="border-0 shadow-sm">
+        <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
+            <CardTitle className="flex items-center gap-2 text-ink text-base">
               <Sparkles className="size-4" />
               קצת עליי
             </CardTitle>
@@ -156,9 +156,9 @@ export default async function PublicProfilePage({
       )}
 
       {profile.role === "mentor" && (profile.company || profile.expertise) && (
-        <Card className="border-0 shadow-sm">
+        <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
+            <CardTitle className="flex items-center gap-2 text-ink text-base">
               <Briefcase className="size-4" />
               רקע מקצועי
             </CardTitle>
@@ -167,7 +167,7 @@ export default async function PublicProfilePage({
             {profile.company && (
               <p>
                 <span className="text-gray-500">חברה / ארגון: </span>
-                <span className="text-[#1a2744] font-medium">
+                <span className="text-ink font-medium">
                   {profile.company}
                 </span>
               </p>
@@ -175,7 +175,7 @@ export default async function PublicProfilePage({
             {profile.expertise && (
               <p>
                 <span className="text-gray-500">תחום מומחיות: </span>
-                <span className="text-[#1a2744] font-medium">
+                <span className="text-ink font-medium">
                   {profile.expertise}
                 </span>
               </p>
@@ -184,9 +184,9 @@ export default async function PublicProfilePage({
         </Card>
       )}
 
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
+          <CardTitle className="flex items-center gap-2 text-ink text-base">
             <Mail className="size-4" />
             יצירת קשר
           </CardTitle>
@@ -196,7 +196,7 @@ export default async function PublicProfilePage({
             <a
               href={`mailto:${profile.email}`}
               dir="ltr"
-              className="flex items-center gap-2 text-gray-700 hover:text-[#22c55e] transition-colors"
+              className="flex items-center gap-2 text-gray-700 hover:text-brand-ink transition-colors"
             >
               <Mail className="size-3.5 shrink-0 text-gray-400" />
               {profile.email}
@@ -206,7 +206,7 @@ export default async function PublicProfilePage({
             <a
               href={`tel:${profile.phone.replace(/[^0-9+]/g, "")}`}
               dir="ltr"
-              className="flex items-center gap-2 text-gray-700 hover:text-[#22c55e] transition-colors"
+              className="flex items-center gap-2 text-gray-700 hover:text-brand-ink transition-colors"
             >
               <Phone className="size-3.5 shrink-0 text-gray-400" />
               {profile.phone}
@@ -222,7 +222,7 @@ export default async function PublicProfilePage({
               target="_blank"
               rel="noreferrer"
               dir="ltr"
-              className="flex items-center gap-2 text-gray-700 hover:text-[#22c55e] transition-colors"
+              className="flex items-center gap-2 text-gray-700 hover:text-brand-ink transition-colors"
             >
               <Linkedin className="size-3.5 shrink-0 text-gray-400" />
               {profile.linkedin_url}

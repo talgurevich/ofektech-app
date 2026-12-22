@@ -216,17 +216,17 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-[#1a2744]">ניהול משתמשים</h1>
+      <h1 className="text-2xl font-bold text-ink">ניהול משתמשים</h1>
 
       {/* Cohort management */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
           <div className="flex items-center justify-between w-full">
-            <CardTitle className="text-base text-[#1a2744]">מחזורים</CardTitle>
+            <CardTitle className="text-base text-ink">מחזורים</CardTitle>
             {!showNewCohort && (
               <button
                 onClick={() => setShowNewCohort(true)}
-                className="inline-flex items-center gap-1 text-sm text-[#22c55e] hover:underline"
+                className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline"
               >
                 <Plus className="size-4" />
                 מחזור חדש
@@ -241,7 +241,7 @@ export default function AdminUsersPage() {
                 key={c.id}
                 className={`text-sm cursor-default ${
                   c.is_active
-                    ? "bg-[#22c55e]/10 text-[#22c55e] border-0"
+                    ? "bg-brand/10 text-brand-ink border-0"
                     : "bg-gray-100 text-gray-500 border-0"
                 }`}
               >
@@ -260,12 +260,12 @@ export default function AdminUsersPage() {
                 value={newCohortName}
                 onChange={(e) => setNewCohortName(e.target.value)}
                 placeholder="שם המחזור (למשל: מחזור א׳)"
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
               />
               <button
                 onClick={handleCreateCohort}
                 disabled={loading}
-                className="p-2 text-white bg-[#22c55e] rounded-lg hover:bg-[#16a34a] disabled:opacity-50"
+                className="p-2 text-primary-foreground bg-primary rounded-lg hover:bg-ink-deep disabled:opacity-50"
               >
                 <Check className="size-4" />
               </button>
@@ -281,9 +281,9 @@ export default function AdminUsersPage() {
       </Card>
 
       {/* Invite form */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-base text-[#1a2744]">הוספת משתמש</CardTitle>
+          <CardTitle className="text-base text-ink">הוספת משתמש</CardTitle>
         </CardHeader>
         <CardContent>
           {message && (
@@ -306,7 +306,7 @@ export default function AdminUsersPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="אימייל"
                 required
-                className="flex-1 min-w-[200px] px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                className="flex-1 min-w-[200px] px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 dir="ltr"
               />
               <input
@@ -314,14 +314,14 @@ export default function AdminUsersPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="שם מלא"
-                className="flex-1 min-w-[200px] px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                className="flex-1 min-w-[200px] px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
             <div className="flex flex-wrap gap-3">
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value as UserRole)}
-                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
               >
                 <option value="candidate">יזם/ית</option>
                 <option value="mentor">מנטור/ית</option>
@@ -332,7 +332,7 @@ export default function AdminUsersPage() {
                 <select
                   value={cohortId}
                   onChange={(e) => setCohortId(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 >
                   <option value="">בחר מחזור</option>
                   {cohorts.map((c) => (
@@ -345,7 +345,7 @@ export default function AdminUsersPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="bg-[#22c55e] text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-[#16a34a] disabled:opacity-50 transition-colors"
+                className="bg-primary text-primary-foreground px-6 py-2 rounded-lg text-sm font-medium hover:bg-ink-deep disabled:opacity-50 transition-colors"
               >
                 {loading ? "מוסיף..." : "הוסף משתמש"}
               </button>
@@ -355,17 +355,17 @@ export default function AdminUsersPage() {
       </Card>
 
       {/* Bulk invite */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
           <div className="flex items-center justify-between w-full">
-            <CardTitle className="flex items-center gap-2 text-base text-[#1a2744]">
+            <CardTitle className="flex items-center gap-2 text-base text-ink">
               <FileSpreadsheet className="size-4" />
               הוספה מרובה
             </CardTitle>
             {!showBulk && (
               <button
                 onClick={() => setShowBulk(true)}
-                className="inline-flex items-center gap-1 text-sm text-[#22c55e] hover:underline"
+                className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline"
               >
                 <Upload className="size-4" />
                 הוספת רשימה
@@ -386,7 +386,7 @@ export default function AdminUsersPage() {
               value={bulkText}
               onChange={(e) => setBulkText(e.target.value)}
               rows={6}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand"
               dir="ltr"
               placeholder={`דוד כהן, candidate, david@example.com\nשרה לוי, mentor, sarah@example.com\nמשה ישראלי, moshe@example.com`}
             />
@@ -396,7 +396,7 @@ export default function AdminUsersPage() {
                 <select
                   value={bulkCohortId}
                   onChange={(e) => setBulkCohortId(e.target.value)}
-                  className="px-2 py-1 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="px-2 py-1 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand"
                 >
                   <option value="">ללא</option>
                   {cohorts.map((c) => (
@@ -415,7 +415,7 @@ export default function AdminUsersPage() {
                 <div className="max-h-40 overflow-y-auto rounded-lg border border-gray-200 divide-y divide-gray-100">
                   {parseBulkLines().map((line, i) => (
                     <div key={i} className="flex items-center justify-between px-3 py-1.5 text-xs">
-                      <span className="text-[#1a2744] font-medium">{line.full_name || "—"}</span>
+                      <span className="text-ink font-medium">{line.full_name || "—"}</span>
                       <div className="flex items-center gap-3">
                         <Badge variant="secondary" className="text-[10px]">
                           {line.role === "mentor" ? "מנטור" : line.role === "visitor" ? "מאזין" : "יזם"}
@@ -458,7 +458,7 @@ export default function AdminUsersPage() {
               <button
                 onClick={handleBulkInvite}
                 disabled={loading || !bulkText.trim()}
-                className="inline-flex items-center gap-1 px-4 py-1.5 text-sm font-medium text-white bg-[#22c55e] rounded-lg hover:bg-[#16a34a] disabled:opacity-50 transition-colors"
+                className="inline-flex items-center gap-1 px-4 py-1.5 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-ink-deep disabled:opacity-50 transition-colors"
               >
                 <Upload className="size-4" />
                 {loading ? "מוסיף..." : `הוסף ${parseBulkLines().length} משתמשים`}
@@ -471,8 +471,8 @@ export default function AdminUsersPage() {
       {/* Candidates by cohort */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Users className="size-5 text-[#1a2744]" />
-          <h2 className="text-lg font-semibold text-[#1a2744]">יזמים</h2>
+          <Users className="size-5 text-ink" />
+          <h2 className="text-lg font-semibold text-ink">יזמים</h2>
           <Badge variant="secondary">{candidates.length}</Badge>
         </div>
         {Array.from(candidatesByCohort.entries()).map(([cohortName, members]) => (
@@ -480,7 +480,7 @@ export default function AdminUsersPage() {
             <h3 className="text-sm font-medium text-gray-500 mb-2">{cohortName}</h3>
             <div className="space-y-2">
               {members.map((p) => (
-                <Card key={p.id} className="border-0 shadow-sm">
+                <Card key={p.id}>
                   <CardContent className="flex items-center justify-between pt-0">
                     <div className="flex items-center gap-3">
                       <ProfileAvatar
@@ -492,7 +492,7 @@ export default function AdminUsersPage() {
                       />
                       <div>
                         <Link href={`/admin/candidates/${p.id}`} className="hover:underline">
-                          <p className="text-sm font-medium text-[#1a2744]">{p.full_name || "—"}</p>
+                          <p className="text-sm font-medium text-ink">{p.full_name || "—"}</p>
                           <p className="text-xs text-gray-500" dir="ltr">{p.email}</p>
                         </Link>
                       </div>
@@ -501,7 +501,7 @@ export default function AdminUsersPage() {
                       <select
                         value={p.cohort_id || ""}
                         onChange={(e) => handleCohortChange(p.id, e.target.value)}
-                        className="px-2 py-1 border border-gray-200 rounded-lg text-xs text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                        className="px-2 py-1 border border-gray-200 rounded-lg text-xs text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand"
                       >
                         <option value="">ללא מחזור</option>
                         {cohorts.map((c) => (
@@ -510,7 +510,7 @@ export default function AdminUsersPage() {
                       </select>
                       <button
                         onClick={() => handleResendInvite(p.email, p.full_name, p.role)}
-                        className="p-2 text-gray-400 hover:text-[#22c55e] transition-colors rounded-lg hover:bg-[#22c55e]/10"
+                        className="p-2 text-gray-400 hover:text-brand-ink transition-colors rounded-lg hover:bg-brand/10"
                         title="שלח הזמנה מחדש"
                       >
                         <Send className="size-4" />
@@ -536,13 +536,13 @@ export default function AdminUsersPage() {
       {/* Mentors */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Users className="size-5 text-[#1a2744]" />
-          <h2 className="text-lg font-semibold text-[#1a2744]">מנטורים</h2>
+          <Users className="size-5 text-ink" />
+          <h2 className="text-lg font-semibold text-ink">מנטורים</h2>
           <Badge variant="secondary">{mentors.length}</Badge>
         </div>
         <div className="space-y-2">
           {mentors.map((p) => (
-            <Card key={p.id} className="border-0 shadow-sm">
+            <Card key={p.id}>
               <CardContent className="flex items-center justify-between pt-0">
                 <div className="flex items-center gap-3">
                   <ProfileAvatar
@@ -553,14 +553,14 @@ export default function AdminUsersPage() {
                     tone="navy"
                   />
                   <div>
-                    <p className="text-sm font-medium text-[#1a2744]">{p.full_name || "—"}</p>
+                    <p className="text-sm font-medium text-ink">{p.full_name || "—"}</p>
                     <p className="text-xs text-gray-500" dir="ltr">{p.email}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => handleResendInvite(p.email, p.full_name, p.role)}
-                    className="p-2 text-gray-400 hover:text-[#22c55e] transition-colors rounded-lg hover:bg-[#22c55e]/10"
+                    className="p-2 text-gray-400 hover:text-brand-ink transition-colors rounded-lg hover:bg-brand/10"
                     title="שלח הזמנה מחדש"
                   >
                     <Send className="size-4" />
@@ -584,13 +584,13 @@ export default function AdminUsersPage() {
       {/* Visitors */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Users className="size-5 text-[#1a2744]" />
-          <h2 className="text-lg font-semibold text-[#1a2744]">מאזינים</h2>
+          <Users className="size-5 text-ink" />
+          <h2 className="text-lg font-semibold text-ink">מאזינים</h2>
           <Badge variant="secondary">{visitors.length}</Badge>
         </div>
         <div className="space-y-2">
           {visitors.map((p) => (
-            <Card key={p.id} className="border-0 shadow-sm">
+            <Card key={p.id}>
               <CardContent className="flex items-center justify-between pt-0">
                 <div className="flex items-center gap-3">
                   <ProfileAvatar
@@ -601,14 +601,14 @@ export default function AdminUsersPage() {
                     tone="navy"
                   />
                   <div>
-                    <p className="text-sm font-medium text-[#1a2744]">{p.full_name || "—"}</p>
+                    <p className="text-sm font-medium text-ink">{p.full_name || "—"}</p>
                     <p className="text-xs text-gray-500" dir="ltr">{p.email}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => handleResendInvite(p.email, p.full_name, p.role)}
-                    className="p-2 text-gray-400 hover:text-[#22c55e] transition-colors rounded-lg hover:bg-[#22c55e]/10"
+                    className="p-2 text-gray-400 hover:text-brand-ink transition-colors rounded-lg hover:bg-brand/10"
                     title="שלח הזמנה מחדש"
                   >
                     <Send className="size-4" />
@@ -633,13 +633,13 @@ export default function AdminUsersPage() {
       {admins.length > 0 && (
         <section>
           <div className="flex items-center gap-2 mb-4">
-            <Users className="size-5 text-[#1a2744]" />
-            <h2 className="text-lg font-semibold text-[#1a2744]">מנהלים</h2>
+            <Users className="size-5 text-ink" />
+            <h2 className="text-lg font-semibold text-ink">מנהלים</h2>
             <Badge variant="secondary">{admins.length}</Badge>
           </div>
           <div className="space-y-2">
             {admins.map((p) => (
-              <Card key={p.id} className="border-0 shadow-sm">
+              <Card key={p.id}>
                 <CardContent className="flex items-center gap-3 pt-0">
                   <ProfileAvatar
                     fullName={p.full_name}
@@ -649,7 +649,7 @@ export default function AdminUsersPage() {
                     tone="gray"
                   />
                   <div>
-                    <p className="text-sm font-medium text-[#1a2744]">{p.full_name || "—"}</p>
+                    <p className="text-sm font-medium text-ink">{p.full_name || "—"}</p>
                     <p className="text-xs text-gray-500" dir="ltr">{p.email}</p>
                   </div>
                 </CardContent>

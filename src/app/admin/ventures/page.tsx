@@ -292,7 +292,7 @@ export default function AdminVenturesPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-[#1a2744] flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
           <Briefcase className="size-6" />
           ניהול מיזמים
         </h1>
@@ -314,9 +314,9 @@ export default function AdminVenturesPage() {
       )}
 
       {/* Create venture form */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-base text-[#1a2744] flex items-center gap-2">
+          <CardTitle className="text-base text-ink flex items-center gap-2">
             <Plus className="size-4" />
             מיזם חדש
           </CardTitle>
@@ -334,7 +334,7 @@ export default function AdminVenturesPage() {
                   onChange={(e) => setName(e.target.value)}
                   required
                   placeholder="שם המיזם"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
               <div className="flex-1 min-w-[200px]">
@@ -346,7 +346,7 @@ export default function AdminVenturesPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="תיאור קצר (אופציונלי)"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
               <div className="min-w-[150px]">
@@ -356,7 +356,7 @@ export default function AdminVenturesPage() {
                 <select
                   value={cohortId}
                   onChange={(e) => setCohortId(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 >
                   <option value="">ללא מחזור</option>
                   {cohorts.map((c) => (
@@ -370,7 +370,7 @@ export default function AdminVenturesPage() {
             <button
               type="submit"
               disabled={loading}
-              className="bg-[#22c55e] text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-[#16a34a] disabled:opacity-50 transition-colors"
+              className="bg-primary text-primary-foreground px-6 py-2 rounded-lg text-sm font-medium hover:bg-ink-deep disabled:opacity-50 transition-colors"
             >
               {loading ? "יוצר..." : "צור מיזם"}
             </button>
@@ -380,17 +380,17 @@ export default function AdminVenturesPage() {
 
       {/* Venture list */}
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-[#1a2744] flex items-center gap-2">
+        <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
           <Briefcase className="size-5" />
           מיזמים ({ventures.length})
         </h2>
 
         {ventures.map((venture) => (
-          <Card key={venture.id} className="border-0 shadow-sm">
+          <Card key={venture.id}>
             <CardContent className="pt-0 space-y-4">
               <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-full bg-[#1a2744]/10">
-                  <Briefcase className="size-5 text-[#1a2744]" />
+                <div className="flex size-10 items-center justify-center rounded-full bg-ink/10">
+                  <Briefcase className="size-5 text-ink" />
                 </div>
                 {editingId === venture.id ? (
                   <div className="flex-1 flex flex-wrap items-center gap-2">
@@ -398,19 +398,19 @@ export default function AdminVenturesPage() {
                       type="text"
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      className="flex-1 min-w-[150px] px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                      className="flex-1 min-w-[150px] px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                     />
                     <input
                       type="text"
                       value={editDescription}
                       onChange={(e) => setEditDescription(e.target.value)}
                       placeholder="תיאור"
-                      className="flex-1 min-w-[150px] px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                      className="flex-1 min-w-[150px] px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                     />
                     <button
                       onClick={() => saveEdit(venture.id)}
                       disabled={loading}
-                      className="p-2 text-[#22c55e] hover:bg-[#22c55e]/10 rounded-lg transition-colors"
+                      className="p-2 text-brand-ink hover:bg-brand/10 rounded-lg transition-colors"
                     >
                       <Check className="size-4" />
                     </button>
@@ -425,7 +425,7 @@ export default function AdminVenturesPage() {
                   <div className="flex-1 min-w-0">
                     <Link
                       href={`/admin/ventures/${venture.id}`}
-                      className="font-semibold text-[#1a2744] hover:text-[#22c55e] transition-colors"
+                      className="font-semibold text-ink hover:text-brand-ink transition-colors"
                     >
                       {venture.name}
                     </Link>
@@ -453,7 +453,7 @@ export default function AdminVenturesPage() {
                       );
                     })()}
                     {venture.cohort && (
-                      <Badge className="bg-[#22c55e]/10 text-[#22c55e] border-0 text-xs">
+                      <Badge className="bg-brand/10 text-brand-ink border-0 text-xs">
                         {venture.cohort.name}
                       </Badge>
                     )}
@@ -462,7 +462,7 @@ export default function AdminVenturesPage() {
                     </Badge>
                     <button
                       onClick={() => startEdit(venture)}
-                      className="p-2 text-gray-400 hover:text-[#1a2744] transition-colors rounded-lg hover:bg-gray-100"
+                      className="p-2 text-gray-400 hover:text-ink transition-colors rounded-lg hover:bg-gray-100"
                     >
                       <Pencil className="size-4" />
                     </button>
@@ -481,12 +481,12 @@ export default function AdminVenturesPage() {
                 {venture.members.map((member) => (
                   <Badge
                     key={member.id}
-                    className="bg-[#22c55e]/10 text-[#22c55e] border-0 gap-1.5 pr-1.5 text-sm"
+                    className="bg-brand/10 text-brand-ink border-0 gap-1.5 pr-1.5 text-sm"
                   >
                     {member.full_name || member.email}
                     <button
                       onClick={() => handleRemoveCandidate(member.id)}
-                      className="rounded-full p-0.5 hover:bg-[#22c55e]/20 transition-colors"
+                      className="rounded-full p-0.5 hover:bg-brand/20 transition-colors"
                     >
                       <X className="size-3" />
                     </button>
@@ -503,7 +503,7 @@ export default function AdminVenturesPage() {
                   <select
                     value={selectedCandidate}
                     onChange={(e) => setSelectedCandidate(e.target.value)}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                   >
                     <option value="">בחר חניך/ה</option>
                     {unassignedCandidates.map((c) => (
@@ -515,7 +515,7 @@ export default function AdminVenturesPage() {
                   <button
                     onClick={() => handleAssignCandidate(venture.id)}
                     disabled={!selectedCandidate || loading}
-                    className="bg-[#22c55e] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#16a34a] disabled:opacity-50 transition-colors"
+                    className="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink-deep disabled:opacity-50 transition-colors"
                   >
                     שבץ
                   </button>
@@ -532,7 +532,7 @@ export default function AdminVenturesPage() {
               ) : (
                 <button
                   onClick={() => setAssignTarget(venture.id)}
-                  className="inline-flex items-center gap-1.5 text-sm text-[#22c55e] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-sm text-brand-ink hover:underline"
                 >
                   <UserPlus className="size-4" />
                   הוסף חניך/ה
@@ -551,19 +551,19 @@ export default function AdminVenturesPage() {
       {unassignedCandidates.length > 0 && (
         <section>
           <Separator className="mb-6" />
-          <h2 className="text-lg font-semibold text-[#1a2744] flex items-center gap-2 mb-4">
+          <h2 className="text-lg font-semibold text-ink flex items-center gap-2 mb-4">
             <AlertCircle className="size-5 text-amber-500" />
             חניכים ללא מיזם ({unassignedCandidates.length})
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {unassignedCandidates.map((c) => (
-              <Card key={c.id} className="border-0 shadow-sm bg-amber-50/50">
+              <Card key={c.id} className="bg-amber-50/50">
                 <CardContent className="flex items-center gap-3 pt-0">
                   <div className="flex size-8 items-center justify-center rounded-full bg-amber-100">
                     <Users className="size-3.5 text-amber-600" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-[#1a2744]">
+                    <p className="text-sm font-medium text-ink">
                       {c.full_name || "---"}
                     </p>
                     <p className="text-xs text-gray-500" dir="ltr">

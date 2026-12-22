@@ -97,11 +97,11 @@ export function EndingCheckinPrompt() {
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 p-4 md:items-center">
       <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200">
         <div className="flex items-start gap-3 border-b border-gray-100 p-5">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#22c55e]/15">
-            <ClipboardCheck className="size-5 text-[#22c55e]" />
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand/15">
+            <ClipboardCheck className="size-5 text-brand-ink" />
           </div>
           <div className="flex-1">
-            <h2 className="text-lg font-bold text-[#1a2744]">שאלון סיכום התוכנית</h2>
+            <h2 className="text-lg font-bold text-ink">שאלון סיכום התוכנית</h2>
             <p className="text-sm text-gray-500 mt-0.5">
               לקראת סיום המחזור, נשמח לשמוע איפה המיזם שלכם עומד היום.
             </p>
@@ -131,7 +131,7 @@ export function EndingCheckinPrompt() {
           <Link
             href="/checkin/ending"
             onClick={dismiss}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#22c55e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#16a34a] transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-ink-deep transition-colors"
           >
             מלא עכשיו <ArrowLeft className="size-4" />
           </Link>

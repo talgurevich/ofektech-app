@@ -28,9 +28,9 @@ export default async function DemoDayJudgesPage() {
 
   if (!cohort?.demo_day_judging_open) {
     return (
-      <main className="min-h-screen bg-[#f4f6f9] py-10 px-4">
+      <main className="min-h-screen bg-canvas py-10 px-4">
         <div className="max-w-2xl mx-auto text-center">
-          <h1 className="text-2xl font-bold text-[#1a2744] mb-2">
+          <h1 className="text-2xl font-bold text-ink mb-2">
             שיפוט Demo Day
           </h1>
           <p className="text-sm text-gray-600">
@@ -72,10 +72,10 @@ export default async function DemoDayJudgesPage() {
     }));
 
   return (
-    <main className="min-h-screen bg-[#f4f6f9] py-10 px-4">
+    <main className="min-h-screen bg-canvas py-10 px-4">
       <div className="max-w-2xl mx-auto">
         <header className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-[#1a2744] mb-2">
+          <h1 className="text-2xl font-bold text-ink mb-2">
             שיפוט Demo Day
           </h1>
           <p className="text-sm text-gray-600">

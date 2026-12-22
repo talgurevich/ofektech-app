@@ -66,9 +66,9 @@ export function TaskCategoryPie({
   const { slices, total } = buildSlices(tasks);
 
   return (
-    <Card className="border-0 shadow-sm">
+    <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
+        <CardTitle className="flex items-center gap-2 text-ink text-base">
           <PieChart className="size-5" />
           {title}
         </CardTitle>
@@ -87,7 +87,7 @@ export function TaskCategoryPie({
             >
               <div className="absolute inset-6 rounded-full bg-white flex items-center justify-center">
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-[#1a2744] leading-none">
+                  <p className="text-2xl font-bold text-ink leading-none">
                     {total}
                   </p>
                   <p className="text-[10px] text-gray-500 mt-1">משימות</p>
@@ -105,7 +105,7 @@ export function TaskCategoryPie({
                     className="size-3 shrink-0 rounded-sm"
                     style={{ background: s.color }}
                   />
-                  <span className="text-[#1a2744] truncate flex-1 min-w-0">
+                  <span className="text-ink truncate flex-1 min-w-0">
                     {s.label}
                   </span>
                   <span className="text-gray-500 text-xs tabular-nums">
