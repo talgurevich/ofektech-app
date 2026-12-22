@@ -12,14 +12,14 @@ export default function MentorManualPage() {
       <section className="flex flex-col items-center justify-center border-b border-gray-100 py-14 md:py-20 px-6 text-center">
         <div className="mb-4">
           <p className="text-xl md:text-2xl font-bold tracking-wide">
-            <span className="text-[#1a2744]">OFEK</span>
-            <span className="text-[#22c55e]">TECH</span>
+            <span className="text-ink">OFEK</span>
+            <span className="text-brand-ink">TECH</span>
           </p>
-          <p className="mt-1 text-[10px] text-[#22c55e] tracking-[0.3em]">
+          <p className="mt-1 text-[10px] text-brand-ink tracking-[0.3em]">
             יזמות · חדשנות · טכנולוגיה
           </p>
         </div>
-        <h1 className="text-3xl md:text-4xl font-bold text-[#1a2744]">מדריך למנטורים</h1>
+        <h1 className="text-3xl md:text-4xl font-bold text-ink">מדריך למנטורים</h1>
         <p className="mt-3 text-gray-500 text-base md:text-lg">כך מתחברים לפורטל</p>
       </section>
 
@@ -31,14 +31,14 @@ export default function MentorManualPage() {
             <p className="text-xs text-gray-500 mb-2">כתובת הפורטל</p>
             <a
               href="https://ofektech-portal.co.il"
-              className="text-lg font-bold text-[#22c55e] hover:underline"
+              className="text-lg font-bold text-brand-ink hover:underline"
               dir="ltr"
             >
               ofektech-portal.co.il
             </a>
           </div>
 
-          <h2 className="text-xl font-bold text-[#1a2744] pt-2">שני אופני התחברות</h2>
+          <h2 className="text-xl font-bold text-ink pt-2">שני אופני התחברות</h2>
 
           <div className="space-y-4">
             <Option
@@ -65,13 +65,13 @@ export default function MentorManualPage() {
             />
           </div>
 
-          <div className="rounded-lg border-r-4 border-[#22c55e] bg-[#f0fdf4] px-4 py-3">
+          <div className="rounded-lg border-r-4 border-brand bg-[#f0fdf4] px-4 py-3">
             <p className="text-sm text-[#166534]">
               <strong>💡 חשוב: </strong>רק משתמשים שהוזמנו במפורש על ידי צוות
               התוכנית יכולים להיכנס לפורטל. אם נתקלתם בבעיה, פנו אלינו ב-
               <a
                 href="mailto:ofektech.innovation@gmail.com"
-                className="text-[#22c55e] hover:underline"
+                className="text-brand-ink hover:underline"
                 dir="ltr"
               >
                 ofektech.innovation@gmail.com
@@ -83,7 +83,7 @@ export default function MentorManualPage() {
 
         <Link
           href="/login"
-          className="inline-flex items-center gap-2 text-sm text-[#22c55e] hover:underline"
+          className="inline-flex items-center gap-2 text-sm text-brand-ink hover:underline"
         >
           <ArrowRight className="size-4" />
           חזרה לפורטל
@@ -104,11 +104,11 @@ function Option({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#22c55e] text-sm font-bold text-white">
+      <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
         {num}
       </div>
       <div className="flex-1">
-        <p className="font-semibold text-[#1a2744]">{title}</p>
+        <p className="font-semibold text-ink">{title}</p>
         <p className="text-gray-600">{body}</p>
       </div>
     </div>

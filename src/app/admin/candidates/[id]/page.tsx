@@ -209,7 +209,7 @@ export default async function AdminCandidateDetailPage({
       <div>
         <Link
           href="/admin/users"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#1a2744] transition-colors mb-3"
+          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors mb-3"
         >
           <ArrowRight className="size-4" />
           חזרה לניהול משתמשים
@@ -222,14 +222,14 @@ export default async function AdminCandidateDetailPage({
               className="size-14 rounded-full object-cover ring-2 ring-gray-100 shrink-0"
             />
           ) : (
-            <div className="flex size-14 items-center justify-center rounded-full bg-[#22c55e]/20 ring-2 ring-gray-100 shrink-0">
-              <span className="text-xl font-bold text-[#22c55e]">
+            <div className="flex size-14 items-center justify-center rounded-full bg-brand/20 ring-2 ring-gray-100 shrink-0">
+              <span className="text-xl font-bold text-brand-ink">
                 {(candidate.full_name || "?").charAt(0)}
               </span>
             </div>
           )}
           <div>
-            <h1 className="text-2xl font-bold text-[#1a2744]">
+            <h1 className="text-2xl font-bold text-ink">
               {candidate.full_name || "---"}
             </h1>
             <div className="flex items-center gap-2 mt-1">
@@ -237,7 +237,7 @@ export default async function AdminCandidateDetailPage({
                 {candidate.email}
               </p>
               {cohortName && (
-                <Badge className="text-[10px] bg-[#22c55e]/10 text-[#22c55e] border-0">
+                <Badge className="text-[10px] bg-brand/10 text-brand-ink border-0">
                   {cohortName}
                 </Badge>
               )}
@@ -246,7 +246,7 @@ export default async function AdminCandidateDetailPage({
               {candidate.phone && (
                 <a
                   href={`tel:${candidate.phone.replace(/-/g, "")}`}
-                  className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#22c55e] transition-colors"
+                  className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-brand-ink transition-colors"
                   dir="ltr"
                 >
                   <Phone className="size-3.5" />
@@ -258,7 +258,7 @@ export default async function AdminCandidateDetailPage({
                   href={candidate.linkedin_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#22c55e] transition-colors"
+                  className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-brand-ink transition-colors"
                   dir="ltr"
                 >
                   LinkedIn
@@ -305,9 +305,9 @@ export default async function AdminCandidateDetailPage({
       </div>
 
       {/* Section 1: Overview */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-[#1a2744]">
+          <CardTitle className="flex items-center gap-2 text-ink">
             <BarChart3 className="size-5" />
             סקירה
           </CardTitle>
@@ -315,19 +315,19 @@ export default async function AdminCandidateDetailPage({
         <CardContent>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <div className="rounded-lg bg-gray-50 p-3 text-center">
-              <p className="text-2xl font-bold text-[#1a2744]">
+              <p className="text-2xl font-bold text-ink">
                 {openTasks.length}
               </p>
               <p className="text-xs text-gray-500">משימות פתוחות</p>
             </div>
             <div className="rounded-lg bg-gray-50 p-3 text-center">
-              <p className="text-2xl font-bold text-[#22c55e]">
+              <p className="text-2xl font-bold text-brand-ink">
                 {completedTasks.length}
               </p>
               <p className="text-xs text-gray-500">משימות שהושלמו</p>
             </div>
             <div className="rounded-lg bg-gray-50 p-3 text-center">
-              <p className="text-2xl font-bold text-[#1a2744]">
+              <p className="text-2xl font-bold text-ink">
                 {filledChapters}/{chapters?.length || 0}
               </p>
               <p className="text-xs text-gray-500">פרקי מדריך</p>
@@ -337,9 +337,9 @@ export default async function AdminCandidateDetailPage({
       </Card>
 
       {/* Section 2: Opening Check-in */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-[#1a2744]">
+          <CardTitle className="flex items-center gap-2 text-ink">
             <ClipboardCheck className="size-5" />
             שאלון פתיחה
           </CardTitle>
@@ -361,7 +361,7 @@ export default async function AdminCandidateDetailPage({
                   <p className="text-xs font-medium text-gray-500 mb-0.5">
                     {field.label}
                   </p>
-                  <p className="text-sm text-[#1a2744] whitespace-pre-wrap">
+                  <p className="text-sm text-ink whitespace-pre-wrap">
                     {field.value || "---"}
                   </p>
                 </div>
@@ -376,9 +376,9 @@ export default async function AdminCandidateDetailPage({
       </Card>
 
       {/* Section 2b: Ending (summary) check-in */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-[#1a2744]">
+          <CardTitle className="flex items-center gap-2 text-ink">
             <ClipboardCheck className="size-5" />
             שאלון סיכום
           </CardTitle>
@@ -397,7 +397,7 @@ export default async function AdminCandidateDetailPage({
                   <p className="text-xs font-medium text-gray-500 mb-0.5">
                     {field.label}
                   </p>
-                  <p className="text-sm text-[#1a2744] whitespace-pre-wrap">
+                  <p className="text-sm text-ink whitespace-pre-wrap">
                     {field.value || "---"}
                   </p>
                 </div>
@@ -415,9 +415,9 @@ export default async function AdminCandidateDetailPage({
       {ventureId && <TaskCategoryPie tasks={taskRowsForPie} />}
 
       {/* Section 3: Tasks */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-[#1a2744]">
+          <CardTitle className="flex items-center gap-2 text-ink">
             <ListTodo className="size-5" />
             משימות
           </CardTitle>
@@ -436,7 +436,7 @@ export default async function AdminCandidateDetailPage({
                 >
                   <Circle className="size-4 text-gray-400 mt-0.5 shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-[#1a2744]">{task.description}</p>
+                    <p className="text-sm text-ink">{task.description}</p>
                     <div className="flex items-center gap-2 mt-1">
                       {task.owner && (
                         <Badge variant="secondary" className="text-[10px]">
@@ -463,7 +463,7 @@ export default async function AdminCandidateDetailPage({
                   key={task.id}
                   className="flex items-start gap-3 rounded-lg p-3 bg-green-50/30"
                 >
-                  <CheckCircle2 className="size-4 text-[#22c55e] mt-0.5 shrink-0" />
+                  <CheckCircle2 className="size-4 text-brand-ink mt-0.5 shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-gray-500 line-through">
                       {task.description}
@@ -495,13 +495,13 @@ export default async function AdminCandidateDetailPage({
       </Card>
 
       {/* Section 4: Guide */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-[#1a2744]">
+          <CardTitle className="flex items-center gap-2 text-ink">
             <BookOpen className="size-5" />
             חוברת מיזם
             {ventureName && (
-              <Badge className="text-[10px] bg-[#1a2744]/10 text-[#1a2744] border-0 mr-2">
+              <Badge className="text-[10px] bg-ink/10 text-ink border-0 mr-2">
                 משותף למיזם
               </Badge>
             )}
@@ -524,7 +524,7 @@ export default async function AdminCandidateDetailPage({
               >
                 <div className="flex items-center gap-2 mb-1">
                   {isFilled ? (
-                    <Badge className="text-[10px] bg-[#22c55e]/10 text-[#22c55e] border-0">
+                    <Badge className="text-[10px] bg-brand/10 text-brand-ink border-0">
                       מולא
                     </Badge>
                   ) : (
@@ -532,7 +532,7 @@ export default async function AdminCandidateDetailPage({
                       ריק
                     </Badge>
                   )}
-                  <p className="text-sm font-medium text-[#1a2744]">
+                  <p className="text-sm font-medium text-ink">
                     פרק {chapter.chapter_number}: {chapter.title}
                   </p>
                 </div>
@@ -558,9 +558,9 @@ export default async function AdminCandidateDetailPage({
       </Card>
 
       {/* Section 5: Session Feedback */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-[#1a2744]">
+          <CardTitle className="flex items-center gap-2 text-ink">
             <MessageSquare className="size-5" />
             משובי מנטורינג
           </CardTitle>

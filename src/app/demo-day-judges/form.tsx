@@ -199,7 +199,7 @@ export function DemoDayJudgeForm({ ventures }: { ventures: JudgeVenture[] }) {
               id="venture"
               value={ventureId}
               onChange={(e) => handleVentureChange(e.target.value)}
-              className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a2744]/30"
+              className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ink/30"
               required
             >
               <option value="">— בחר מיזם —</option>
@@ -223,7 +223,7 @@ export function DemoDayJudgeForm({ ventures }: { ventures: JudgeVenture[] }) {
       {DEMO_DAY_AXES.map((axis) => (
         <Card key={axis.key}>
           <CardContent className="pt-6 space-y-5">
-            <h2 className="text-lg font-bold text-[#1a2744]">{axis.title}</h2>
+            <h2 className="text-lg font-bold text-ink">{axis.title}</h2>
 
             <div className="space-y-5">
               {axis.topics.map((topic) => (
@@ -232,7 +232,7 @@ export function DemoDayJudgeForm({ ventures }: { ventures: JudgeVenture[] }) {
                   className="space-y-2 border-t border-gray-100 pt-4 first:border-0 first:pt-0"
                 >
                   <div>
-                    <h3 className="text-sm font-medium text-[#1a2744]">
+                    <h3 className="text-sm font-medium text-ink">
                       {topic.label} <span className="text-red-500">*</span>
                     </h3>
                     {topic.hint ? (
@@ -306,7 +306,7 @@ function StarRow({
             type="button"
             onClick={() => onChange(n)}
             onMouseEnter={() => setHover(n)}
-            className="p-1 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-[#1a2744]/30"
+            className="p-1 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-ink/30"
             role="radio"
             aria-checked={value === n}
             aria-label={`${n} כוכבים`}

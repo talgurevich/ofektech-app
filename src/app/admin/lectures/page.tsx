@@ -263,13 +263,13 @@ export default function AdminLecturesPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-[#1a2744]">ניהול הרצאות</h1>
+        <h1 className="text-2xl font-bold text-ink">ניהול הרצאות</h1>
         <div className="flex items-center gap-2">
           <label className="text-xs text-gray-500">מחזור:</label>
           <select
             value={filterCohortId}
             onChange={(e) => setFilterCohortId(e.target.value)}
-            className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+            className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
           >
             <option value="">כל המחזורים</option>
             {cohorts.map((c) => (
@@ -282,7 +282,7 @@ export default function AdminLecturesPage() {
           {!showNew && (
             <button
               onClick={() => setShowNew(true)}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#22c55e] px-4 py-2 text-sm font-medium text-white hover:bg-[#16a34a] transition-colors"
+              className="inline-flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-ink-deep transition-colors"
             >
               + הרצאה חדשה
             </button>
@@ -297,9 +297,9 @@ export default function AdminLecturesPage() {
       )}
 
       {showNew && (
-        <Card className="border-0 shadow-sm ring-2 ring-[#22c55e]/30">
+        <Card className="ring-2 ring-brand/30">
           <CardHeader>
-            <CardTitle className="text-base text-[#1a2744]">הרצאה חדשה</CardTitle>
+            <CardTitle className="text-base text-ink">הרצאה חדשה</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -308,7 +308,7 @@ export default function AdminLecturesPage() {
                 <select
                   value={newForm.cohort_id ?? ""}
                   onChange={(e) => setNewForm({ ...newForm, cohort_id: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 >
                   <option value="">בחרו מחזור</option>
                   {cohorts.map((c) => (
@@ -325,7 +325,7 @@ export default function AdminLecturesPage() {
                   type="number"
                   value={newForm.lecture_number ?? ""}
                   onChange={(e) => setNewForm({ ...newForm, lecture_number: Number(e.target.value) || null })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                   dir="ltr"
                 />
               </div>
@@ -335,7 +335,7 @@ export default function AdminLecturesPage() {
                   type="text"
                   value={newForm.title ?? ""}
                   onChange={(e) => setNewForm({ ...newForm, title: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
               <div>
@@ -344,7 +344,7 @@ export default function AdminLecturesPage() {
                   type="date"
                   value={newForm.scheduled_date ?? ""}
                   onChange={(e) => setNewForm({ ...newForm, scheduled_date: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                   dir="ltr"
                 />
               </div>
@@ -354,7 +354,7 @@ export default function AdminLecturesPage() {
                   type="time"
                   value={newForm.start_time ?? ""}
                   onChange={(e) => setNewForm({ ...newForm, start_time: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                   dir="ltr"
                 />
               </div>
@@ -364,7 +364,7 @@ export default function AdminLecturesPage() {
                   type="time"
                   value={newForm.end_time ?? ""}
                   onChange={(e) => setNewForm({ ...newForm, end_time: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                   dir="ltr"
                 />
               </div>
@@ -373,7 +373,7 @@ export default function AdminLecturesPage() {
                 <select
                   value={newForm.location ?? "זום"}
                   onChange={(e) => setNewForm({ ...newForm, location: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 >
                   <option value="זום">זום</option>
                   <option value="פרונטלי">פרונטלי</option>
@@ -386,7 +386,7 @@ export default function AdminLecturesPage() {
                   type="text"
                   value={newForm.lecturer ?? ""}
                   onChange={(e) => setNewForm({ ...newForm, lecturer: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
               <div className="sm:col-span-2 lg:col-span-3">
@@ -395,7 +395,7 @@ export default function AdminLecturesPage() {
                   value={newForm.description ?? ""}
                   onChange={(e) => setNewForm({ ...newForm, description: e.target.value })}
                   rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
               <div className="lg:col-span-2">
@@ -404,7 +404,7 @@ export default function AdminLecturesPage() {
                   type="url"
                   value={newForm.recording_url ?? ""}
                   onChange={(e) => setNewForm({ ...newForm, recording_url: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                   dir="ltr"
                   placeholder="https://..."
                 />
@@ -415,7 +415,7 @@ export default function AdminLecturesPage() {
                   type="url"
                   value={newForm.presentation_url ?? ""}
                   onChange={(e) => setNewForm({ ...newForm, presentation_url: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                   dir="ltr"
                   placeholder="https://..."
                 />
@@ -432,7 +432,7 @@ export default function AdminLecturesPage() {
               <button
                 onClick={handleCreate}
                 disabled={loading}
-                className="inline-flex items-center gap-1 px-4 py-1.5 text-sm font-medium text-white bg-[#22c55e] rounded-lg hover:bg-[#16a34a] disabled:opacity-50 transition-colors"
+                className="inline-flex items-center gap-1 px-4 py-1.5 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-ink-deep disabled:opacity-50 transition-colors"
               >
                 <Check className="size-4" />
                 צור הרצאה
@@ -452,11 +452,11 @@ export default function AdminLecturesPage() {
           <div key={group.key} className="space-y-3">
             {showGroupHeaders && (
               <div className="flex items-center gap-2 border-b border-gray-100 pb-2">
-                <span className="text-sm font-semibold text-[#1a2744]">
+                <span className="text-sm font-semibold text-ink">
                   {group.title}
                 </span>
                 {group.isActive && (
-                  <Badge className="bg-[#22c55e]/10 text-[#22c55e] border-0 text-[10px]">
+                  <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px]">
                     פעיל
                   </Badge>
                 )}
@@ -467,7 +467,7 @@ export default function AdminLecturesPage() {
             )}
             {group.lectures.map((l) =>
           editingId === l.id ? (
-            <Card key={l.id} className="border-0 shadow-sm ring-2 ring-[#22c55e]/30">
+            <Card key={l.id} className="ring-2 ring-brand/30">
               <CardContent className="pt-0 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   <div>
@@ -479,7 +479,7 @@ export default function AdminLecturesPage() {
                       onChange={(e) =>
                         setEditForm({ ...editForm, cohort_id: e.target.value })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                     >
                       <option value="">בחרו מחזור</option>
                       {cohorts.map((c) => (
@@ -500,7 +500,7 @@ export default function AdminLecturesPage() {
                       onChange={(e) =>
                         setEditForm({ ...editForm, lecture_number: Number(e.target.value) || null })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                       dir="ltr"
                     />
                   </div>
@@ -514,7 +514,7 @@ export default function AdminLecturesPage() {
                       onChange={(e) =>
                         setEditForm({ ...editForm, title: e.target.value })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                     />
                   </div>
                   <div>
@@ -527,7 +527,7 @@ export default function AdminLecturesPage() {
                       onChange={(e) =>
                         setEditForm({ ...editForm, scheduled_date: e.target.value })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                       dir="ltr"
                     />
                   </div>
@@ -541,7 +541,7 @@ export default function AdminLecturesPage() {
                       onChange={(e) =>
                         setEditForm({ ...editForm, start_time: e.target.value })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                       dir="ltr"
                     />
                   </div>
@@ -555,7 +555,7 @@ export default function AdminLecturesPage() {
                       onChange={(e) =>
                         setEditForm({ ...editForm, end_time: e.target.value })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                       dir="ltr"
                     />
                   </div>
@@ -568,7 +568,7 @@ export default function AdminLecturesPage() {
                       onChange={(e) =>
                         setEditForm({ ...editForm, location: e.target.value })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                     >
                       <option value="זום">זום</option>
                       <option value="פרונטלי">פרונטלי</option>
@@ -585,7 +585,7 @@ export default function AdminLecturesPage() {
                       onChange={(e) =>
                         setEditForm({ ...editForm, lecturer: e.target.value })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                     />
                   </div>
                   <div className="sm:col-span-2 lg:col-span-3">
@@ -598,7 +598,7 @@ export default function AdminLecturesPage() {
                         setEditForm({ ...editForm, description: e.target.value })
                       }
                       rows={2}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                     />
                   </div>
                   <div className="lg:col-span-2">
@@ -611,7 +611,7 @@ export default function AdminLecturesPage() {
                       onChange={(e) =>
                         setEditForm({ ...editForm, recording_url: e.target.value })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                       dir="ltr"
                       placeholder="https://..."
                     />
@@ -626,7 +626,7 @@ export default function AdminLecturesPage() {
                       onChange={(e) =>
                         setEditForm({ ...editForm, presentation_url: e.target.value })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                       dir="ltr"
                       placeholder="https://..."
                     />
@@ -649,7 +649,7 @@ export default function AdminLecturesPage() {
                   <button
                     onClick={() => saveEdit(l.id)}
                     disabled={loading}
-                    className="inline-flex items-center gap-1 px-4 py-1.5 text-sm font-medium text-white bg-[#22c55e] rounded-lg hover:bg-[#16a34a] disabled:opacity-50 transition-colors"
+                    className="inline-flex items-center gap-1 px-4 py-1.5 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-ink-deep disabled:opacity-50 transition-colors"
                   >
                     <Check className="size-4" />
                     שמור
@@ -658,17 +658,17 @@ export default function AdminLecturesPage() {
               </CardContent>
             </Card>
           ) : (
-            <Card key={l.id} className="border-0 shadow-sm">
+            <Card key={l.id}>
               <CardContent className="flex items-start gap-4 pt-0">
                 {/* Number badge */}
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#1a2744] text-white text-sm font-bold">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-white text-sm font-bold">
                   {l.lecture_number || "#"}
                 </div>
 
                 {/* Details */}
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium text-[#1a2744]">{l.title}</p>
+                    <p className="font-medium text-ink">{l.title}</p>
                     {l.cohort?.name && (
                       <Badge variant="secondary" className="text-[10px]">
                         {l.cohort.name}
@@ -712,7 +712,7 @@ export default function AdminLecturesPage() {
                           href={l.recording_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-[#22c55e] hover:underline"
+                          className="inline-flex items-center gap-1 text-xs text-brand-ink hover:underline"
                         >
                           <VideoIcon className="size-3" />
                           הקלטה
@@ -724,7 +724,7 @@ export default function AdminLecturesPage() {
                           href={l.presentation_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-[#22c55e] hover:underline"
+                          className="inline-flex items-center gap-1 text-xs text-brand-ink hover:underline"
                         >
                           <FileText className="size-3" />
                           מצגת
@@ -739,7 +739,7 @@ export default function AdminLecturesPage() {
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     onClick={() => startEdit(l)}
-                    className="p-2 text-gray-400 hover:text-[#1a2744] transition-colors rounded-lg hover:bg-gray-100"
+                    className="p-2 text-gray-400 hover:text-ink transition-colors rounded-lg hover:bg-gray-100"
                   >
                     <Pencil className="size-4" />
                   </button>

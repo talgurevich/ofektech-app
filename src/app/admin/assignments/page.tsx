@@ -186,7 +186,7 @@ export default function AdminAssignmentsPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#1a2744] flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
             <UserCheck className="size-6" />
             שיבוץ מנטורים
           </h1>
@@ -202,7 +202,7 @@ export default function AdminAssignmentsPage() {
               setFilterCohortId(e.target.value);
               setSelectedVenture("");
             }}
-            className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+            className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
           >
             {cohorts.map((c) => (
               <option key={c.id} value={c.id}>
@@ -216,9 +216,9 @@ export default function AdminAssignmentsPage() {
       </div>
 
       {/* Assign form */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-base text-[#1a2744] flex items-center gap-2">
+          <CardTitle className="text-base text-ink flex items-center gap-2">
             <UserPlus className="size-4" />
             שיבוץ חדש
           </CardTitle>
@@ -245,7 +245,7 @@ export default function AdminAssignmentsPage() {
                 value={selectedMentor}
                 onChange={(e) => setSelectedMentor(e.target.value)}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
               >
                 <option value="">בחר מנטור/ית</option>
                 {mentors.map((m) => (
@@ -263,7 +263,7 @@ export default function AdminAssignmentsPage() {
                 value={selectedVenture}
                 onChange={(e) => setSelectedVenture(e.target.value)}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
               >
                 <option value="">בחר מיזם</option>
                 {visibleVentures.map((v) => (
@@ -276,7 +276,7 @@ export default function AdminAssignmentsPage() {
             <button
               type="submit"
               disabled={loading}
-              className="bg-[#22c55e] text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-[#16a34a] disabled:opacity-50 transition-colors"
+              className="bg-primary text-primary-foreground px-6 py-2 rounded-lg text-sm font-medium hover:bg-ink-deep disabled:opacity-50 transition-colors"
             >
               {loading ? "משבץ..." : "שבץ"}
             </button>
@@ -286,21 +286,21 @@ export default function AdminAssignmentsPage() {
 
       {/* Mentor cards with assignments */}
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-[#1a2744] flex items-center gap-2">
+        <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
           <Users className="size-5" />
           מנטורים ושיבוצים
         </h2>
 
         {Array.from(assignmentsByMentor.values()).map(
           ({ mentor, assignments: mentorAssignments }) => (
-            <Card key={mentor.id} className="border-0 shadow-sm">
+            <Card key={mentor.id}>
               <CardContent className="pt-0">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="flex size-9 items-center justify-center rounded-full bg-[#1a2744]/10">
-                    <UserCheck className="size-4 text-[#1a2744]" />
+                  <div className="flex size-9 items-center justify-center rounded-full bg-ink/10">
+                    <UserCheck className="size-4 text-ink" />
                   </div>
                   <div>
-                    <p className="font-semibold text-[#1a2744]">
+                    <p className="font-semibold text-ink">
                       {mentor.full_name || mentor.email}
                     </p>
                     <p className="text-xs text-gray-500" dir="ltr">
@@ -319,18 +319,18 @@ export default function AdminAssignmentsPage() {
                       return (
                         <Badge
                           key={a.id}
-                          className="bg-[#22c55e]/10 text-[#22c55e] border-0 gap-1.5 pr-1.5 text-sm"
+                          className="bg-brand/10 text-brand-ink border-0 gap-1.5 pr-1.5 text-sm"
                         >
                           <Briefcase className="size-3" />
                           {a.venture?.name || "---"}
                           {ventureInfo && (
-                            <span className="text-[#22c55e]/60 text-[10px]">
+                            <span className="text-brand-ink/60 text-[10px]">
                               ({ventureInfo.memberCount})
                             </span>
                           )}
                           <button
                             onClick={() => handleRemove(a.id)}
-                            className="rounded-full p-0.5 hover:bg-[#22c55e]/20 transition-colors"
+                            className="rounded-full p-0.5 hover:bg-brand/20 transition-colors"
                           >
                             <X className="size-3" />
                           </button>
@@ -355,19 +355,19 @@ export default function AdminAssignmentsPage() {
       {unassignedVentures.length > 0 && (
         <section>
           <Separator className="mb-6" />
-          <h2 className="text-lg font-semibold text-[#1a2744] flex items-center gap-2 mb-4">
+          <h2 className="text-lg font-semibold text-ink flex items-center gap-2 mb-4">
             <AlertCircle className="size-5 text-amber-500" />
             מיזמים ללא מנטור ({unassignedVentures.length})
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {unassignedVentures.map((v) => (
-              <Card key={v.id} className="border-0 shadow-sm bg-amber-50/50">
+              <Card key={v.id} className="bg-amber-50/50">
                 <CardContent className="flex items-center gap-3 pt-0">
                   <div className="flex size-8 items-center justify-center rounded-full bg-amber-100">
                     <Briefcase className="size-3.5 text-amber-600" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-[#1a2744]">
+                    <p className="text-sm font-medium text-ink">
                       {v.name}
                     </p>
                     <p className="text-xs text-gray-500">

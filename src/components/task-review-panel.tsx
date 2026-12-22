@@ -150,7 +150,7 @@ export function TaskReviewPanel({
             <p className="text-xs text-gray-400">
               ביקורת משימה{ventureName ? ` · ${ventureName}` : ""}
             </p>
-            <h3 className="mt-1 text-base font-semibold text-[#1a2744] line-clamp-3 whitespace-pre-wrap">
+            <h3 className="mt-1 text-base font-semibold text-ink line-clamp-3 whitespace-pre-wrap">
               {taskText.trim() || "—"}
             </h3>
             {status && (
@@ -201,7 +201,7 @@ export function TaskReviewPanel({
                 type="button"
                 onClick={() => setStatus(null)}
                 disabled={updatingStatus}
-                className="inline-flex items-center gap-1 rounded-full bg-[#22c55e] px-3 py-1 text-xs font-medium text-white hover:bg-[#16a34a] disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-ink-deep disabled:opacity-50"
               >
                 <CheckCircle2 className="size-3" />
                 סגירת ביקורת
@@ -244,7 +244,7 @@ export function TaskReviewPanel({
                     )}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <p className="text-xs font-medium text-[#1a2744]">
+                      <p className="text-xs font-medium text-ink">
                         {c.author?.full_name || "משתמש"}
                         {isAdminAuthor && (
                           <span className="mr-1 inline-block text-[10px] text-amber-700">
@@ -256,7 +256,7 @@ export function TaskReviewPanel({
                         {formatRelativeHe(c.created_at)}
                       </p>
                     </div>
-                    <p className="text-sm text-[#1a2744] whitespace-pre-wrap leading-relaxed">
+                    <p className="text-sm text-ink whitespace-pre-wrap leading-relaxed">
                       {c.content}
                     </p>
                   </li>
@@ -273,7 +273,7 @@ export function TaskReviewPanel({
               onChange={(e) => setDraft(e.target.value)}
               rows={2}
               placeholder="כתבו הערה או תגובה…"
-              className="flex-1 resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]"
+              className="flex-1 resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
                   e.preventDefault();
@@ -285,7 +285,7 @@ export function TaskReviewPanel({
               type="button"
               onClick={handlePost}
               disabled={!draft.trim() || posting}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#1a2744] px-3 py-2 text-sm font-medium text-white hover:bg-[#1a2744]/90 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg bg-ink px-3 py-2 text-sm font-medium text-white hover:bg-ink/90 disabled:opacity-50"
             >
               {posting ? (
                 <Loader2 className="size-4 animate-spin" />

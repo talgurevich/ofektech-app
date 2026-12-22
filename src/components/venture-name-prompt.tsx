@@ -60,7 +60,7 @@ export function VentureNamePrompt({
       <DialogContent className="sm:max-w-md" showCloseButton={false}>
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <div className="flex items-center gap-2 text-[#1a2744]">
+            <div className="flex items-center gap-2 text-ink">
               <Sparkles className="size-5" />
               <DialogTitle>אשרו את שם המיזם</DialogTitle>
             </div>

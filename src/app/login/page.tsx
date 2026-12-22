@@ -112,9 +112,9 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#0f1a33] text-white">
+    <main className="flex min-h-screen flex-col bg-ink-deep text-white">
       {/* Sticky header */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0f1a33]/80 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-ink-deep/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
           <a href="#top" className="inline-flex items-center">
             <span className="inline-flex items-center rounded-lg bg-white/95 px-2.5 py-1 shadow-sm ring-1 ring-white/10">
@@ -132,7 +132,7 @@ export default function LoginPage() {
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0f1a33]/55 via-[#0f1a33]/40 to-[#0f1a33]/80" />
+        <div className="absolute inset-0 bg-gradient-to-b from-ink-deep/55 via-ink-deep/40 to-ink-deep/80" />
         {/* Dot grid overlay */}
         <div
           className="absolute inset-0 opacity-[0.25]"
@@ -142,8 +142,8 @@ export default function LoginPage() {
             backgroundSize: "24px 24px",
           }}
         />
-        <div className="absolute top-[-20%] right-[-10%] h-[600px] w-[600px] rounded-full bg-[#22c55e]/15 blur-[120px]" />
-        <div className="absolute bottom-[-20%] left-[-10%] h-[500px] w-[500px] rounded-full bg-[#22c55e]/10 blur-[100px]" />
+        <div className="absolute top-[-20%] right-[-10%] h-[600px] w-[600px] rounded-full bg-brand/15 blur-[120px]" />
+        <div className="absolute bottom-[-20%] left-[-10%] h-[500px] w-[500px] rounded-full bg-brand/10 blur-[100px]" />
 
         <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-10 px-6 py-14 md:py-20 lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-12">
           <div className="text-center lg:text-right">
@@ -159,7 +159,7 @@ export default function LoginPage() {
               <br />
               <span className="relative inline-block mt-1">
                 <span
-                  className="absolute inset-0 -skew-x-6 bg-[#22c55e]"
+                  className="absolute inset-0 -skew-x-6 bg-brand"
                   aria-hidden
                 />
                 <span className="relative px-3 py-0.5 text-white">
@@ -278,7 +278,7 @@ export default function LoginPage() {
             backgroundSize: "24px 24px",
           }}
         />
-        <div className="absolute bottom-[-20%] left-[-10%] h-[500px] w-[500px] rounded-full bg-[#22c55e]/10 blur-[120px]" />
+        <div className="absolute bottom-[-20%] left-[-10%] h-[500px] w-[500px] rounded-full bg-brand/10 blur-[120px]" />
 
         <div className="relative mx-auto max-w-6xl">
           <div className="text-center mb-12">
@@ -365,7 +365,7 @@ function FeaturePill({
 }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-gray-200 backdrop-blur-sm">
-      <Icon className="size-3.5 text-[#22c55e]" />
+      <Icon className="size-3.5 text-brand-ink" />
       {label}
     </span>
   );
@@ -383,10 +383,10 @@ function RoleCard({
   bullets: string[];
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-7 backdrop-blur-sm transition-colors hover:border-[#22c55e]/30">
+    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-7 backdrop-blur-sm transition-colors hover:border-brand/30">
       <div className="mb-4 flex items-center gap-3">
-        <div className="flex size-10 items-center justify-center rounded-lg bg-[#22c55e]/15">
-          <Icon className="size-5 text-[#22c55e]" />
+        <div className="flex size-10 items-center justify-center rounded-lg bg-brand/15">
+          <Icon className="size-5 text-brand-ink" />
         </div>
         <h3 className="text-lg font-bold text-white">{title}</h3>
       </div>
@@ -394,7 +394,7 @@ function RoleCard({
       <ul className="space-y-1.5 text-sm text-gray-400">
         {bullets.map((b) => (
           <li key={b} className="flex items-start gap-2">
-            <span className="mt-1 text-[#22c55e]">✦</span>
+            <span className="mt-1 text-brand-ink">✦</span>
             <span>{b}</span>
           </li>
         ))}
@@ -417,10 +417,10 @@ function ManualCard({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-5 transition-colors hover:border-[#22c55e]/40 hover:bg-white/[0.06]"
+      className="group flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-5 transition-colors hover:border-brand/40 hover:bg-white/[0.06]"
     >
-      <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#22c55e]/15">
-        <BookOpen className="size-5 text-[#22c55e]" />
+      <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand/15">
+        <BookOpen className="size-5 text-brand-ink" />
       </div>
       <div className="flex-1 text-right">
         <p className="text-sm font-semibold text-white">{title}</p>
@@ -492,15 +492,15 @@ function ShotStack({
 
       {/* Floating notification card */}
       <div
-        className="absolute z-20 hidden rounded-xl bg-white px-4 py-3 shadow-2xl ring-1 ring-[#22c55e]/20 md:block"
+        className="absolute z-20 hidden rounded-xl bg-white px-4 py-3 shadow-2xl ring-1 ring-brand/20 md:block"
         style={{ top: "14%", right: "8%", transform: "rotate(-2deg)" }}
       >
         <div className="flex items-center gap-3" dir="rtl">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#22c55e]/15">
-            <CheckCircle2 className="size-5 text-[#22c55e]" />
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand/15">
+            <CheckCircle2 className="size-5 text-brand-ink" />
           </div>
           <div className="text-right">
-            <p className="text-sm font-semibold text-[#1a2744]">
+            <p className="text-sm font-semibold text-ink">
               שאלון פתיחה הושלם
             </p>
             <p className="text-[11px] text-gray-500">מוכן לתחילת התוכנית</p>
@@ -589,9 +589,9 @@ function LoginCard({
       {magicSent ? (
         <div className="space-y-2 text-center">
           <div className="flex justify-center">
-            <div className="flex size-12 items-center justify-center rounded-full bg-[#22c55e]/20">
+            <div className="flex size-12 items-center justify-center rounded-full bg-brand/20">
               <svg
-                className="size-6 text-[#22c55e]"
+                className="size-6 text-brand-ink"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -611,7 +611,7 @@ function LoginCard({
           </p>
           <button
             onClick={onReset}
-            className="mt-2 text-xs text-[#22c55e] hover:underline"
+            className="mt-2 text-xs text-brand-ink hover:underline"
           >
             שלח שוב
           </button>
@@ -625,12 +625,12 @@ function LoginCard({
             placeholder="האימייל שלך"
             required
             dir="ltr"
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-gray-500 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#22c55e]/50"
+            className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-gray-500 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand/50"
           />
           <button
             type="submit"
             disabled={loading || !magicEmail.trim()}
-            className="w-full rounded-xl border border-white/10 bg-[#1a2744] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#1a2744]/80 disabled:opacity-50"
+            className="w-full rounded-xl border border-white/10 bg-ink px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-ink/80 disabled:opacity-50"
           >
             {loading ? "שולח..." : "שלח לי קישור להתחברות"}
           </button>

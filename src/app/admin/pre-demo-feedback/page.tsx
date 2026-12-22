@@ -54,7 +54,7 @@ export default async function AdminPreDemoFeedbackPage({
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold text-[#1a2744]">משוב פרה-דמו</h1>
+          <h1 className="text-2xl font-bold text-ink">משוב פרה-דמו</h1>
           <p className="text-sm text-gray-600 mt-1">
             משובים שנאספו דרך הקישור הפתוח ({rows.length} סה"כ)
           </p>

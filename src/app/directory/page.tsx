@@ -63,14 +63,14 @@ function roleLabel(role: Role | null): string {
 function roleBadgeClass(role: Role | null): string {
   switch (role) {
     case "mentor":
-      return "bg-[#1a2744]/10 text-[#1a2744]";
+      return "bg-ink/10 text-ink";
     case "admin":
       return "bg-amber-100 text-amber-700";
     case "visitor":
       return "bg-gray-100 text-gray-500";
     case "candidate":
     default:
-      return "bg-[#22c55e]/10 text-[#22c55e]";
+      return "bg-brand/10 text-brand-ink";
   }
 }
 
@@ -157,7 +157,7 @@ export default async function DirectoryPage() {
       <div>
         <Link
           href="/profile"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#1a2744] transition-colors"
+          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors"
         >
           <ArrowRight className="size-4" />
           חזרה לפרופיל
@@ -166,7 +166,7 @@ export default async function DirectoryPage() {
 
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-[#1a2744]">
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-ink">
             <Users className="size-6" />
             אנשי המחזור
           </h1>
@@ -180,7 +180,7 @@ export default async function DirectoryPage() {
       </div>
 
       {totalCount === 0 && (
-        <Card className="border-0 shadow-sm">
+        <Card>
           <CardContent className="pt-0 text-sm text-gray-500">
             עדיין אין חברים אחרים במחזור שלך.
           </CardContent>
@@ -190,8 +190,8 @@ export default async function DirectoryPage() {
       {candidates.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-center gap-2">
-            <GraduationCap className="size-5 text-[#22c55e]" />
-            <h2 className="text-lg font-semibold text-[#1a2744]">יזמים</h2>
+            <GraduationCap className="size-5 text-brand-ink" />
+            <h2 className="text-lg font-semibold text-ink">יזמים</h2>
             <Badge variant="secondary">{candidates.length}</Badge>
           </div>
 
@@ -213,8 +213,8 @@ export default async function DirectoryPage() {
       {mentors.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-center gap-2">
-            <Briefcase className="size-5 text-[#1a2744]" />
-            <h2 className="text-lg font-semibold text-[#1a2744]">מנטורים</h2>
+            <Briefcase className="size-5 text-ink" />
+            <h2 className="text-lg font-semibold text-ink">מנטורים</h2>
             <Badge variant="secondary">{mentors.length}</Badge>
           </div>
           <p className="text-xs text-gray-500">
@@ -261,7 +261,7 @@ function MemberCard({
     : null;
 
   return (
-    <Card className="border-0 shadow-sm">
+    <Card>
       <CardContent className="pt-0">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Link
@@ -277,7 +277,7 @@ function MemberCard({
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <p className="text-sm font-semibold text-[#1a2744] group-hover:underline">
+                <p className="text-sm font-semibold text-ink group-hover:underline">
                   {fullName}
                 </p>
                 {member.role && (
@@ -306,7 +306,7 @@ function MemberCard({
               <a
                 href={`mailto:${member.email}`}
                 title={member.email}
-                className="inline-flex items-center justify-center size-9 rounded-lg text-gray-500 hover:text-[#22c55e] hover:bg-[#22c55e]/10 transition-colors"
+                className="inline-flex items-center justify-center size-9 rounded-lg text-gray-500 hover:text-brand-ink hover:bg-brand/10 transition-colors"
               >
                 <Mail className="size-4" />
               </a>
@@ -315,7 +315,7 @@ function MemberCard({
               <a
                 href={phoneHref}
                 title={member.phone ?? ""}
-                className="inline-flex items-center justify-center size-9 rounded-lg text-gray-500 hover:text-[#22c55e] hover:bg-[#22c55e]/10 transition-colors"
+                className="inline-flex items-center justify-center size-9 rounded-lg text-gray-500 hover:text-brand-ink hover:bg-brand/10 transition-colors"
               >
                 <Phone className="size-4" />
               </a>
@@ -326,7 +326,7 @@ function MemberCard({
                 target="_blank"
                 rel="noreferrer"
                 title="LinkedIn"
-                className="inline-flex items-center justify-center size-9 rounded-lg text-gray-500 hover:text-[#22c55e] hover:bg-[#22c55e]/10 transition-colors"
+                className="inline-flex items-center justify-center size-9 rounded-lg text-gray-500 hover:text-brand-ink hover:bg-brand/10 transition-colors"
               >
                 <Linkedin className="size-4" />
               </a>

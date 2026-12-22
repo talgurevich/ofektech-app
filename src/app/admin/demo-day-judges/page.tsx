@@ -75,7 +75,7 @@ export default async function AdminDemoDayJudgesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#1a2744]">
+        <h1 className="text-2xl font-bold text-ink">
           תוצאות שיפוט Demo Day
         </h1>
         <p className="text-sm text-gray-600 mt-1">

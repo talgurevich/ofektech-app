@@ -235,12 +235,12 @@ export default function SessionFeedbackPage() {
       <div>
         <Link
           href="/"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#1a2744] transition-colors mb-3"
+          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors mb-3"
         >
           <ArrowRight className="size-4" />
           חזרה לפורטל
         </Link>
-        <h1 className="text-2xl font-bold text-[#1a2744]">פגישת מנטורינג</h1>
+        <h1 className="text-2xl font-bold text-ink">פגישת מנטורינג</h1>
         <div className="flex items-center gap-2 mt-1">
           <Briefcase className="size-4 text-gray-400" />
           <span className="text-gray-600">
@@ -250,9 +250,9 @@ export default function SessionFeedbackPage() {
       </div>
 
       {/* Meeting summary — always shown at top */}
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
+          <CardTitle className="flex items-center gap-2 text-ink text-base">
             <FileText className="size-4" />
             סיכום הפגישה
           </CardTitle>
@@ -283,10 +283,10 @@ export default function SessionFeedbackPage() {
 
       {/* Mentor feedback — viewer or editor */}
       {hasMentorFeedback && !isEditing && mentorFeedback && (
-        <Card className="border-0 shadow-sm">
+        <Card>
           <CardHeader>
             <div className="flex items-center justify-between w-full">
-              <CardTitle className="flex items-center gap-2 text-[#1a2744] text-base">
+              <CardTitle className="flex items-center gap-2 text-ink text-base">
                 <MessageSquare className="size-4" />
                 משוב המנטור — {mentorName}
               </CardTitle>
@@ -296,7 +296,7 @@ export default function SessionFeedbackPage() {
                     setIsEditing(true);
                     setStep(0);
                   }}
-                  className="inline-flex items-center gap-1 text-sm text-[#22c55e] hover:underline"
+                  className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline"
                 >
                   <Pencil className="size-3.5" />
                   עריכה
@@ -347,7 +347,7 @@ export default function SessionFeedbackPage() {
                 key={s.id}
                 onClick={() => setStep(i)}
                 className={`h-1.5 flex-1 rounded-full transition-all ${
-                  i <= step ? "bg-[#22c55e]" : "bg-gray-200"
+                  i <= step ? "bg-brand" : "bg-gray-200"
                 }`}
               />
             ))}
@@ -362,9 +362,9 @@ export default function SessionFeedbackPage() {
               transition={{ duration: 0.2 }}
             >
               {step === 0 && (
-                <Card className="border-0 shadow-sm">
+                <Card>
                   <CardContent className="pt-0 space-y-6">
-                    <p className="text-lg font-semibold text-[#1a2744]">
+                    <p className="text-lg font-semibold text-ink">
                       דרג/י את המיזם
                     </p>
                     {RATING_QUESTIONS.map((q) => (
@@ -395,16 +395,16 @@ export default function SessionFeedbackPage() {
               )}
 
               {step === 1 && (
-                <Card className="border-0 shadow-sm">
+                <Card>
                   <CardContent className="pt-0 space-y-5">
-                    <p className="text-lg font-semibold text-[#1a2744]">
+                    <p className="text-lg font-semibold text-ink">
                       משוב כתוב
                     </p>
                     <textarea
                       value={formData.content}
                       onChange={(e) => updateField("content", e.target.value)}
                       rows={6}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:border-transparent"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
                       placeholder="התייחסות לסיכום, המלצות, נקודות לשיפור..."
                     />
                   </CardContent>
@@ -433,7 +433,7 @@ export default function SessionFeedbackPage() {
               <button
                 onClick={handleSubmit}
                 disabled={loading}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#22c55e] hover:bg-[#16a34a] disabled:opacity-50 transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground bg-primary hover:bg-ink-deep disabled:opacity-50 transition-colors shadow-sm"
               >
                 {loading ? "שומר..." : "שלח משוב"}
                 <Send className="size-4" />
@@ -441,7 +441,7 @@ export default function SessionFeedbackPage() {
             ) : (
               <button
                 onClick={() => setStep(step + 1)}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#1a2744] hover:bg-[#1a2744]/90 transition-colors shadow-sm"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-ink hover:bg-ink/90 transition-colors shadow-sm"
               >
                 הבא
                 <ArrowLeft className="size-4" />
@@ -452,7 +452,7 @@ export default function SessionFeedbackPage() {
       )}
 
       {!hasMentorFeedback && !canMentorRespond && (
-        <Card className="border-0 shadow-sm bg-gray-50/50">
+        <Card className="bg-gray-50/50">
           <CardContent className="pt-0 py-3">
             <p className="text-sm text-gray-400 text-center">
               ממתין למשוב מ{mentorName}

@@ -43,7 +43,7 @@ export default async function PreDemoFeedbackViewPage() {
   if (ventureIds.length === 0) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold text-[#1a2744]">משוב פרה-דמו</h1>
+        <h1 className="text-2xl font-bold text-ink">משוב פרה-דמו</h1>
         <p className="text-sm text-gray-600">
           אין מיזם משויך להצגת משובים.
         </p>
@@ -77,7 +77,7 @@ export default async function PreDemoFeedbackViewPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#1a2744]">משוב פרה-דמו</h1>
+        <h1 className="text-2xl font-bold text-ink">משוב פרה-דמו</h1>
         <p className="text-sm text-gray-600 mt-1">
           {profile.role === "mentor"
             ? "משובים שנאספו על המיזמים המשויכים אליך"
