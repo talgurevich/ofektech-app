@@ -1,6 +1,5 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Trophy, Star, ChevronDown } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { DEMO_DAY_TOPIC_LABELS } from "@/lib/demo-day-topics";
 import type { VentureSummary } from "@/lib/demo-day-scoring";
 
@@ -16,7 +15,7 @@ function Stars({ value }: { value: number }) {
           key={n}
           className={
             n <= rounded
-              ? "size-4 fill-yellow-400 text-yellow-400"
+              ? "size-4 fill-warning text-warning"
               : "size-4 fill-transparent text-gray-300"
           }
         />
@@ -29,14 +28,14 @@ function ScoreBar({ label, score }: { label: string; score: number }) {
   const pct = Math.max(0, Math.min(100, ((score - 1) / 4) * 100));
   return (
     <div className="flex items-center gap-3">
-      <span className="text-sm text-gray-700 flex-1 min-w-0 truncate">{label}</span>
-      <div className="w-28 sm:w-40 h-2 rounded-full bg-ink/10 overflow-hidden shrink-0">
+      <span className="min-w-0 flex-1 truncate text-sm text-foreground">{label}</span>
+      <div className="h-1.5 w-28 shrink-0 overflow-hidden rounded-full bg-ink/10 sm:w-40">
         <div
           className="h-full rounded-full bg-brand"
           style={{ width: `${pct}%` }}
         />
       </div>
-      <span className="w-10 text-end text-sm font-semibold text-ink tabular-nums shrink-0">
+      <span className="tabular w-10 shrink-0 text-end text-sm font-semibold text-foreground">
         {score.toFixed(2)}
       </span>
     </div>
@@ -53,78 +52,65 @@ export function DemoDayScoreCard({
   const isWinner = rank?.rank === 1;
 
   return (
-    <Card
-      className={cn(
-        "border-0 shadow-md ring-1",
-        isWinner
-          ? "bg-gradient-to-br from-yellow-50 via-white to-yellow-50 ring-yellow-300"
-          : "bg-gradient-to-br from-ink/5 via-white to-brand/5 ring-ink/10"
-      )}
-    >
-      <CardContent className="pt-0 space-y-4">
-        <div className="flex items-center gap-3 pb-3 border-b border-ink/10">
-          <div
-            className={cn(
-              "flex size-12 items-center justify-center rounded-full shrink-0",
-              isWinner ? "bg-yellow-400 text-ink" : "bg-ink/15 text-ink"
-            )}
-          >
-            <Trophy className="size-6" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-medium text-gray-500 tracking-wide">
-              Demo Day
-            </p>
-            <p className="text-base font-semibold text-ink leading-tight">
-              ציון פאנל השופטים
-            </p>
-          </div>
+    <div>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+            <Trophy
+              className={isWinner ? "size-5 text-warning-ink" : "size-5 text-gray-400"}
+            />
+            ציון פאנל השופטים
+            {isWinner && <Badge variant="warning">מקום ראשון</Badge>}
+          </h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">Demo Day</p>
         </div>
+        <p className="text-sm text-muted-foreground">
+          ממוצע של {summary.judgeCount} שופטים
+        </p>
+      </div>
 
+      <div className="border-y border-line py-5">
         {/* Headline */}
-        <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+        <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
           <div>
-            <div className="flex items-baseline gap-1">
-              <span className="text-4xl font-bold text-ink tabular-nums">
+            <div className="flex items-baseline gap-1.5">
+              <span className="tabular font-display text-5xl leading-none font-bold text-foreground">
                 {summary.overall.toFixed(2)}
               </span>
-              <span className="text-sm text-gray-500">/ 5</span>
+              <span className="text-sm text-muted-foreground">/ 5</span>
             </div>
-            <Stars value={summary.overall} />
+            <div className="mt-2">
+              <Stars value={summary.overall} />
+            </div>
           </div>
           {rank ? (
             <div>
-              <p className="text-[11px] font-medium text-gray-500 tracking-wide">
-                דירוג
-              </p>
-              <p className="text-2xl font-bold text-ink leading-tight">
+              <p className="text-sm text-muted-foreground">דירוג</p>
+              <p className="mt-1 text-2xl leading-tight font-bold text-foreground">
                 מקום {rank.rank}
-                <span className="text-sm font-normal text-gray-500">
+                <span className="text-sm font-normal text-muted-foreground">
                   {" "}
                   מתוך {rank.of}
                 </span>
               </p>
             </div>
           ) : null}
-          <p className="text-xs text-gray-500 ms-auto self-center">
-            ממוצע של {summary.judgeCount} שופטים
-          </p>
         </div>
 
         {/* Axes */}
-        <div className="space-y-2">
+        <div className="mt-6 space-y-2.5">
           {summary.axes.map((a) => (
             <ScoreBar key={a.key} label={a.title} score={a.score} />
           ))}
         </div>
 
         {/* Per-criterion detail */}
-        <details className="group">
-          <summary className="flex items-center gap-1 cursor-pointer select-none text-sm text-brand-ink hover:underline list-none [&::-webkit-details-marker]:hidden">
+        <details className="group mt-5">
+          <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-medium text-brand-ink select-none hover:underline [&::-webkit-details-marker]:hidden">
             פירוט לפי קריטריון
             <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
           </summary>
-          <div className="mt-3 space-y-2">
+          <div className="mt-3 space-y-2.5">
             {summary.topics.map((t) => (
               <ScoreBar
                 key={t.key}
@@ -134,7 +120,7 @@ export function DemoDayScoreCard({
             ))}
           </div>
         </details>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

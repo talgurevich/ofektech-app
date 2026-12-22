@@ -66,15 +66,15 @@ const KIND_ICON: Record<ActivityKind, LucideIcon> = {
 
 const KIND_TINT: Record<ActivityKind, string> = {
   workbook_added: "text-brand-ink",
-  workbook_updated: "text-ink",
-  workbook_deleted: "text-red-500",
+  workbook_updated: "text-gray-400",
+  workbook_deleted: "text-destructive",
   workbook_task_done: "text-brand-ink",
-  workbook_task_reopened: "text-amber-500",
-  profile_updated: "text-ink",
-  guide_updated: "text-indigo-500",
-  lecture_feedback: "text-sky-500",
+  workbook_task_reopened: "text-warning-ink",
+  profile_updated: "text-gray-400",
+  guide_updated: "text-gray-400",
+  lecture_feedback: "text-gray-400",
   session_feedback: "text-brand-ink",
-  meeting_summary_submitted: "text-emerald-500",
+  meeting_summary_submitted: "text-brand-ink",
 };
 
 // Collapse consecutive activities from the same actor with the same kind on
@@ -112,20 +112,20 @@ export function VentureActivityFeed({
 }) {
   if (items.length === 0) {
     return (
-      <div className="flex items-center gap-2 text-xs text-gray-400">
-        <Activity className="size-4" />
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Activity className="size-4 text-gray-400" />
         <span>{emptyLabel}</span>
-      </div>
+      </p>
     );
   }
 
   const collapsed = dedupe(items);
 
   return (
-    <ul className="space-y-2">
+    <ul className="rows border-y border-line">
       {collapsed.map((item) => {
         const Icon = KIND_ICON[item.kind] || Activity;
-        const tint = KIND_TINT[item.kind] || "text-gray-500";
+        const tint = KIND_TINT[item.kind] || "text-gray-400";
         const actorName = item.actor?.full_name || "חבר מיזם";
         const rowLabel =
           typeof item.metadata?.row_label === "string"
@@ -136,44 +136,42 @@ export function VentureActivityFeed({
 
         const body = (
           <>
-            <Icon className={`size-4 shrink-0 mt-0.5 ${tint}`} />
-            <div className="flex-1 min-w-0">
-              <p className="text-ink leading-snug">
+            <Icon className={`mt-0.5 size-4 shrink-0 ${tint}`} />
+            <div className="min-w-0 flex-1">
+              <p className="leading-snug text-foreground">
                 <span className="font-medium">{actorName}</span>{" "}
-                <span className="text-gray-600">{item.summary}</span>
+                <span className="text-muted-foreground">{item.summary}</span>
                 {rowLabel && (
-                  <span className="text-gray-400">{` — ${rowLabel}`}</span>
+                  <span className="text-muted-foreground">{`: ${rowLabel}`}</span>
                 )}
                 {item.repeats && item.repeats > 1 && (
                   <span className="text-gray-400">{` × ${item.repeats}`}</span>
                 )}
               </p>
-              <div className="mt-0.5 flex items-center gap-2">
-                <p className="text-[10px] text-gray-400">
-                  {formatRelativeHe(item.created_at)}
-                </p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-gray-500">
+                <span>{formatRelativeHe(item.created_at)}</span>
                 {ventureName && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-ink/5 px-1.5 py-0.5 text-[10px] text-ink">
-                    <Briefcase className="size-2.5" />
+                  <span className="inline-flex items-center gap-1">
+                    <Briefcase className="size-3" />
                     {ventureName}
                   </span>
                 )}
-              </div>
+              </p>
             </div>
           </>
         );
 
         return (
-          <li key={item.id} className="text-xs">
+          <li key={item.id} className="text-sm">
             {href ? (
               <Link
                 href={href}
-                className="flex items-start gap-2.5 -mx-2 px-2 py-1 rounded-md hover:bg-gray-50 transition-colors"
+                className="-mx-3 flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted"
               >
                 {body}
               </Link>
             ) : (
-              <div className="flex items-start gap-2.5">{body}</div>
+              <div className="flex items-start gap-3 py-2.5">{body}</div>
             )}
           </li>
         );

@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { EmptyState, Section } from "@/components/ui/page";
 import { Download, Trophy, ChevronDown, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -161,211 +161,207 @@ export function DemoDayResults({
 
   if (rows.length === 0) {
     return (
-      <Card>
-        <CardContent className="py-10 text-center text-sm text-gray-500">
-          עדיין לא התקבלו דירוגים מהשופטים.
-          <br />
-          הקישור לשופטים:{" "}
-          <code className="bg-gray-100 rounded px-2 py-1">
-            /demo-day-judges
-          </code>
-        </CardContent>
-      </Card>
+      <EmptyState
+        icon={Trophy}
+        title="עדיין לא התקבלו דירוגים מהשופטים"
+        description={
+          <>
+            הקישור לשופטים:{" "}
+            <code dir="ltr" className="rounded-full bg-well px-2.5 py-0.5 text-xs text-foreground">
+              /demo-day-judges
+            </code>
+          </>
+        }
+      />
     );
   }
 
+  const th = "py-2.5 text-xs font-medium text-muted-foreground";
+
   return (
-    <div className="space-y-6">
+    <div>
       {/* Controls */}
-      <div className="flex flex-wrap items-center gap-3 justify-between">
-        <div className="inline-flex rounded-md border border-gray-300 overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setMode("raw")}
-            className={cn(
-              "px-3 py-1.5 text-sm transition-colors",
-              mode === "raw"
-                ? "bg-ink text-white"
-                : "bg-white text-gray-700 hover:bg-gray-50"
-            )}
-          >
-            ממוצע גולמי
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("normalized")}
-            className={cn(
-              "px-3 py-1.5 text-sm transition-colors",
-              mode === "normalized"
-                ? "bg-ink text-white"
-                : "bg-white text-gray-700 hover:bg-gray-50"
-            )}
-          >
-            מנורמל לפי שופט
-          </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="group"
+          aria-label="שיטת חישוב"
+          className="inline-flex rounded-full bg-well p-1"
+        >
+          {(
+            [
+              ["raw", "ממוצע גולמי"],
+              ["normalized", "מנורמל לפי שופט"],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={mode === key}
+              onClick={() => setMode(key)}
+              className={cn(
+                "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+                mode === key
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-xs text-gray-500">
+          <span className="tabular text-sm text-muted-foreground">
             {judges.length} שופטים · {ventures.length} מיזמים
           </span>
-          <Button type="button" variant="outline" onClick={exportCsv}>
-            <Download className="size-4" />
+          <Button type="button" variant="outline" size="sm" onClick={exportCsv}>
+            <Download />
             ייצוא CSV
           </Button>
         </div>
       </div>
 
-      {mode === "normalized" ? (
-        <p className="text-xs text-gray-500 -mt-3">
-          ציון מנורמל (z-score): כל שופט מוצמד לממוצע ולפיזור שלו עצמו, כדי
-          שנדיבות או קמצנות של שופט בודד לא תכריע. 0 = ממוצע אותו שופט.
-        </p>
-      ) : null}
-
-      {closeCall ? (
-        <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
-          <AlertTriangle className="size-5 text-amber-600 shrink-0 mt-0.5" />
-          <p className="text-sm text-amber-900">
-            המקום הראשון והשני צמודים (פער של{" "}
-            {(leaderboard.scored[0].raw - leaderboard.scored[1].raw).toFixed(2)}{" "}
-            נקודות). כדאי להשוות מול התצוגה המנורמלת לפני שמכריזים.
+      <div className="mt-4 space-y-3">
+        {mode === "normalized" ? (
+          <p className="max-w-prose text-sm text-muted-foreground">
+            ציון מנורמל (z-score): כל שופט מוצמד לממוצע ולפיזור שלו עצמו, כדי
+            שנדיבות או קמצנות של שופט בודד לא תכריע. 0 = ממוצע אותו שופט.
           </p>
-        </div>
-      ) : null}
+        ) : null}
 
-      {missing > 0 ? (
-        <p className="text-xs text-gray-500">
-          חסרים {missing} כרטיסי ניקוד להשלמה מלאה (כל שופט × כל מיזם) — ראו
-          טבלת ההשלמה למטה.
-        </p>
-      ) : null}
+        {closeCall ? (
+          <div className="flex items-start gap-3 rounded-2xl bg-warning/20 px-4 py-3">
+            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning-ink" />
+            <p className="text-sm text-warning-ink">
+              המקום הראשון והשני צמודים (פער של{" "}
+              {(leaderboard.scored[0].raw - leaderboard.scored[1].raw).toFixed(2)}{" "}
+              נקודות). כדאי להשוות מול התצוגה המנורמלת לפני שמכריזים.
+            </p>
+          </div>
+        ) : null}
+
+        {missing > 0 ? (
+          <p className="text-sm text-muted-foreground">
+            חסרים {missing} כרטיסי ניקוד להשלמה מלאה (כל שופט × כל מיזם). ראו
+            טבלת ההשלמה למטה.
+          </p>
+        ) : null}
+      </div>
 
       {/* Leaderboard */}
-      <div className="space-y-3">
-        {leaderboard.scored.map((entry, index) => {
-          const isOpen = openVentureId === entry.venture.id;
-          const vRows = rowsByVenture.get(entry.venture.id) ?? [];
-          const next = leaderboard.scored[index + 1];
-          const gap = next
-            ? mode === "raw"
-              ? entry.raw - next.raw
-              : entry.normalized - next.normalized
-            : null;
+      <Section title="דירוג" className="mt-10 first:mt-10">
+        <div className="rows border-y border-line">
+          {leaderboard.scored.map((entry, index) => {
+            const isOpen = openVentureId === entry.venture.id;
+            const vRows = rowsByVenture.get(entry.venture.id) ?? [];
+            const next = leaderboard.scored[index + 1];
+            const gap = next
+              ? mode === "raw"
+                ? entry.raw - next.raw
+                : entry.normalized - next.normalized
+              : null;
 
-          return (
-            <Card
-              key={entry.venture.id}
-              className={cn(index === 0 && "border-yellow-300 bg-yellow-50/40")}
-            >
-              <CardContent className="py-4">
+            return (
+              <div key={entry.venture.id} className="py-4">
                 <button
                   type="button"
+                  aria-expanded={isOpen}
                   onClick={() =>
                     setOpenVentureId(isOpen ? null : entry.venture.id)
                   }
-                  className="w-full flex items-center gap-4 text-start"
+                  className="-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-4 rounded-xl px-3 py-1.5 text-start transition-colors hover:bg-muted"
                 >
-                  <div
+                  <span
                     className={cn(
-                      "size-9 shrink-0 rounded-full flex items-center justify-center font-bold text-sm",
+                      "tabular flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold",
                       index === 0
-                        ? "bg-yellow-400 text-ink"
-                        : index === 1
-                          ? "bg-gray-300 text-ink"
-                          : index === 2
-                            ? "bg-amber-600/70 text-white"
-                            : "bg-gray-100 text-gray-600"
+                        ? "bg-brand text-ink"
+                        : index < 3
+                          ? "bg-ink/8 text-ink"
+                          : "text-muted-foreground"
                     )}
                   >
-                    {index === 0 ? (
-                      <Trophy className="size-4" />
-                    ) : (
-                      index + 1
-                    )}
-                  </div>
+                    {index === 0 ? <Trophy className="size-4" /> : index + 1}
+                  </span>
 
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-ink truncate">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-foreground">
                       {entry.venture.name}
-                    </h3>
+                    </span>
                     {entry.venture.members.length > 0 ? (
-                      <p className="text-xs text-gray-500 truncate">
+                      <span className="block truncate text-xs text-muted-foreground">
                         {entry.venture.members.join(", ")}
-                      </p>
+                      </span>
                     ) : null}
-                  </div>
+                  </span>
 
-                  <div className="text-end shrink-0">
-                    <div className="text-lg font-bold text-ink">
+                  <span className="shrink-0 text-end">
+                    <span
+                      dir="ltr"
+                      className="tabular block font-display text-2xl leading-none font-bold text-foreground"
+                    >
                       {mode === "raw"
                         ? entry.raw.toFixed(2)
                         : (entry.normalized >= 0 ? "+" : "") +
                           entry.normalized.toFixed(2)}
-                    </div>
-                    <div className="text-xs text-gray-500">
+                    </span>
+                    <span className="tabular mt-1 block text-xs text-muted-foreground">
                       {entry.judgeCount} שופטים
                       {gap !== null ? ` · פער ${gap.toFixed(2)}` : ""}
-                    </div>
-                  </div>
+                    </span>
+                  </span>
 
                   <ChevronDown
                     className={cn(
-                      "size-4 text-gray-400 shrink-0 transition-transform",
+                      "size-4 shrink-0 text-gray-400 transition-transform",
                       isOpen && "rotate-180"
                     )}
                   />
                 </button>
 
                 {/* Axis summary */}
-                <div className="flex flex-wrap gap-x-5 gap-y-1 mt-3 ps-13 text-xs text-gray-600">
+                <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 ps-13 text-xs text-muted-foreground">
                   {entry.axisScores.map((a) => (
                     <span key={a.key}>
                       {a.title}:{" "}
-                      <span className="font-semibold text-ink">
+                      <span className="tabular font-semibold text-foreground">
                         {a.score.toFixed(2)}
                       </span>
                     </span>
                   ))}
                   {entry.spread >= 1.5 ? (
-                    <span className="text-amber-700">
+                    <span className="tabular text-warning-ink">
                       פיזור בין שופטים: {entry.spread.toFixed(2)}
                     </span>
                   ) : null}
                 </div>
 
                 {isOpen ? (
-                  <div className="mt-4 overflow-x-auto">
-                    <table className="w-full text-xs border-collapse">
+                  <div className="mt-4 overflow-x-auto rounded-2xl bg-well px-4 py-2">
+                    <table className="tabular w-full border-collapse text-sm">
                       <thead>
-                        <tr className="border-b border-gray-200">
-                          <th className="text-start py-2 pe-3 font-medium text-gray-600 whitespace-nowrap">
+                        <tr className="border-b border-line">
+                          <th className={cn(th, "pe-3 text-start whitespace-nowrap")}>
                             שופט
                           </th>
                           {DEMO_DAY_TOPICS.map((t) => (
-                            <th
-                              key={t.key}
-                              className="py-2 px-2 font-medium text-gray-600 text-center min-w-24"
-                            >
+                            <th key={t.key} className={cn(th, "min-w-24 px-2 text-center")}>
                               {t.label}
                             </th>
                           ))}
-                          <th className="py-2 ps-3 font-medium text-gray-600 text-center whitespace-nowrap">
+                          <th className={cn(th, "ps-3 text-center whitespace-nowrap")}>
                             ממוצע
                           </th>
                         </tr>
                       </thead>
                       <tbody>
                         {vRows.map((r) => (
-                          <tr
-                            key={r.id}
-                            className="border-b border-gray-100 last:border-0"
-                          >
-                            <td className="py-2 pe-3 whitespace-nowrap font-medium text-ink">
+                          <tr key={r.id} className="border-b border-line">
+                            <td className="py-2 pe-3 font-medium whitespace-nowrap text-foreground">
                               {r.judge_name}
                             </td>
                             {DEMO_DAY_TOPIC_KEYS.map((k) => (
-                              <td key={k} className="py-2 px-2 text-center">
+                              <td key={k} className="px-2 py-2 text-center">
                                 {r[ratingColumn(k)]}
                               </td>
                             ))}
@@ -374,21 +370,16 @@ export function DemoDayResults({
                             </td>
                           </tr>
                         ))}
-                        <tr className="bg-gray-50">
-                          <td className="py-2 pe-3 font-semibold text-gray-600">
+                        <tr>
+                          <td className="py-2 pe-3 font-semibold text-muted-foreground">
                             ממוצע
                           </td>
                           {DEMO_DAY_TOPIC_KEYS.map((k) => (
-                            <td
-                              key={k}
-                              className="py-2 px-2 text-center font-semibold"
-                            >
-                              {mean(
-                                vRows.map((r) => r[ratingColumn(k)])
-                              ).toFixed(2)}
+                            <td key={k} className="px-2 py-2 text-center font-semibold">
+                              {mean(vRows.map((r) => r[ratingColumn(k)])).toFixed(2)}
                             </td>
                           ))}
-                          <td className="py-2 ps-3 text-center font-bold text-ink">
+                          <td className="py-2 ps-3 text-center font-bold text-foreground">
                             {entry.raw.toFixed(2)}
                           </td>
                         </tr>
@@ -396,75 +387,65 @@ export function DemoDayResults({
                     </table>
                   </div>
                 ) : null}
-              </CardContent>
-            </Card>
-          );
-        })}
+              </div>
+            );
+          })}
+        </div>
 
         {leaderboard.unscored.length > 0 ? (
-          <Card>
-            <CardContent className="py-4">
-              <p className="text-sm text-gray-600">
-                <span className="font-semibold">טרם דורגו:</span>{" "}
-                {leaderboard.unscored.map((e) => e.venture.name).join(", ")}
-              </p>
-            </CardContent>
-          </Card>
+          <p className="mt-4 text-sm text-muted-foreground">
+            <span className="font-semibold text-foreground">טרם דורגו:</span>{" "}
+            {leaderboard.unscored.map((e) => e.venture.name).join(", ")}
+          </p>
         ) : null}
-      </div>
+      </Section>
 
       {/* Completeness grid */}
-      <Card>
-        <CardContent className="py-4">
-          <h2 className="font-semibold text-ink mb-3">
-            השלמת שיפוט (שופט × מיזם)
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="text-start py-2 pe-3 font-medium text-gray-600 whitespace-nowrap sticky start-0 bg-white">
-                    מיזם
+      <Section title="השלמת שיפוט (שופט × מיזם)">
+        <div className="overflow-x-auto">
+          <table className="border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-line">
+                <th
+                  className={cn(
+                    th,
+                    "sticky start-0 bg-background pe-4 text-start whitespace-nowrap"
+                  )}
+                >
+                  מיזם
+                </th>
+                {judges.map((j) => (
+                  <th key={j.key} className={cn(th, "px-3 text-center whitespace-nowrap")}>
+                    {j.name}
                   </th>
-                  {judges.map((j) => (
-                    <th
-                      key={j.key}
-                      className="py-2 px-2 font-medium text-gray-600 text-center whitespace-nowrap"
-                    >
-                      {j.name}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {ventures.map((v) => {
-                  const vRows = rowsByVenture.get(v.id) ?? [];
-                  const byJudge = new Set(vRows.map((r) => r.judge_name_key));
-                  return (
-                    <tr
-                      key={v.id}
-                      className="border-b border-gray-100 last:border-0"
-                    >
-                      <td className="py-2 pe-3 whitespace-nowrap text-ink sticky start-0 bg-white">
-                        {v.name}
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {ventures.map((v) => {
+                const vRows = rowsByVenture.get(v.id) ?? [];
+                const byJudge = new Set(vRows.map((r) => r.judge_name_key));
+                return (
+                  <tr key={v.id} className="border-b border-line last:border-0">
+                    <td className="sticky start-0 bg-background py-2 pe-4 whitespace-nowrap text-foreground">
+                      {v.name}
+                    </td>
+                    {judges.map((j) => (
+                      <td key={j.key} className="px-3 py-2 text-center">
+                        {byJudge.has(j.key) ? (
+                          <span className="font-bold text-brand-ink">✓</span>
+                        ) : (
+                          <span className="text-gray-300">–</span>
+                        )}
                       </td>
-                      {judges.map((j) => (
-                        <td key={j.key} className="py-2 px-2 text-center">
-                          {byJudge.has(j.key) ? (
-                            <span className="text-green-600 font-bold">✓</span>
-                          ) : (
-                            <span className="text-gray-300">–</span>
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Section>
     </div>
   );
 }

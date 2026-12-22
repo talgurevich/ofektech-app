@@ -3,20 +3,14 @@
 import { createClient } from "@/lib/supabase/client";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { formatDate } from "@/lib/utils";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import {
-  Briefcase,
-  MessageSquare,
-  Send,
-  ArrowRight,
-  ArrowLeft,
-  Pencil,
-  FileText,
-} from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
+import { Page, PageHeader, Section, EmptyState } from "@/components/ui/page";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { DetailSkeleton } from "@/components/skeletons";
+import { MessageSquare, ArrowRight, ArrowLeft, Pencil } from "lucide-react";
+import { toast } from "sonner";
+import { cn, formatDate } from "@/lib/utils";
 
 interface Feedback {
   content: string;
@@ -51,11 +45,11 @@ const RATING_QUESTIONS = [
 ];
 
 const RATING_LABELS = [
-  { v: "1", label: "נמוך", bg: "bg-red-100 text-red-700 ring-red-300" },
-  { v: "2", label: "מתחת", bg: "bg-orange-100 text-orange-700 ring-orange-300" },
-  { v: "3", label: "סביר", bg: "bg-yellow-100 text-yellow-700 ring-yellow-300" },
-  { v: "4", label: "טוב", bg: "bg-lime-100 text-lime-700 ring-lime-300" },
-  { v: "5", label: "מצוין", bg: "bg-green-100 text-green-700 ring-green-300" },
+  { v: "1", label: "נמוך" },
+  { v: "2", label: "מתחת" },
+  { v: "3", label: "סביר" },
+  { v: "4", label: "טוב" },
+  { v: "5", label: "מצוין" },
 ];
 
 const STEPS = [
@@ -174,6 +168,7 @@ export default function SessionFeedbackPage() {
 
     if (err) {
       setError("שגיאה בשמירה");
+      toast.error("שמירת המשוב נכשלה");
       setLoading(false);
       return;
     }
@@ -203,266 +198,226 @@ export default function SessionFeedbackPage() {
       }),
     });
 
+    toast.success("המשוב נשלח");
     router.push("/");
     router.refresh();
   }
 
   if (!session) {
-    return (
-      <main className="max-w-xl mx-auto p-4 md:p-8 w-full">
-        <img
-          src="/logo-icon.png"
-          alt="טוען..."
-          className="size-20 object-contain animate-spin"
-          style={{ animationDuration: "2s" }}
-        />
-      </main>
-    );
+    return <DetailSkeleton width="narrow" />;
   }
 
   const ventureName = session.venture?.name || "מיזם";
   const mentorName = session.mentor?.full_name || "מנטור";
   const summaryAuthor = session.summary_author?.full_name || "המיזם";
-  const isMentor = myRole === "mentor" || (myRole === "admin" && session.mentor_id === userId);
   const canMentorRespond = myRole === "mentor" || myRole === "admin";
   const hasMentorFeedback = !!mentorFeedback;
-  const showMentorEditor =
-    canMentorRespond && (!hasMentorFeedback || isEditing) && (myRole === "mentor" ? true : true);
+  const showMentorEditor = canMentorRespond && (!hasMentorFeedback || isEditing);
   const isLast = step === STEPS.length - 1;
 
   return (
-    <main className="max-w-2xl mx-auto p-4 md:p-8 w-full space-y-6">
-      <div>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors mb-3"
-        >
-          <ArrowRight className="size-4" />
-          חזרה לפורטל
-        </Link>
-        <h1 className="text-2xl font-bold text-ink">פגישת מנטורינג</h1>
-        <div className="flex items-center gap-2 mt-1">
-          <Briefcase className="size-4 text-gray-400" />
-          <span className="text-gray-600">
-            {ventureName} — {formatDate(session.session_date)}
-          </span>
-        </div>
-      </div>
+    <Page width="narrow">
+      <PageHeader
+        back={{ href: "/", label: "חזרה לפורטל" }}
+        title="פגישת מנטורינג"
+        description={`${ventureName}, ${formatDate(session.session_date)}`}
+      />
 
-      {/* Meeting summary — always shown at top */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink text-base">
-            <FileText className="size-4" />
-            סיכום הפגישה
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {session.meeting_summary ? (
-            <>
-              <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                {session.meeting_summary}
-              </p>
-              <p className="text-xs text-gray-400">
-                נכתב על ידי {summaryAuthor}
-                {session.summary_submitted_at &&
-                  ` — ${formatDate(session.summary_submitted_at)}`}
-              </p>
-            </>
-          ) : (
-            <p className="text-sm text-gray-400">אין סיכום עדיין</p>
-          )}
-        </CardContent>
-      </Card>
-
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-          {error}
-        </div>
-      )}
-
-      {/* Mentor feedback — viewer or editor */}
-      {hasMentorFeedback && !isEditing && mentorFeedback && (
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between w-full">
-              <CardTitle className="flex items-center gap-2 text-ink text-base">
-                <MessageSquare className="size-4" />
-                משוב המנטור — {mentorName}
-              </CardTitle>
-              {canMentorRespond && mentorFeedback.submitted_by === userId && (
-                <button
-                  onClick={() => {
-                    setIsEditing(true);
-                    setStep(0);
-                  }}
-                  className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline"
-                >
-                  <Pencil className="size-3.5" />
-                  עריכה
-                </button>
-              )}
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {RATING_QUESTIONS.map((q) => {
-                const val = mentorFeedback[q.key as keyof Feedback] as number | null;
-                return (
-                  <div key={q.key} className="text-center">
-                    <p className="text-xs text-gray-500 mb-1">{q.label}</p>
-                    <Badge
-                      className={`text-sm ${
-                        val
-                          ? RATING_LABELS[val - 1].bg + " border-0"
-                          : "bg-gray-100 text-gray-400"
-                      }`}
-                    >
-                      {val ? `${val}/5` : "---"}
-                    </Badge>
-                  </div>
-                );
-              })}
-            </div>
-            {mentorFeedback.content && (
-              <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                {mentorFeedback.content}
-              </p>
-            )}
-            <p className="text-xs text-gray-400">
-              {formatDate(mentorFeedback.submitted_at)}
+      <Section title="סיכום הפגישה">
+        {session.meeting_summary ? (
+          <>
+            <p className="max-w-prose text-base leading-relaxed whitespace-pre-wrap text-foreground">
+              {session.meeting_summary}
             </p>
-          </CardContent>
-        </Card>
+            <p className="mt-3 text-sm text-muted-foreground">
+              נכתב על ידי {summaryAuthor}
+              {session.summary_submitted_at &&
+                `, ${formatDate(session.summary_submitted_at)}`}
+            </p>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">אין סיכום עדיין</p>
+        )}
+      </Section>
+
+      {/* Mentor feedback: viewer or editor */}
+      {hasMentorFeedback && !isEditing && mentorFeedback && (
+        <Section
+          title={`משוב המנטור, ${mentorName}`}
+          description={formatDate(mentorFeedback.submitted_at)}
+          action={
+            canMentorRespond &&
+            mentorFeedback.submitted_by === userId && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setIsEditing(true);
+                  setStep(0);
+                }}
+              >
+                <Pencil />
+                עריכה
+              </Button>
+            )
+          }
+        >
+          <dl className="grid grid-cols-3 gap-x-4 gap-y-5 border-y border-line py-5 sm:grid-cols-5">
+            {RATING_QUESTIONS.map((q) => {
+              const val = mentorFeedback[q.key as keyof Feedback] as number | null;
+              return (
+                <div key={q.key} className="min-w-0">
+                  <dt className="text-sm text-muted-foreground">{q.label}</dt>
+                  <dd
+                    className="tabular mt-1 font-display text-2xl leading-none font-bold text-foreground"
+                    title={val ? RATING_LABELS[val - 1].label : undefined}
+                  >
+                    {val ? (
+                      <>
+                        {val}
+                        <span className="text-base font-normal text-gray-400">
+                          /5
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-gray-400">-</span>
+                    )}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+          {mentorFeedback.content && (
+            <p className="mt-5 max-w-prose text-base leading-relaxed whitespace-pre-wrap text-foreground">
+              {mentorFeedback.content}
+            </p>
+          )}
+        </Section>
       )}
 
       {showMentorEditor && (
-        <>
-          <p className="text-sm text-gray-500">
-            {STEPS[step].title} — שלב {step + 1} מתוך {STEPS.length}
-          </p>
-          <div className="flex gap-1.5">
-            {STEPS.map((s, i) => (
-              <button
-                key={s.id}
-                onClick={() => setStep(i)}
-                className={`h-1.5 flex-1 rounded-full transition-all ${
-                  i <= step ? "bg-brand" : "bg-gray-200"
-                }`}
-              />
-            ))}
-          </div>
+        <Section>
+          <div className="rounded-2xl bg-well p-5 md:p-6">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 className="text-lg font-semibold text-foreground">
+                {step === 0 ? "דרג/י את המיזם" : "משוב כתוב"}
+              </h2>
+              <p className="tabular shrink-0 text-sm text-muted-foreground">
+                שלב {step + 1} מתוך {STEPS.length}
+              </p>
+            </div>
+            <div className="mt-3 flex gap-1.5">
+              {STEPS.map((s, i) => (
+                <button
+                  key={s.id}
+                  onClick={() => setStep(i)}
+                  aria-label={s.title}
+                  className={cn(
+                    "h-1.5 flex-1 rounded-full transition-colors",
+                    i <= step ? "bg-brand" : "bg-ink/10"
+                  )}
+                />
+              ))}
+            </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={step}
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -30 }}
-              transition={{ duration: 0.2 }}
-            >
-              {step === 0 && (
-                <Card>
-                  <CardContent className="pt-0 space-y-6">
-                    <p className="text-lg font-semibold text-ink">
-                      דרג/י את המיזם
-                    </p>
-                    {RATING_QUESTIONS.map((q) => (
-                      <div key={q.key}>
-                        <label className="block text-sm text-gray-600 mb-3">
-                          {q.question}
-                        </label>
-                        <div className="flex justify-between gap-2">
-                          {RATING_LABELS.map((opt) => (
-                            <button
-                              key={opt.v}
-                              type="button"
-                              onClick={() => updateField(q.key, opt.v)}
-                              className={`flex-1 py-3 rounded-xl text-sm font-medium transition-all ${
-                                formData[q.key as keyof typeof formData] === opt.v
-                                  ? `${opt.bg} ring-2`
-                                  : "bg-gray-50 text-gray-500 hover:bg-gray-100"
-                              }`}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
-              )}
-
-              {step === 1 && (
-                <Card>
-                  <CardContent className="pt-0 space-y-5">
-                    <p className="text-lg font-semibold text-ink">
-                      משוב כתוב
-                    </p>
-                    <textarea
-                      value={formData.content}
-                      onChange={(e) => updateField("content", e.target.value)}
-                      rows={6}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
-                      placeholder="התייחסות לסיכום, המלצות, נקודות לשיפור..."
-                    />
-                  </CardContent>
-                </Card>
-              )}
-            </motion.div>
-          </AnimatePresence>
-
-          <div className="flex items-center justify-between">
-            <button
-              onClick={() => {
-                if (step === 0) {
-                  if (isEditing) setIsEditing(false);
-                  else router.push("/");
-                } else {
-                  setStep(step - 1);
-                }
-              }}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition-all"
-            >
-              <ArrowRight className="size-4" />
-              {step === 0 ? "ביטול" : "הקודם"}
-            </button>
-
-            {isLast ? (
-              <button
-                onClick={handleSubmit}
-                disabled={loading}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground bg-primary hover:bg-ink-deep disabled:opacity-50 transition-colors shadow-sm"
+            {error && (
+              <p
+                role="alert"
+                className="mt-5 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
               >
-                {loading ? "שומר..." : "שלח משוב"}
-                <Send className="size-4" />
-              </button>
-            ) : (
-              <button
-                onClick={() => setStep(step + 1)}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-ink hover:bg-ink/90 transition-colors shadow-sm"
-              >
-                הבא
-                <ArrowLeft className="size-4" />
-              </button>
+                {error}
+              </p>
             )}
+
+            {step === 0 && (
+              <div className="mt-6 space-y-6">
+                {RATING_QUESTIONS.map((q) => (
+                  <fieldset key={q.key}>
+                    <legend className="mb-2.5 text-sm font-medium text-foreground">
+                      {q.question}
+                    </legend>
+                    <div className="flex gap-1.5">
+                      {RATING_LABELS.map((opt) => {
+                        const selected =
+                          formData[q.key as keyof typeof formData] === opt.v;
+                        return (
+                          <button
+                            key={opt.v}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => updateField(q.key, opt.v)}
+                            className={cn(
+                              "flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-xl text-xs font-medium transition-colors sm:text-sm",
+                              selected
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-background text-muted-foreground hover:text-foreground"
+                            )}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                ))}
+              </div>
+            )}
+
+            {step === 1 && (
+              <div className="mt-6 space-y-2">
+                <Label htmlFor="feedback-content" className="sr-only">
+                  משוב כתוב
+                </Label>
+                <Textarea
+                  id="feedback-content"
+                  value={formData.content}
+                  onChange={(e) => updateField("content", e.target.value)}
+                  rows={6}
+                  placeholder="התייחסות לסיכום, המלצות, נקודות לשיפור..."
+                />
+              </div>
+            )}
+
+            <div className="mt-8 flex items-center justify-between gap-3">
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  if (step === 0) {
+                    if (isEditing) setIsEditing(false);
+                    else router.push("/");
+                  } else {
+                    setStep(step - 1);
+                  }
+                }}
+              >
+                {step > 0 && <ArrowRight />}
+                {step === 0 ? "ביטול" : "הקודם"}
+              </Button>
+
+              {isLast ? (
+                <Button variant="brand" onClick={handleSubmit} loading={loading}>
+                  שליחת המשוב
+                </Button>
+              ) : (
+                <Button onClick={() => setStep(step + 1)}>
+                  הבא
+                  <ArrowLeft />
+                </Button>
+              )}
+            </div>
           </div>
-        </>
+        </Section>
       )}
 
       {!hasMentorFeedback && !canMentorRespond && (
-        <Card className="bg-gray-50/50">
-          <CardContent className="pt-0 py-3">
-            <p className="text-sm text-gray-400 text-center">
-              ממתין למשוב מ{mentorName}
-            </p>
-          </CardContent>
-        </Card>
+        <Section title="משוב המנטור">
+          <EmptyState
+            icon={MessageSquare}
+            title={`ממתין למשוב מ${mentorName}`}
+            description="כשהמשוב יישלח, הוא יופיע כאן ותקבלו התראה."
+          />
+        </Section>
       )}
-
-      {/* keep isMentor reference for future use without breaking lint */}
-      <span className="hidden">{isMentor ? "" : ""}</span>
-    </main>
+    </Page>
   );
 }

@@ -2,6 +2,7 @@ import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { canViewDemoDayResults } from "@/lib/demo-day-access";
 import { byPitchOrder, isJudgeableVenture } from "@/lib/demo-day-ventures";
+import { EmptyState, PageHeader } from "@/components/ui/page";
 import { DemoDayResults, type ScoreRow, type ResultVenture } from "./results";
 
 // Scores change live during the event.
@@ -73,26 +74,29 @@ export default async function AdminDemoDayJudgesPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-ink">
-          תוצאות שיפוט Demo Day
-        </h1>
-        <p className="text-sm text-gray-600 mt-1">
-          {cohort ? `מחזור ${cohort.name} · ` : ""}
-          {rows.length} כרטיסי ניקוד · כל מיזם רואה בפורטל את הציון הממוצע,
-          הדירוג ופירוט הקריטריונים שלו בלבד — ללא שמות שופטים.{" "}
-          {cohort?.demo_day_judging_open
-            ? "השיפוט פתוח (נסגר בעמוד המחזורים)."
-            : "השיפוט סגור (נפתח בעמוד המחזורים)."}
-        </p>
-      </div>
+    <>
+      <PageHeader
+        title="תוצאות שיפוט Demo Day"
+        description={
+          <>
+            {cohort ? `מחזור ${cohort.name} · ` : ""}
+            {rows.length} כרטיסי ניקוד. כל מיזם רואה בפורטל את הציון הממוצע,
+            הדירוג ופירוט הקריטריונים שלו בלבד, ללא שמות שופטים.{" "}
+            {cohort?.demo_day_judging_open
+              ? "השיפוט פתוח (נסגר בעמוד המחזורים)."
+              : "השיפוט סגור (נפתח בעמוד המחזורים)."}
+          </>
+        }
+      />
 
       {!cohort ? (
-        <p className="text-sm text-gray-500">אין מחזור פעיל.</p>
+        <EmptyState
+          title="אין מחזור פעיל"
+          description="הגדירו מחזור פעיל בעמוד המחזורים כדי לראות תוצאות שיפוט."
+        />
       ) : (
         <DemoDayResults ventures={ventures} rows={rows} />
       )}
-    </div>
+    </>
   );
 }

@@ -2,14 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Briefcase, History, ListTodo, Plus, Send, Loader2, Paperclip, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Paperclip, Plus, Send, Trash2 } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState, PageHeader, Rows, Section } from "@/components/ui/page";
+import { RowsSkeleton } from "@/components/skeletons";
+import { cn } from "@/lib/utils";
 import type { AdminBulkTask, Cohort, GuideChapter } from "@/lib/types";
 import { ALL_COHORTS } from "@/lib/cohort-filter";
 
@@ -22,6 +24,9 @@ type VentureRow = {
 const CATEGORY_OPTIONS = ["מוצר", "עיסקי"] as const;
 const MAX_FILES = 5;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+const SELECT_CLASS =
+  "h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors hover:border-ink/30 focus-visible:border-brand-strong focus-visible:ring-3 focus-visible:ring-ring/40";
 
 export default function AdminBulkTasksPage() {
   const supabase = useMemo(() => createClient(), []);
@@ -37,7 +42,6 @@ export default function AdminBulkTasksPage() {
   const [guideChapters, setGuideChapters] = useState<GuideChapter[]>([]);
   const [guideChapterId, setGuideChapterId] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState("");
@@ -95,7 +99,6 @@ export default function AdminBulkTasksPage() {
     e.preventDefault();
     if (!taskText.trim() || selected.size === 0) return;
     setSubmitting(true);
-    setMessage("");
 
     const fd = new FormData();
     fd.append("task_text", taskText.trim());
@@ -119,7 +122,7 @@ export default function AdminBulkTasksPage() {
         | { bulk_task_id: string; target_count: number; file_count: number }
         | { error: string };
     } catch (err) {
-      setMessage(
+      toast.error(
         `שגיאה: ${err instanceof Error ? err.message : "שגיאת רשת"}`
       );
       setSubmitting(false);
@@ -128,12 +131,12 @@ export default function AdminBulkTasksPage() {
 
     if (!res.ok || "error" in body) {
       const errMsg = "error" in body ? body.error : `HTTP ${res.status}`;
-      setMessage(`שגיאה: ${errMsg}`);
+      toast.error(`שגיאה: ${errMsg}`);
       setSubmitting(false);
       return;
     }
 
-    setMessage(
+    toast.success(
       `המשימה נוספה ל־${body.target_count} מיזמים${
         body.file_count > 0 ? ` (כולל ${body.file_count} קבצים)` : ""
       }`
@@ -170,63 +173,48 @@ export default function AdminBulkTasksPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <>
+      <PageHeader
+        title="משימות למיזמים"
+        description="הוספת משימה חדשה לטבלת העבודה של מיזם או של כל המיזמים בבת אחת."
+      />
+
       <div>
-        <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
-          <ListTodo className="size-6" />
-          משימות למיזמים
-        </h1>
-        <p className="text-sm text-gray-500 mt-1">
-          הוספת משימה חדשה לטבלת העבודה של מיזם או של כל המיזמים בבת אחת
-        </p>
-      </div>
-
-      {message && (
-        <div
-          className={`px-4 py-3 rounded-lg text-sm ${
-            message.includes("שגיאה")
-              ? "bg-red-50 border border-red-200 text-red-700"
-              : "bg-green-50 border border-green-200 text-green-700"
-          }`}
-        >
-          {message}
-        </div>
-      )}
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base text-ink flex items-center gap-2">
-            <Plus className="size-4" />
-            פרטי המשימה
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                תיאור המשימה
-              </label>
-              <textarea
+      <Section title="פרטי המשימה">
+        {loading ? (
+          <div role="status" aria-label="טוען" className="max-w-3xl space-y-7">
+            {[24, 10, 10, 40].map((h, i) => (
+              <div key={i} className="space-y-2.5">
+                <Skeleton className="h-4 w-36" />
+                <Skeleton className="rounded-xl" style={{ height: `${h * 4}px` }} />
+              </div>
+            ))}
+            <Skeleton className="h-10 w-36 rounded-full" />
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="bulk-task-text">תיאור המשימה</Label>
+              <Textarea
+                id="bulk-task-text"
                 value={taskText}
                 onChange={(e) => setTaskText(e.target.value)}
                 required
                 rows={4}
                 placeholder="מה צריך לעשות?"
-                className="w-full resize-y rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                className="resize-y"
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  קטגוריה
-                </label>
-                <input
+            <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
+              <div className="space-y-2">
+                <Label htmlFor="bulk-task-category">קטגוריה</Label>
+                <Input
+                  id="bulk-task-category"
                   list="admin-bulk-task-categories"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   placeholder="בחר או הוסף קטגוריה..."
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 />
                 <datalist id="admin-bulk-task-categories">
                   {CATEGORY_OPTIONS.map((c) => (
@@ -234,136 +222,146 @@ export default function AdminBulkTasksPage() {
                   ))}
                 </datalist>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  אחראי ביצוע (אופציונלי)
-                </label>
-                <input
+              <div className="space-y-2">
+                <Label htmlFor="bulk-task-assignee">אחראי ביצוע (אופציונלי)</Label>
+                <Input
+                  id="bulk-task-assignee"
                   type="text"
                   value={assignee}
                   onChange={(e) => setAssignee(e.target.value)}
                   placeholder="שם או צוות"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  תאריך לביצוע (אופציונלי)
-                </label>
-                <input
+              <div className="space-y-2">
+                <Label htmlFor="bulk-task-due">תאריך לביצוע (אופציונלי)</Label>
+                <Input
+                  id="bulk-task-due"
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                   dir="ltr"
                 />
               </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+            <div className="space-y-2">
+              <Label htmlFor="bulk-task-chapter">
                 פרק יעד בחוברת העבודה (אופציונלי)
-              </label>
+              </Label>
               <select
+                id="bulk-task-chapter"
                 value={guideChapterId}
                 onChange={(e) => setGuideChapterId(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                className={cn(SELECT_CLASS, "w-full")}
               >
-                <option value="">ללא — אל תקשר לפרק</option>
+                <option value="">ללא, אל תקשר לפרק</option>
                 {guideChapters.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.chapter_number}. {c.title}
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-xs text-gray-400">
+              <p className="text-xs text-muted-foreground">
                 אם תבחרו פרק, הצוותים יוכלו להוסיף את תשובת המשימה ישירות לאותו
                 פרק בחוברת העבודה שלהם.
               </p>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
-                <Paperclip className="size-4" />
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-foreground">
                 קבצים מצורפים (אופציונלי)
-              </label>
+              </p>
               {fileError && (
-                <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                <div
+                  role="alert"
+                  className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                >
                   {fileError}
                 </div>
               )}
-              <label
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-gray-300 bg-white px-4 py-2 text-sm text-gray-600 hover:border-brand hover:text-brand-ink ${
-                  stagedFiles.length >= MAX_FILES
-                    ? "pointer-events-none opacity-50"
-                    : ""
-                }`}
-              >
-                <Plus className="size-4" />
-                <span>הוסף קבצים</span>
-                <input
-                  type="file"
-                  multiple
-                  className="hidden"
-                  onChange={(e) => {
-                    setFileError("");
-                    const picked = Array.from(e.target.files || []);
-                    if (stagedFiles.length + picked.length > MAX_FILES) {
-                      setFileError(`מותר עד ${MAX_FILES} קבצים`);
-                      e.target.value = "";
-                      return;
-                    }
-                    const tooBig = picked.find((f) => f.size > MAX_FILE_BYTES);
-                    if (tooBig) {
-                      setFileError(`הקובץ "${tooBig.name}" גדול מ-10MB`);
-                      e.target.value = "";
-                      return;
-                    }
-                    setStagedFiles((prev) => [...prev, ...picked]);
-                    e.target.value = "";
-                  }}
-                />
-              </label>
               {stagedFiles.length > 0 && (
-                <ul className="mt-2 divide-y divide-gray-100 rounded-lg border border-gray-200">
+                <ul className="rows border-y border-line">
                   {stagedFiles.map((f, idx) => (
                     <li
                       key={`${f.name}-${idx}`}
-                      className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700"
+                      className="flex items-center gap-3 py-2 text-sm text-foreground"
                     >
-                      <Paperclip className="size-3.5 text-gray-400" />
-                      <span className="flex-1 min-w-0 truncate">{f.name}</span>
-                      <span className="text-xs text-gray-400">
+                      <Paperclip className="size-4 shrink-0 text-gray-400" />
+                      <span className="min-w-0 flex-1 truncate">{f.name}</span>
+                      <span dir="ltr" className="tabular text-xs text-muted-foreground">
                         {f.size < 1024 * 1024
                           ? `${(f.size / 1024).toFixed(0)} KB`
                           : `${(f.size / 1024 / 1024).toFixed(1)} MB`}
                       </span>
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-sm"
                         onClick={() =>
                           setStagedFiles((prev) =>
                             prev.filter((_, i) => i !== idx)
                           )
                         }
-                        className="rounded p-1 text-gray-400 hover:bg-red-50 hover:text-red-600"
                         title="הסר"
+                        aria-label={`הסר את ${f.name}`}
+                        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       >
-                        <Trash2 className="size-3.5" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </li>
                   ))}
                 </ul>
               )}
-              <p className="mt-1 text-xs text-gray-400">
-                עד {MAX_FILES} קבצים, עד 10MB לקובץ
-              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <label
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "sm" }),
+                    "focus-within:ring-3 focus-within:ring-ring",
+                    stagedFiles.length >= MAX_FILES &&
+                      "pointer-events-none opacity-50"
+                  )}
+                >
+                  <Plus />
+                  <span>הוסף קבצים</span>
+                  <input
+                    type="file"
+                    multiple
+                    className="sr-only"
+                    onChange={(e) => {
+                      setFileError("");
+                      const picked = Array.from(e.target.files || []);
+                      if (stagedFiles.length + picked.length > MAX_FILES) {
+                        setFileError(`מותר עד ${MAX_FILES} קבצים`);
+                        e.target.value = "";
+                        return;
+                      }
+                      const tooBig = picked.find((f) => f.size > MAX_FILE_BYTES);
+                      if (tooBig) {
+                        setFileError(`הקובץ "${tooBig.name}" גדול מ-10MB`);
+                        e.target.value = "";
+                        return;
+                      }
+                      setStagedFiles((prev) => [...prev, ...picked]);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  עד {MAX_FILES} קבצים, עד 10MB לקובץ
+                </p>
+              </div>
             </div>
 
-            <div>
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <label className="block text-sm font-medium text-gray-700">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-medium text-foreground">
                   בחירת מיזמים
-                </label>
+                  {selected.size > 0 && (
+                    <span className="tabular ms-2 font-normal text-muted-foreground">
+                      {selected.size} נבחרו
+                    </span>
+                  )}
+                </p>
                 <div className="flex items-center gap-3">
                   <select
                     value={filterCohortId}
@@ -371,7 +369,8 @@ export default function AdminBulkTasksPage() {
                       setFilterCohortId(e.target.value);
                       setSelected(new Set());
                     }}
-                    className="px-2 py-1 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand"
+                    aria-label="מחזור"
+                    className={cn(SELECT_CLASS, "h-8")}
                   >
                     {cohorts.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -381,41 +380,36 @@ export default function AdminBulkTasksPage() {
                     ))}
                     <option value={ALL_COHORTS}>כל המחזורים</option>
                   </select>
-                  <button
+                  <Button
                     type="button"
+                    variant="link"
                     onClick={toggleAll}
-                    className="text-xs text-brand-ink hover:underline"
                     disabled={ventures.length === 0}
                   >
                     {allSelected ? "ביטול בחירה" : "בחר הכל"}
-                  </button>
+                  </Button>
                 </div>
               </div>
-              <div className="rounded-lg border border-gray-200 bg-white max-h-72 overflow-y-auto divide-y divide-gray-100">
-                {loading ? (
-                  <div className="p-4 text-center text-sm text-gray-400">
-                    <Loader2 className="mx-auto size-4 animate-spin" />
-                  </div>
-                ) : ventures.length === 0 ? (
-                  <div className="p-4 text-center text-sm text-gray-400">
+              <div className="rows max-h-72 overflow-y-auto rounded-xl border border-input">
+                {ventures.length === 0 ? (
+                  <p className="p-4 text-center text-sm text-muted-foreground">
                     אין מיזמים במחזור שנבחר
-                  </div>
+                  </p>
                 ) : (
                   ventures.map((v) => {
                     const checked = selected.has(v.id);
                     return (
                       <label
                         key={v.id}
-                        className="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50"
+                        className="flex cursor-pointer items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-muted"
                       >
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggle(v.id)}
-                          className="size-4 accent-brand cursor-pointer"
+                          className="size-4 cursor-pointer accent-brand"
                         />
-                        <Briefcase className="size-4 text-gray-400 shrink-0" />
-                        <span className="text-sm text-ink flex-1 min-w-0 truncate">
+                        <span className="min-w-0 flex-1 truncate text-sm text-foreground">
                           {v.name}
                         </span>
                       </label>
@@ -423,33 +417,23 @@ export default function AdminBulkTasksPage() {
                   })
                 )}
               </div>
-              {selected.size > 0 && (
-                <Badge variant="secondary" className="mt-2 text-xs">
-                  {selected.size} נבחרו
-                </Badge>
-              )}
             </div>
 
-            <button
+            <Button
               type="submit"
-              disabled={
-                submitting || !taskText.trim() || selected.size === 0
-              }
-              className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-2 rounded-lg text-sm font-medium hover:bg-ink-deep disabled:opacity-50 transition-colors"
+              disabled={!taskText.trim() || selected.size === 0}
+              loading={submitting}
             >
-              {submitting ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Send className="size-4" />
-              )}
+              {!submitting && <Send />}
               {submitting ? "שולח..." : "צור משימה"}
-            </button>
+            </Button>
           </form>
-        </CardContent>
-      </Card>
+        )}
+      </Section>
 
       <BulkTaskHistory refreshKey={historyRefreshKey} />
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -569,103 +553,91 @@ function BulkTaskHistory({
     setBusyId(null);
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      alert(`שגיאה: ${body?.error || res.status}`);
+      toast.error(`שגיאה: ${body?.error || res.status}`);
       return;
     }
+    toast.success("המשימה נמחקה");
     await load();
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base text-ink flex items-center gap-2">
-          <History className="size-4" />
-          משימות שנשלחו
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        {loading ? (
-          <div className="py-6 text-center text-gray-400">
-            <Loader2 className="mx-auto size-5 animate-spin" />
-          </div>
-        ) : rows.length === 0 ? (
-          <p className="py-4 text-center text-sm text-gray-400">
-            עדיין לא נשלחו משימות בקבוצה
-          </p>
-        ) : (
-          <ul className="divide-y divide-gray-100">
-            {rows.map((b) => (
-              <li key={b.id} className="py-3">
-                <div className="flex items-start gap-3">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-ink line-clamp-2">
-                      {b.task_text}
-                    </p>
-                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
-                      {b.category && <span>קטגוריה: {b.category}</span>}
-                      {b.assignee && <span>אחראי: {b.assignee}</span>}
-                      {b.due_date && <span>יעד: {b.due_date}</span>}
-                      <span>
-                        נשלח: {new Date(b.created_at).toLocaleDateString("he-IL")}
-                      </span>
-                      <span>
-                        נשלח ל-{b.target_count} · עדיין ב-{b.current_count}
-                      </span>
-                      {b.file_count > 0 && (
+    <Section title="משימות שנשלחו">
+      {loading && rows.length === 0 ? (
+        <RowsSkeleton rows={4} />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          title="עדיין לא נשלחו משימות בקבוצה"
+          description="משימה שתיצרו בטופס שלמעלה תופיע כאן, עם מספר המיזמים שקיבלו אותה."
+        />
+      ) : (
+        <Rows>
+          {rows.map((b) => (
+            <div key={b.id} className="flex items-start gap-3 py-3.5">
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 text-sm font-medium text-foreground">
+                  {b.task_text}
+                </p>
+                <div className="tabular mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  {b.category && <span>קטגוריה: {b.category}</span>}
+                  {b.assignee && <span>אחראי: {b.assignee}</span>}
+                  {b.due_date && <span>יעד: {b.due_date}</span>}
+                  <span>
+                    נשלח: {new Date(b.created_at).toLocaleDateString("he-IL")}
+                  </span>
+                  <span>
+                    נשלח ל-{b.target_count} · עדיין ב-{b.current_count}
+                  </span>
+                  {b.file_count > 0 && (
+                    <button
+                      type="button"
+                      aria-expanded={expandedId === b.id}
+                      aria-label={`${b.file_count} קבצים מצורפים`}
+                      onClick={() => toggleFiles(b)}
+                      className="inline-flex items-center gap-1 text-brand-ink hover:underline"
+                    >
+                      <Paperclip className="size-3" />
+                      {b.file_count}
+                    </button>
+                  )}
+                </div>
+                {expandedId === b.id && expandedFiles.length > 0 && (
+                  <ul className="mt-2 rounded-xl bg-well px-3 py-1.5 text-xs text-foreground">
+                    {expandedFiles.map((f) => (
+                      <li key={f.id} className="flex items-center gap-2 py-1">
+                        <Paperclip className="size-3 shrink-0 text-gray-400" />
+                        <span className="min-w-0 flex-1 truncate">
+                          {f.file_name}
+                        </span>
                         <button
                           type="button"
-                          onClick={() => toggleFiles(b)}
-                          className="inline-flex items-center gap-1 text-brand-ink hover:underline"
+                          onClick={() =>
+                            downloadFile(f.storage_path, f.file_name)
+                          }
+                          className="text-brand-ink hover:underline"
                         >
-                          <Paperclip className="size-3" />
-                          {b.file_count}
+                          הורדה
                         </button>
-                      )}
-                    </div>
-                    {expandedId === b.id && expandedFiles.length > 0 && (
-                      <ul className="mt-2 rounded-md border border-gray-100 bg-gray-50/60 p-2 text-xs text-gray-600">
-                        {expandedFiles.map((f) => (
-                          <li
-                            key={f.id}
-                            className="flex items-center gap-2 py-1"
-                          >
-                            <Paperclip className="size-3 text-gray-400" />
-                            <span className="flex-1 min-w-0 truncate">
-                              {f.file_name}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                downloadFile(f.storage_path, f.file_name)
-                              }
-                              className="text-brand-ink hover:underline"
-                            >
-                              הורדה
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(b)}
-                    disabled={busyId === b.id}
-                    className="rounded p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
-                    title="מחק משימה מכל המיזמים"
-                  >
-                    {busyId === b.id ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <Trash2 className="size-4" />
-                    )}
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => handleDelete(b)}
+                loading={busyId === b.id}
+                title="מחק משימה מכל המיזמים"
+                aria-label="מחק משימה מכל המיזמים"
+                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              >
+                {busyId !== b.id && <Trash2 />}
+              </Button>
+            </div>
+          ))}
+        </Rows>
+      )}
+    </Section>
   );
 }

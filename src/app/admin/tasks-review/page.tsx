@@ -4,26 +4,48 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import type { Cohort, TaskReviewStatus, WorkbookEntry } from "@/lib/types";
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState, PageHeader, Rows } from "@/components/ui/page";
+import { RowsSkeleton } from "@/components/skeletons";
 import {
   ClipboardCheck,
   AlertTriangle,
   CheckCircle2,
-  Briefcase,
   ChevronLeft,
-  Loader2,
   MessageSquare,
 } from "lucide-react";
-import {
-  REVIEW_STATUS_BADGE,
-  REVIEW_STATUS_LABEL,
-} from "@/lib/task-review";
+import { REVIEW_STATUS_LABEL } from "@/lib/task-review";
 import { formatRelativeHe } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+
+const SELECT_CLASS =
+  "h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors hover:border-ink/30 focus-visible:border-brand-strong focus-visible:ring-3 focus-visible:ring-ring/40";
+
+function FilterChip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        "tabular inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors",
+        active
+          ? "border-transparent bg-primary text-primary-foreground"
+          : "border-input bg-background text-foreground hover:border-ink/40 hover:bg-muted"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
 
 type Row = WorkbookEntry & {
   venture: { id: string; name: string; cohort_id: string | null } | null;
@@ -99,44 +121,37 @@ export default function AdminTasksReviewPage() {
   ).length;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <ClipboardCheck className="size-6 text-ink" />
-          <h1 className="text-2xl font-bold text-ink">ביקורות משימות</h1>
-          <Badge variant="secondary">{rows.length}</Badge>
-        </div>
+    <>
+      <PageHeader
+        title="ביקורות משימות"
+        description="משימות במצב ״תוקן, ממתין לאישור״ דורשות סקירה חוזרת מצידכם. משימות במצב ״דורש תיקון״ ממתינות לטיפול של חברי המיזם."
+      >
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setFilterStatus(filterStatus === "corrected" ? "" : "corrected")}
-            className={cn(
-              "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors",
-              filterStatus === "corrected"
-                ? "bg-sky-500 text-white"
-                : "bg-white ring-1 ring-sky-300 text-sky-700 hover:bg-sky-50"
-            )}
+          <FilterChip
+            active={filterStatus === "corrected"}
+            onClick={() =>
+              setFilterStatus(filterStatus === "corrected" ? "" : "corrected")
+            }
           >
-            <CheckCircle2 className="size-3" />
+            <CheckCircle2 className="size-4" />
             ממתין לאישור ({correctedCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterStatus(filterStatus === "needs_correction" ? "" : "needs_correction")}
-            className={cn(
-              "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors",
-              filterStatus === "needs_correction"
-                ? "bg-amber-500 text-white"
-                : "bg-white ring-1 ring-amber-300 text-amber-700 hover:bg-amber-50"
-            )}
+          </FilterChip>
+          <FilterChip
+            active={filterStatus === "needs_correction"}
+            onClick={() =>
+              setFilterStatus(
+                filterStatus === "needs_correction" ? "" : "needs_correction"
+              )
+            }
           >
-            <AlertTriangle className="size-3" />
+            <AlertTriangle className="size-4" />
             דורש תיקון ({needsCount})
-          </button>
+          </FilterChip>
           <select
             value={filterCohort}
             onChange={(e) => setFilterCohort(e.target.value)}
-            className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+            aria-label="סינון לפי מחזור"
+            className={SELECT_CLASS}
           >
             <option value="">כל המחזורים</option>
             {cohorts.map((c) => (
@@ -147,25 +162,24 @@ export default function AdminTasksReviewPage() {
             ))}
             <option value={UNASSIGNED_KEY}>ללא מחזור</option>
           </select>
+          {!loading && (
+            <span className="tabular ms-auto text-sm text-muted-foreground">
+              {visibleRows.length} מתוך {rows.length}
+            </span>
+          )}
         </div>
-      </div>
-
-      <p className="text-sm text-gray-500">
-        משימות במצב <span className="font-medium text-sky-700">"תוקן — ממתין לאישור"</span> דורשות סקירה חוזרת מצידכם. משימות במצב <span className="font-medium text-amber-700">"דורש תיקון"</span> ממתינות לטיפול של חברי המיזם.
-      </p>
+      </PageHeader>
 
       {loading ? (
-        <div className="flex items-center justify-center py-12 text-gray-400">
-          <Loader2 className="size-5 animate-spin" />
-        </div>
+        <RowsSkeleton rows={6} />
       ) : visibleRows.length === 0 ? (
-        <Card>
-          <CardContent className="text-center py-12 text-sm text-gray-400 pt-0">
-            אין משימות תחת ביקורת
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={ClipboardCheck}
+          title="אין משימות תחת ביקורת"
+          description="משימות שתסמנו כדורשות תיקון בחוברת העבודה יופיעו כאן."
+        />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <Rows>
           {visibleRows.map((row) => {
             const status = row.data?.review_status as TaskReviewStatus;
             const taskText =
@@ -177,54 +191,41 @@ export default function AdminTasksReviewPage() {
               <Link
                 key={row.id}
                 href={`/workbook?venture=${row.venture_id}&sheet=tasks&openTask=${row.id}`}
-                className="block"
+                className="-mx-3 flex items-start gap-4 rounded-xl px-3 py-4 transition-colors hover:bg-muted"
               >
-                <Card className="hover:shadow-md transition-shadow">
-                  <CardContent className="pt-0 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]",
-                          REVIEW_STATUS_BADGE[status]
-                        )}
-                      >
-                        {status === "needs_correction" ? (
-                          <AlertTriangle className="size-3" />
-                        ) : (
-                          <CheckCircle2 className="size-3" />
-                        )}
-                        {REVIEW_STATUS_LABEL[status]}
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-sm leading-relaxed font-medium whitespace-pre-wrap text-foreground">
+                    {taskText}
+                  </p>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                    <span>{ventureName}</span>
+                    {assignee && <span>· אחראי: {assignee}</span>}
+                    {row.comment_count > 0 && (
+                      <span className="tabular inline-flex items-center gap-1 text-foreground">
+                        <MessageSquare className="size-3" />
+                        {row.comment_count}
                       </span>
-                      <ChevronLeft className="size-4 text-gray-300" />
-                    </div>
-                    <p className="text-sm font-medium text-ink line-clamp-3 whitespace-pre-wrap leading-relaxed">
-                      {taskText}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-500">
-                      <span className="inline-flex items-center gap-1">
-                        <Briefcase className="size-3" />
-                        {ventureName}
-                      </span>
-                      {assignee && (
-                        <span className="text-gray-400">· אחראי: {assignee}</span>
-                      )}
-                      {row.comment_count > 0 && (
-                        <span className="inline-flex items-center gap-1 text-ink">
-                          <MessageSquare className="size-3" />
-                          {row.comment_count}
-                        </span>
-                      )}
-                      <span className="text-gray-400 mr-auto">
-                        {formatRelativeHe(row.updated_at)}
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
+                    )}
+                    <span>· {formatRelativeHe(row.updated_at)}</span>
+                  </p>
+                </div>
+                <Badge
+                  variant={status === "needs_correction" ? "warning" : "ink"}
+                  className="mt-0.5"
+                >
+                  {status === "needs_correction" ? (
+                    <AlertTriangle />
+                  ) : (
+                    <CheckCircle2 />
+                  )}
+                  {REVIEW_STATUS_LABEL[status]}
+                </Badge>
+                <ChevronLeft className="mt-1 size-4 shrink-0 text-gray-400" />
               </Link>
             );
           })}
-        </div>
+        </Rows>
       )}
-    </div>
+    </>
   );
 }

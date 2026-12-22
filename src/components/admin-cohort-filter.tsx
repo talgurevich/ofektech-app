@@ -19,12 +19,12 @@ export function AdminCohortFilter({
   const pathname = usePathname();
 
   return (
-    <div className="flex items-center gap-2">
-      <label className="text-xs text-gray-500">מחזור:</label>
+    <label className="flex items-center gap-2 text-sm text-muted-foreground">
+      מחזור:
       <select
         value={selected}
         onChange={(e) => router.push(`${pathname}?cohort=${e.target.value}`)}
-        className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+        className="h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors hover:border-ink/30 focus-visible:border-brand-strong focus-visible:ring-3 focus-visible:ring-ring/40"
       >
         {cohorts.map((c) => (
           <option key={c.id} value={c.id}>
@@ -34,6 +34,6 @@ export function AdminCohortFilter({
         ))}
         <option value={ALL_COHORTS}>כל המחזורים</option>
       </select>
-    </div>
+    </label>
   );
 }

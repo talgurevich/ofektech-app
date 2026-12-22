@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { Page, PageHeader, EmptyState } from "@/components/ui/page";
 import {
   PreDemoFeedbackVentureCard,
   type PreDemoFeedbackRow,
@@ -42,12 +43,13 @@ export default async function PreDemoFeedbackViewPage() {
 
   if (ventureIds.length === 0) {
     return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-bold text-ink">משוב פרה-דמו</h1>
-        <p className="text-sm text-gray-600">
-          אין מיזם משויך להצגת משובים.
-        </p>
-      </div>
+      <Page>
+        <PageHeader title="משוב פרה-דמו" />
+        <EmptyState
+          title="אין מיזם משויך להצגת משובים"
+          description="אחרי שיוך למיזם, המשובים שנאספו עליו יופיעו כאן. לשיוך פנו לצוות OfekTech."
+        />
+      </Page>
     );
   }
 
@@ -75,26 +77,23 @@ export default async function PreDemoFeedbackViewPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-ink">משוב פרה-דמו</h1>
-        <p className="text-sm text-gray-600 mt-1">
-          {profile.role === "mentor"
+    <Page>
+      <PageHeader
+        title="משוב פרה-דמו"
+        description={`${
+          profile.role === "mentor"
             ? "משובים שנאספו על המיזמים המשויכים אליך"
-            : "משובים שנאספו על המיזם שלך"}{" "}
-          ({rows.length} סה"כ)
-        </p>
-      </div>
+            : "משובים שנאספו על המיזם שלך"
+        } (${rows.length} סה"כ)`}
+      />
 
-      <div className="space-y-6">
-        {ventureList.map((v) => (
-          <PreDemoFeedbackVentureCard
-            key={v.id}
-            ventureName={v.name}
-            items={byVenture.get(v.id) ?? []}
-          />
-        ))}
-      </div>
-    </div>
+      {ventureList.map((v) => (
+        <PreDemoFeedbackVentureCard
+          key={v.id}
+          ventureName={v.name}
+          items={byVenture.get(v.id) ?? []}
+        />
+      ))}
+    </Page>
   );
 }

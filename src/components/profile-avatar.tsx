@@ -10,9 +10,9 @@ interface Props {
 }
 
 const TONE_BG: Record<NonNullable<Props["tone"]>, string> = {
-  green: "bg-brand/15 text-brand-ink",
-  navy: "bg-ink/10 text-ink",
-  gray: "bg-gray-100 text-gray-500",
+  green: "bg-brand/12 text-brand-ink",
+  navy: "bg-ink/8 text-ink",
+  gray: "bg-muted text-muted-foreground",
 };
 
 export function ProfileAvatar({
@@ -41,7 +41,7 @@ export function ProfileAvatar({
   return (
     <div
       className={cn(
-        "shrink-0 inline-flex items-center justify-center rounded-full font-bold",
+        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold",
         TONE_BG[tone],
         className
       )}

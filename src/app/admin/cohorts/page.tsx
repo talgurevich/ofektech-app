@@ -2,20 +2,15 @@ import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { formatDate } from "@/lib/utils";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { PageHeader, Section, EmptyState } from "@/components/ui/page";
 import {
   GraduationCap,
   Check,
   Plus,
-  Users,
-  Briefcase,
-  Mic2,
   ClipboardCheck,
   Trophy,
 } from "lucide-react";
@@ -101,16 +96,18 @@ function PhaseToggle({
       <button
         type="submit"
         title={value ? "לחצו לסגירה" : "לחצו לפתיחה"}
-        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+        aria-pressed={value}
+        className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
           value
-            ? "border-brand/40 bg-brand/10 text-brand-strong hover:bg-brand/20"
-            : "border-gray-200 bg-white text-gray-500 hover:bg-gray-50"
+            ? "border-transparent bg-brand/12 text-brand-ink hover:bg-brand/20"
+            : "border-input bg-background text-muted-foreground hover:bg-muted"
         }`}
       >
         <Icon className="size-3" />
         {label}
         <span
-          className={`mr-0.5 inline-block size-1.5 rounded-full ${
+          aria-hidden
+          className={`inline-block size-1.5 rounded-full ${
             value ? "bg-brand" : "bg-gray-300"
           }`}
         />
@@ -167,139 +164,132 @@ export default async function AdminCohortsPage() {
   const countsById = new Map(counts.map((c) => [c.id, c]));
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-ink">מחזורים</h1>
-      </div>
+    <>
+      <PageHeader
+        title="מחזורים"
+        description="מחזור אחד פעיל בכל רגע. שלבי התוכנית נפתחים לכל מחזור בנפרד."
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink text-base">
-            <Plus className="size-5" />
-            מחזור חדש
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form
-            action={createCohortAction}
-            className="flex flex-col gap-3 sm:flex-row sm:items-end"
-          >
-            <div className="flex-1">
-              <label className="block text-xs font-medium text-gray-500 mb-1">
-                שם המחזור
-              </label>
-              <input
-                type="text"
-                name="name"
-                required
-                placeholder="למשל: מחזור ג׳"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-              />
-            </div>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-ink-deep transition-colors"
-            >
-              <Plus className="size-4" />
-              הוספה
-            </button>
-          </form>
-          <p className="text-[11px] text-gray-400 mt-2">
-            מחזור נוצר לא-פעיל. כדי להפוך אותו לברירת המחדל, לחצו "הפוך לפעיל".
-            שאלון הסיכום ושיפוט ה-Demo Day סגורים כברירת מחדל — פותחים אותם
-            כשהמחזור מגיע לשלב הזה.
-          </p>
-        </CardContent>
-      </Card>
+      <Section title="מחזור חדש">
+        <form
+          action={createCohortAction}
+          className="flex flex-col gap-3 rounded-2xl bg-well p-4 sm:flex-row sm:items-end"
+        >
+          <div className="flex-1 space-y-1.5">
+            <Label htmlFor="cohort-name">שם המחזור</Label>
+            <Input
+              id="cohort-name"
+              type="text"
+              name="name"
+              required
+              placeholder="למשל: מחזור ג׳"
+            />
+          </div>
+          <Button type="submit">
+            <Plus />
+            הוספה
+          </Button>
+        </form>
+        <p className="mt-2 max-w-prose text-xs leading-relaxed text-muted-foreground">
+          מחזור נוצר לא-פעיל. כדי להפוך אותו לברירת המחדל, לחצו "הפוך לפעיל".
+          שאלון הסיכום ושיפוט ה-Demo Day סגורים כברירת מחדל. פותחים אותם
+          כשהמחזור מגיע לשלב הזה.
+        </p>
+      </Section>
 
-      <div className="space-y-3">
-        {(cohorts || []).map((c) => {
-          const stats = countsById.get(c.id);
-          return (
-            <Card key={c.id}>
-              <CardContent className="pt-0">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-start gap-3">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand/10">
-                      <GraduationCap className="size-5 text-brand-ink" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="text-base font-semibold text-ink">
-                          {c.name}
-                        </p>
-                        {c.is_active && (
-                          <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px]">
-                            <Check className="size-3 ml-0.5" />
-                            פעיל
-                          </Badge>
+      <Section title="כל המחזורים">
+        {!cohorts || cohorts.length === 0 ? (
+          <EmptyState
+            icon={GraduationCap}
+            title="אין מחזורים עדיין"
+            description="צרו את המחזור הראשון בטופס שלמעלה."
+          />
+        ) : (
+          <div className="overflow-x-auto border-y border-line">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead>
+                <tr className="border-b border-line text-xs text-muted-foreground">
+                  <th className="py-2.5 pe-4 text-start font-medium">מחזור</th>
+                  <th className="px-3 py-2.5 text-end font-medium">יזמים</th>
+                  <th className="px-3 py-2.5 text-end font-medium">מנטורים</th>
+                  <th className="px-3 py-2.5 text-end font-medium">מיזמים</th>
+                  <th className="px-3 py-2.5 text-end font-medium">הרצאות</th>
+                  <th className="px-3 py-2.5 text-start font-medium">נוצר</th>
+                  <th className="px-3 py-2.5 text-start font-medium">שלבי התוכנית</th>
+                  <th className="py-2.5 ps-3">
+                    <span className="sr-only">פעולות</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="rows">
+                {cohorts.map((c) => {
+                  const stats = countsById.get(c.id);
+                  return (
+                    <tr key={c.id} className="align-middle">
+                      <td className="py-3 pe-4">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold whitespace-nowrap text-foreground">
+                            {c.name}
+                          </span>
+                          {c.is_active && (
+                            <Badge variant="success">
+                              <Check />
+                              פעיל
+                            </Badge>
+                          )}
+                        </div>
+                      </td>
+                      <td className="tabular px-3 py-3 text-end text-foreground">
+                        {stats?.candidates ?? 0}
+                      </td>
+                      <td className="tabular px-3 py-3 text-end text-foreground">
+                        {stats?.mentors ?? 0}
+                      </td>
+                      <td className="tabular px-3 py-3 text-end text-foreground">
+                        {stats?.ventures ?? 0}
+                      </td>
+                      <td className="tabular px-3 py-3 text-end text-foreground">
+                        {stats?.lectures ?? 0}
+                      </td>
+                      <td className="tabular px-3 py-3 whitespace-nowrap text-muted-foreground">
+                        {formatDate(c.created_at)}
+                      </td>
+                      <td className="px-3 py-3">
+                        <div className="flex items-center gap-2">
+                          <PhaseToggle
+                            cohortId={c.id}
+                            flag="ending_checkin_open"
+                            value={!!c.ending_checkin_open}
+                            label="שאלון סיכום"
+                            icon={ClipboardCheck}
+                          />
+                          <PhaseToggle
+                            cohortId={c.id}
+                            flag="demo_day_judging_open"
+                            value={!!c.demo_day_judging_open}
+                            label="שיפוט Demo Day"
+                            icon={Trophy}
+                          />
+                        </div>
+                      </td>
+                      <td className="py-3 ps-3 text-end">
+                        {!c.is_active && (
+                          <form action={activateCohortAction}>
+                            <input type="hidden" name="id" value={c.id} />
+                            <Button type="submit" variant="outline" size="sm">
+                              הפוך לפעיל
+                            </Button>
+                          </form>
                         )}
-                      </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-gray-500">
-                        <span className="inline-flex items-center gap-1">
-                          <Users className="size-3" />
-                          {stats?.candidates ?? 0} יזמים
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Users className="size-3" />
-                          {stats?.mentors ?? 0} מנטורים
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Briefcase className="size-3" />
-                          {stats?.ventures ?? 0} מיזמים
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Mic2 className="size-3" />
-                          {stats?.lectures ?? 0} הרצאות
-                        </span>
-                        <span className="text-gray-400">
-                          · נוצר {formatDate(c.created_at)}
-                        </span>
-                      </div>
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <PhaseToggle
-                          cohortId={c.id}
-                          flag="ending_checkin_open"
-                          value={!!c.ending_checkin_open}
-                          label="שאלון סיכום"
-                          icon={ClipboardCheck}
-                        />
-                        <PhaseToggle
-                          cohortId={c.id}
-                          flag="demo_day_judging_open"
-                          value={!!c.demo_day_judging_open}
-                          label="שיפוט Demo Day"
-                          icon={Trophy}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  {!c.is_active && (
-                    <form action={activateCohortAction}>
-                      <input type="hidden" name="id" value={c.id} />
-                      <button
-                        type="submit"
-                        className="inline-flex items-center gap-1 rounded-lg border border-brand/40 bg-white px-3 py-1.5 text-xs font-medium text-brand-ink hover:bg-brand/5 transition-colors"
-                      >
-                        הפוך לפעיל
-                      </button>
-                    </form>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-
-        {(!cohorts || cohorts.length === 0) && (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <GraduationCap className="size-10 mx-auto text-gray-300 mb-3" />
-              <p className="text-sm text-gray-400">אין מחזורים עדיין</p>
-            </CardContent>
-          </Card>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
-      </div>
-    </div>
+      </Section>
+    </>
   );
 }

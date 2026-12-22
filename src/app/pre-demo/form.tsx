@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Star, Check, Loader2 } from "lucide-react";
+import { Star, Check } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
+import { Rows, Section } from "@/components/ui/page";
 import { cn } from "@/lib/utils";
 import {
   PRE_DEMO_AXES,
@@ -20,6 +21,10 @@ type Ratings = Record<PreDemoTopicKey, number>;
 const EMPTY_RATINGS = Object.fromEntries(
   PRE_DEMO_TOPIC_KEYS.map((k) => [k, 0])
 ) as Ratings;
+
+// Native selects open the phone's own picker, which is what a judge wants mid-pitch.
+const SELECT_CLASS =
+  "h-12 w-full rounded-xl border border-input bg-background px-3.5 text-base transition-colors outline-none hover:border-ink/30 focus-visible:border-brand-strong focus-visible:ring-3 focus-visible:ring-ring/40";
 
 export function PreDemoFeedbackForm({
   ventures,
@@ -64,7 +69,9 @@ export function PreDemoFeedbackForm({
       }
       setSubmitted(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "שגיאה");
+      const message = err instanceof Error ? err.message : "שגיאה";
+      setError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -79,138 +86,125 @@ export function PreDemoFeedbackForm({
 
   if (submitted) {
     return (
-      <Card>
-        <CardContent className="py-10 flex flex-col items-center text-center gap-4">
-          <div className="size-12 rounded-full bg-green-100 flex items-center justify-center">
-            <Check className="size-6 text-green-700" />
-          </div>
-          <div>
-            <h2 className="text-lg font-semibold text-ink">
-              המשוב נשלח בהצלחה
-            </h2>
-            <p className="text-sm text-gray-600 mt-1">
-              תודה! המשוב שלך יופיע לצוות OfekTech.
-            </p>
-          </div>
-          <Button type="button" onClick={resetForAnother}>
-            שליחת משוב למיזם נוסף
-          </Button>
-        </CardContent>
-      </Card>
+      <div role="status" className="border-t border-line pt-8">
+        <Check className="size-8 text-brand-ink" />
+        <h2 className="mt-3 text-xl font-semibold text-foreground">
+          המשוב נשלח בהצלחה
+        </h2>
+        <p className="mt-1 text-muted-foreground">
+          תודה. המשוב שלך יופיע לצוות OfekTech.
+        </p>
+        <Button type="button" onClick={resetForAnother} className="mt-6">
+          שליחת משוב למיזם נוסף
+        </Button>
+      </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <Card>
-        <CardContent className="pt-6 space-y-5">
+    <form onSubmit={handleSubmit}>
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <Label htmlFor="venture">
+            מיזם <span className="text-destructive">*</span>
+          </Label>
+          <select
+            id="venture"
+            value={ventureId}
+            onChange={(e) => setVentureId(e.target.value)}
+            className={SELECT_CLASS}
+            required
+          >
+            <option value="">— בחר מיזם —</option>
+            {ventures.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name}
+                {v.members.length > 0 ? ` — ${v.members.join(", ")}` : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
           <div className="space-y-2">
-            <Label htmlFor="venture">
-              מיזם <span className="text-red-500">*</span>
+            <Label htmlFor="reviewer_name">
+              שמך <span className="text-destructive">*</span>
             </Label>
-            <select
-              id="venture"
-              value={ventureId}
-              onChange={(e) => setVentureId(e.target.value)}
-              className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ink/30"
+            <Input
+              id="reviewer_name"
+              value={reviewerName}
+              onChange={(e) => setReviewerName(e.target.value)}
+              placeholder="שם מלא"
+              className="h-12"
               required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="reviewer_role">תפקיד</Label>
+            <select
+              id="reviewer_role"
+              value={reviewerRole}
+              onChange={(e) => setReviewerRole(e.target.value)}
+              className={SELECT_CLASS}
             >
-              <option value="">— בחר מיזם —</option>
-              {ventures.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                  {v.members.length > 0 ? ` — ${v.members.join(", ")}` : ""}
+              <option value="">— בחר תפקיד (אופציונלי) —</option>
+              {PRE_DEMO_ROLE_OPTIONS.map((r) => (
+                <option key={r.value} value={r.value}>
+                  {r.label}
                 </option>
               ))}
             </select>
           </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="reviewer_name">
-                שמך <span className="text-red-500">*</span>
-              </Label>
-              <Input
-                id="reviewer_name"
-                value={reviewerName}
-                onChange={(e) => setReviewerName(e.target.value)}
-                placeholder="שם מלא"
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="reviewer_role">תפקיד</Label>
-              <select
-                id="reviewer_role"
-                value={reviewerRole}
-                onChange={(e) => setReviewerRole(e.target.value)}
-                className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ink/30"
-              >
-                <option value="">— בחר תפקיד (אופציונלי) —</option>
-                {PRE_DEMO_ROLE_OPTIONS.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {PRE_DEMO_AXES.map((axis) => (
-        <Card key={axis.key}>
-          <CardContent className="pt-6 space-y-5">
-            <h2 className="text-lg font-bold text-ink">{axis.title}</h2>
-
-            <div className="space-y-5">
-              {axis.topics.map((topic) => (
-                <div
-                  key={topic.key}
-                  className="space-y-2 border-t border-gray-100 pt-4 first:border-0 first:pt-0"
-                >
-                  <div>
-                    <h3 className="text-sm font-medium text-ink">
-                      {topic.label} <span className="text-red-500">*</span>
-                    </h3>
-                    {topic.hint ? (
-                      <p className="text-xs text-gray-500 mt-0.5">
-                        {topic.hint}
-                      </p>
-                    ) : null}
-                  </div>
-                  <StarRow
-                    label={topic.label}
-                    value={ratings[topic.key]}
-                    onChange={(v) =>
-                      setRatings((prev) => ({ ...prev, [topic.key]: v }))
-                    }
-                  />
+        <Section key={axis.key} title={axis.title}>
+          <Rows>
+            {axis.topics.map((topic) => (
+              <div
+                key={topic.key}
+                className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+              >
+                <div className="min-w-0">
+                  <h3 className="font-medium text-foreground">
+                    {topic.label} <span className="text-destructive">*</span>
+                  </h3>
+                  {topic.hint ? (
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                      {topic.hint}
+                    </p>
+                  ) : null}
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                <StarRow
+                  label={topic.label}
+                  value={ratings[topic.key]}
+                  onChange={(v) =>
+                    setRatings((prev) => ({ ...prev, [topic.key]: v }))
+                  }
+                />
+              </div>
+            ))}
+          </Rows>
+        </Section>
       ))}
 
       {error ? (
-        <p className="text-sm text-red-600 text-center">{error}</p>
+        <p role="alert" className="mt-8 text-sm text-destructive">
+          {error}
+        </p>
       ) : null}
 
-      <div className="flex justify-end">
+      <div className="mt-8 flex justify-end">
         <Button
           type="submit"
-          disabled={!canSubmit || submitting}
-          className="min-w-32"
+          variant="brand"
+          size="lg"
+          loading={submitting}
+          disabled={!canSubmit}
+          className="w-full sm:w-auto sm:min-w-40"
         >
-          {submitting ? (
-            <>
-              <Loader2 className="size-4 animate-spin" />
-              שולח...
-            </>
-          ) : (
-            "שלח משוב"
-          )}
+          {submitting ? "שולח..." : "שלח משוב"}
         </Button>
       </div>
     </form>
@@ -229,7 +223,7 @@ function StarRow({
   const [hover, setHover] = useState(0);
   return (
     <div
-      className="flex items-center gap-1"
+      className="-ms-1.5 flex shrink-0 items-center"
       onMouseLeave={() => setHover(0)}
       role="radiogroup"
       aria-label={label}
@@ -242,25 +236,25 @@ function StarRow({
             type="button"
             onClick={() => onChange(n)}
             onMouseEnter={() => setHover(n)}
-            className="p-1 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-ink/30"
+            className="flex size-12 items-center justify-center rounded-full transition-transform active:scale-90"
             role="radio"
             aria-checked={value === n}
             aria-label={`${n} כוכבים`}
           >
             <Star
               className={cn(
-                "size-7 transition-colors",
+                "size-8 transition-colors",
                 active
-                  ? "fill-yellow-400 text-yellow-400"
+                  ? "fill-warning text-warning"
                   : "fill-transparent text-gray-300"
               )}
             />
           </button>
         );
       })}
-      {value > 0 ? (
-        <span className="ms-2 text-xs text-gray-500">{value} / 5</span>
-      ) : null}
+      <span className="tabular ms-2 w-10 text-sm text-muted-foreground">
+        {value > 0 ? `${value} / 5` : ""}
+      </span>
     </div>
   );
 }

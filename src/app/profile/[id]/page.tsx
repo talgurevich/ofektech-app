@@ -1,22 +1,14 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect, notFound } from "next/navigation";
-import Link from "next/link";
 import { ProfileAvatar } from "@/components/profile-avatar";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Page, PageHeader, Section, Rows, Row } from "@/components/ui/page";
 import {
-  ArrowRight,
   Phone,
   Mail,
   Linkedin,
   Briefcase,
   GraduationCap,
-  Sparkles,
   ExternalLink,
 } from "lucide-react";
 
@@ -35,17 +27,19 @@ function roleLabel(role: string | null | undefined): string {
   }
 }
 
-function roleBadgeClass(role: string | null | undefined): string {
+function roleBadgeVariant(
+  role: string | null | undefined
+): "ink" | "warning" | "secondary" | "success" {
   switch (role) {
     case "mentor":
-      return "bg-ink/10 text-ink";
+      return "ink";
     case "admin":
-      return "bg-amber-100 text-amber-700";
+      return "warning";
     case "visitor":
-      return "bg-gray-100 text-gray-500";
+      return "secondary";
     case "candidate":
     default:
-      return "bg-brand/10 text-brand-ink";
+      return "success";
   }
 }
 
@@ -88,153 +82,132 @@ export default async function PublicProfilePage({
 
   const fullName = profile.full_name?.trim() || profile.email || "משתמש";
 
-  return (
-    <main className="max-w-2xl mx-auto p-4 md:p-8 space-y-6">
-      <div>
-        <Link
-          href="/directory"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors"
-        >
-          <ArrowRight className="size-4" />
-          חזרה לאנשי המחזור
-        </Link>
-      </div>
+  const contactClass =
+    "inline-flex min-w-0 items-center gap-2 text-sm font-medium break-all text-foreground transition-colors hover:text-brand-ink";
 
-      <div className="flex flex-col items-center gap-3 text-center">
-        <ProfileAvatar
-          fullName={profile.full_name}
-          email={profile.email}
-          avatarUrl={profile.avatar_url}
-          size={104}
-        />
-        <div>
-          <h1 className="text-2xl font-bold text-ink">{fullName}</h1>
-          <div className="mt-1 flex items-center justify-center gap-2 flex-wrap">
-            {profile.role && (
-              <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${roleBadgeClass(profile.role)}`}
-              >
-                {roleLabel(profile.role)}
-              </span>
-            )}
-            {ventureName && (
-              <Badge variant="secondary" className="text-xs gap-1">
-                <Briefcase className="size-3" />
-                {ventureName}
-                {profile.venture_role ? ` — ${profile.venture_role}` : ""}
-              </Badge>
-            )}
-            {cohortName && (
-              <Badge variant="secondary" className="text-xs gap-1">
-                <GraduationCap className="size-3" />
-                {cohortName}
-              </Badge>
-            )}
-          </div>
-          {profile.motto && (
-            <p className="mt-3 text-sm italic text-gray-600">
-              “{profile.motto}”
-            </p>
+  return (
+    <Page>
+      <PageHeader
+        title={fullName}
+        back={{ href: "/directory", label: "חזרה לאנשי המחזור" }}
+        actions={
+          <ProfileAvatar
+            fullName={profile.full_name}
+            email={profile.email}
+            avatarUrl={profile.avatar_url}
+            size={104}
+          />
+        }
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          {profile.role && (
+            <Badge variant={roleBadgeVariant(profile.role)}>
+              {roleLabel(profile.role)}
+            </Badge>
+          )}
+          {ventureName && (
+            <Badge variant="secondary">
+              <Briefcase />
+              {ventureName}
+              {profile.venture_role ? ` · ${profile.venture_role}` : ""}
+            </Badge>
+          )}
+          {cohortName && (
+            <Badge variant="secondary">
+              <GraduationCap />
+              {cohortName}
+            </Badge>
           )}
         </div>
-      </div>
+        {profile.motto && (
+          <p className="mt-4 max-w-prose border-s-2 border-brand ps-4 text-lg text-muted-foreground">
+            {profile.motto}
+          </p>
+        )}
+      </PageHeader>
 
       {profile.bio && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-ink text-base">
-              <Sparkles className="size-4" />
-              קצת עליי
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-              {profile.bio}
-            </p>
-          </CardContent>
-        </Card>
+        <Section title="קצת עליי">
+          <p className="max-w-prose text-base leading-relaxed whitespace-pre-wrap text-foreground">
+            {profile.bio}
+          </p>
+        </Section>
       )}
 
       {profile.role === "mentor" && (profile.company || profile.expertise) && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-ink text-base">
-              <Briefcase className="size-4" />
-              רקע מקצועי
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
+        <Section title="רקע מקצועי">
+          <Rows>
             {profile.company && (
-              <p>
-                <span className="text-gray-500">חברה / ארגון: </span>
-                <span className="text-ink font-medium">
+              <Row className="justify-between gap-6">
+                <span className="shrink-0 text-sm text-muted-foreground">
+                  חברה / ארגון
+                </span>
+                <span className="text-end text-sm font-medium text-foreground">
                   {profile.company}
                 </span>
-              </p>
+              </Row>
             )}
             {profile.expertise && (
-              <p>
-                <span className="text-gray-500">תחום מומחיות: </span>
-                <span className="text-ink font-medium">
+              <Row className="justify-between gap-6">
+                <span className="shrink-0 text-sm text-muted-foreground">
+                  תחום מומחיות
+                </span>
+                <span className="text-end text-sm font-medium text-foreground">
                   {profile.expertise}
                 </span>
-              </p>
+              </Row>
             )}
-          </CardContent>
-        </Card>
+          </Rows>
+        </Section>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink text-base">
-            <Mail className="size-4" />
-            יצירת קשר
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm">
-          {profile.email && (
-            <a
-              href={`mailto:${profile.email}`}
-              dir="ltr"
-              className="flex items-center gap-2 text-gray-700 hover:text-brand-ink transition-colors"
-            >
-              <Mail className="size-3.5 shrink-0 text-gray-400" />
-              {profile.email}
-            </a>
-          )}
-          {profile.phone && (
-            <a
-              href={`tel:${profile.phone.replace(/[^0-9+]/g, "")}`}
-              dir="ltr"
-              className="flex items-center gap-2 text-gray-700 hover:text-brand-ink transition-colors"
-            >
-              <Phone className="size-3.5 shrink-0 text-gray-400" />
-              {profile.phone}
-            </a>
-          )}
-          {profile.linkedin_url && (
-            <a
-              href={
-                profile.linkedin_url.startsWith("http")
-                  ? profile.linkedin_url
-                  : `https://${profile.linkedin_url}`
-              }
-              target="_blank"
-              rel="noreferrer"
-              dir="ltr"
-              className="flex items-center gap-2 text-gray-700 hover:text-brand-ink transition-colors"
-            >
-              <Linkedin className="size-3.5 shrink-0 text-gray-400" />
-              {profile.linkedin_url}
-              <ExternalLink className="size-3 text-gray-300" />
-            </a>
-          )}
-          {!profile.email && !profile.phone && !profile.linkedin_url && (
-            <p className="text-sm text-gray-400">אין פרטי קשר זמינים</p>
-          )}
-        </CardContent>
-      </Card>
-
-    </main>
+      <Section title="יצירת קשר">
+        {!profile.email && !profile.phone && !profile.linkedin_url ? (
+          <p className="text-sm text-muted-foreground">אין פרטי קשר זמינים</p>
+        ) : (
+          <Rows>
+            {profile.email && (
+              <Row>
+                <a href={`mailto:${profile.email}`} dir="ltr" className={contactClass}>
+                  <Mail className="size-4 shrink-0 text-gray-400" />
+                  {profile.email}
+                </a>
+              </Row>
+            )}
+            {profile.phone && (
+              <Row>
+                <a
+                  href={`tel:${profile.phone.replace(/[^0-9+]/g, "")}`}
+                  dir="ltr"
+                  className={contactClass}
+                >
+                  <Phone className="size-4 shrink-0 text-gray-400" />
+                  {profile.phone}
+                </a>
+              </Row>
+            )}
+            {profile.linkedin_url && (
+              <Row>
+                <a
+                  href={
+                    profile.linkedin_url.startsWith("http")
+                      ? profile.linkedin_url
+                      : `https://${profile.linkedin_url}`
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                  dir="ltr"
+                  className={contactClass}
+                >
+                  <Linkedin className="size-4 shrink-0 text-gray-400" />
+                  {profile.linkedin_url}
+                  <ExternalLink className="size-3 shrink-0 text-gray-400" />
+                </a>
+              </Row>
+            )}
+          </Rows>
+        )}
+      </Section>
+    </Page>
   );
 }

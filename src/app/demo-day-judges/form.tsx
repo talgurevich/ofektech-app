@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Star, Check, Loader2 } from "lucide-react";
+import { Star, Check } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
+import { Rows, Section } from "@/components/ui/page";
 import { cn } from "@/lib/utils";
 import {
   DEMO_DAY_AXES,
@@ -48,6 +49,10 @@ function writeSubmitted(nameKey: string, map: SubmittedMap) {
     // storage full or blocked — the score is already saved server-side
   }
 }
+
+// Native selects open the phone's own picker, which is what a judge wants mid-pitch.
+const SELECT_CLASS =
+  "h-12 w-full rounded-xl border border-input bg-background px-3.5 text-base transition-colors outline-none hover:border-ink/30 focus-visible:border-brand-strong focus-visible:ring-3 focus-visible:ring-ring/40";
 
 export function DemoDayJudgeForm({ ventures }: { ventures: JudgeVenture[] }) {
   const [ventureId, setVentureId] = useState("");
@@ -140,141 +145,136 @@ export function DemoDayJudgeForm({ ventures }: { ventures: JudgeVenture[] }) {
       const ventureName =
         ventures.find((v) => v.id === savedVentureId)?.name ?? "";
       setJustSaved(ventureName);
+      toast.success(`הדירוג ל${ventureName} נשמר`);
 
       // Ready for the next pitch: keep the name, clear the venture and stars.
       setVentureId("");
       setRatings(EMPTY_RATINGS);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "שגיאה");
+      const message = err instanceof Error ? err.message : "שגיאה";
+      setError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit}>
       {justSaved ? (
-        <div className="flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3">
-          <div className="size-8 shrink-0 rounded-full bg-green-100 flex items-center justify-center">
-            <Check className="size-4 text-green-700" />
-          </div>
-          <p className="text-sm text-green-900">
+        <div
+          role="status"
+          className="mb-8 flex items-center gap-3 rounded-2xl bg-brand/10 px-4 py-3"
+        >
+          <Check className="size-5 shrink-0 text-brand-ink" />
+          <p className="text-sm text-foreground">
             הדירוג ל<span className="font-semibold">{justSaved}</span> נשמר.
             בחרו את המיזם הבא.
           </p>
         </div>
       ) : null}
 
-      <Card>
-        <CardContent className="pt-6 space-y-5">
-          <div className="space-y-2">
-            <Label htmlFor="judge_name">
-              שמך <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="judge_name"
-              value={judgeName}
-              onChange={(e) => handleNameChange(e.target.value)}
-              placeholder="שם מלא"
-              autoComplete="name"
-              required
-            />
-            <p className="text-xs text-gray-500">
-              הזינו את אותו שם בדיוק בכל המיזמים שתדרגו.
-            </p>
-          </div>
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <Label htmlFor="judge_name">
+            שמך <span className="text-destructive">*</span>
+          </Label>
+          <Input
+            id="judge_name"
+            value={judgeName}
+            onChange={(e) => handleNameChange(e.target.value)}
+            placeholder="שם מלא"
+            autoComplete="name"
+            className="h-12"
+            required
+          />
+          <p className="text-sm text-muted-foreground">
+            הזינו את אותו שם בדיוק בכל המיזמים שתדרגו.
+          </p>
+        </div>
 
-          <div className="space-y-2">
-            <div className="flex items-baseline justify-between gap-2">
-              <Label htmlFor="venture">
-                מיזם <span className="text-red-500">*</span>
-              </Label>
-              {doneCount > 0 ? (
-                <span className="text-xs text-gray-500">
-                  דירגתם {doneCount} מתוך {ventures.length}
-                </span>
-              ) : null}
-            </div>
-            <select
-              id="venture"
-              value={ventureId}
-              onChange={(e) => handleVentureChange(e.target.value)}
-              className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ink/30"
-              required
-            >
-              <option value="">— בחר מיזם —</option>
-              {ventures.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {submitted[v.id] ? "✓ " : ""}
-                  {v.name}
-                  {v.members.length > 0 ? ` — ${v.members.join(", ")}` : ""}
-                </option>
-              ))}
-            </select>
-            {isEditing ? (
-              <p className="text-xs text-amber-700">
-                כבר דירגתם את המיזם הזה. שליחה תעדכן את הדירוג הקיים.
-              </p>
+        <div className="space-y-2">
+          <div className="flex items-baseline justify-between gap-2">
+            <Label htmlFor="venture">
+              מיזם <span className="text-destructive">*</span>
+            </Label>
+            {doneCount > 0 ? (
+              <span className="tabular text-sm text-muted-foreground">
+                דירגתם {doneCount} מתוך {ventures.length}
+              </span>
             ) : null}
           </div>
-        </CardContent>
-      </Card>
+          <select
+            id="venture"
+            value={ventureId}
+            onChange={(e) => handleVentureChange(e.target.value)}
+            className={SELECT_CLASS}
+            required
+          >
+            <option value="">— בחר מיזם —</option>
+            {ventures.map((v) => (
+              <option key={v.id} value={v.id}>
+                {submitted[v.id] ? "✓ " : ""}
+                {v.name}
+                {v.members.length > 0 ? ` — ${v.members.join(", ")}` : ""}
+              </option>
+            ))}
+          </select>
+          {isEditing ? (
+            <p className="text-sm text-warning-ink">
+              כבר דירגתם את המיזם הזה. שליחה תעדכן את הדירוג הקיים.
+            </p>
+          ) : null}
+        </div>
+      </div>
 
       {DEMO_DAY_AXES.map((axis) => (
-        <Card key={axis.key}>
-          <CardContent className="pt-6 space-y-5">
-            <h2 className="text-lg font-bold text-ink">{axis.title}</h2>
-
-            <div className="space-y-5">
-              {axis.topics.map((topic) => (
-                <div
-                  key={topic.key}
-                  className="space-y-2 border-t border-gray-100 pt-4 first:border-0 first:pt-0"
-                >
-                  <div>
-                    <h3 className="text-sm font-medium text-ink">
-                      {topic.label} <span className="text-red-500">*</span>
-                    </h3>
-                    {topic.hint ? (
-                      <p className="text-xs text-gray-500 mt-0.5">
-                        {topic.hint}
-                      </p>
-                    ) : null}
-                  </div>
-                  <StarRow
-                    label={topic.label}
-                    value={ratings[topic.key]}
-                    onChange={(v) =>
-                      setRatings((prev) => ({ ...prev, [topic.key]: v }))
-                    }
-                  />
+        <Section key={axis.key} title={axis.title}>
+          <Rows>
+            {axis.topics.map((topic) => (
+              <div
+                key={topic.key}
+                className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+              >
+                <div className="min-w-0">
+                  <h3 className="font-medium text-foreground">
+                    {topic.label} <span className="text-destructive">*</span>
+                  </h3>
+                  {topic.hint ? (
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                      {topic.hint}
+                    </p>
+                  ) : null}
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                <StarRow
+                  label={topic.label}
+                  value={ratings[topic.key]}
+                  onChange={(v) =>
+                    setRatings((prev) => ({ ...prev, [topic.key]: v }))
+                  }
+                />
+              </div>
+            ))}
+          </Rows>
+        </Section>
       ))}
 
       {error ? (
-        <p className="text-sm text-red-600 text-center">{error}</p>
+        <p role="alert" className="mt-8 text-sm text-destructive">
+          {error}
+        </p>
       ) : null}
 
-      <div className="flex justify-end">
+      <div className="mt-8 flex justify-end">
         <Button
           type="submit"
-          disabled={!canSubmit || submitting}
-          className="min-w-32"
+          variant="brand"
+          size="lg"
+          loading={submitting}
+          disabled={!canSubmit}
+          className="w-full sm:w-auto sm:min-w-40"
         >
-          {submitting ? (
-            <>
-              <Loader2 className="size-4 animate-spin" />
-              שולח...
-            </>
-          ) : isEditing ? (
-            "עדכן דירוג"
-          ) : (
-            "שלח דירוג"
-          )}
+          {submitting ? "שולח..." : isEditing ? "עדכן דירוג" : "שלח דירוג"}
         </Button>
       </div>
     </form>
@@ -293,7 +293,7 @@ function StarRow({
   const [hover, setHover] = useState(0);
   return (
     <div
-      className="flex items-center gap-1"
+      className="-ms-1.5 flex shrink-0 items-center"
       onMouseLeave={() => setHover(0)}
       role="radiogroup"
       aria-label={label}
@@ -306,25 +306,25 @@ function StarRow({
             type="button"
             onClick={() => onChange(n)}
             onMouseEnter={() => setHover(n)}
-            className="p-1 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-ink/30"
+            className="flex size-12 items-center justify-center rounded-full transition-transform active:scale-90"
             role="radio"
             aria-checked={value === n}
             aria-label={`${n} כוכבים`}
           >
             <Star
               className={cn(
-                "size-7 transition-colors",
+                "size-8 transition-colors",
                 active
-                  ? "fill-yellow-400 text-yellow-400"
+                  ? "fill-warning text-warning"
                   : "fill-transparent text-gray-300"
               )}
             />
           </button>
         );
       })}
-      {value > 0 ? (
-        <span className="ms-2 text-xs text-gray-500">{value} / 5</span>
-      ) : null}
+      <span className="tabular ms-2 w-10 text-sm text-muted-foreground">
+        {value > 0 ? `${value} / 5` : ""}
+      </span>
     </div>
   );
 }

@@ -1,18 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { PageHeader, Section, Rows, Row, EmptyState } from "@/components/ui/page";
 import {
-  ArrowRight,
-  Briefcase,
-  Users,
   UserCheck,
   Table2,
   BookOpen,
@@ -21,8 +13,6 @@ import {
   ChevronRight,
   ChevronLeft,
   CalendarDays,
-  FileText,
-  UserCircle,
 } from "lucide-react";
 import { VentureActivityFeed } from "@/components/venture-activity-feed";
 import { AdminNotesCard } from "@/components/admin-notes-card";
@@ -158,163 +148,90 @@ export default async function AdminVentureDetailPage({
   const totalPages = Math.max(1, Math.ceil(totalActivity / ACTIVITY_PAGE_SIZE));
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <Link
-          href="/admin/ventures"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors mb-3"
-        >
-          <ArrowRight className="size-4" />
-          חזרה למיזמים
-        </Link>
-        <div className="flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-full bg-ink/10">
-            <Briefcase className="size-5 text-ink" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h1 className="text-2xl font-bold text-ink">
-              {ventureRow.name}
-            </h1>
-            {ventureRow.description && (
-              <p className="text-sm text-gray-500">{ventureRow.description}</p>
-            )}
-          </div>
-          {ventureRow.cohort && (
-            <Badge className="bg-brand/10 text-brand-ink border-0 text-xs">
-              {ventureRow.cohort.name}
-            </Badge>
+    <>
+      <PageHeader
+        back={{ href: "/admin/ventures", label: "חזרה למיזמים" }}
+        title={ventureRow.name}
+        description={ventureRow.description || undefined}
+        actions={
+          ventureRow.cohort && (
+            <Badge variant="success">{ventureRow.cohort.name}</Badge>
+          )
+        }
+      />
+
+      {/* People */}
+      <div className="grid gap-x-16 gap-y-10 md:grid-cols-2">
+        <Section title={<CountTitle label="חברי המיזם" count={memberList.length} />}>
+          {memberList.length > 0 ? (
+            <Rows>
+              {memberList.map((m) => (
+                <PersonRow
+                  key={m.id}
+                  name={m.full_name || m.email}
+                  avatarUrl={m.avatar_url}
+                  meta={m.venture_role}
+                />
+              ))}
+            </Rows>
+          ) : (
+            <p className="border-y border-line py-4 text-sm text-muted-foreground">
+              אין חברים משויכים למיזם
+            </p>
           )}
-        </div>
+        </Section>
+
+        <Section
+          className="mt-0"
+          title={<CountTitle label="מנטורים" count={mentors.length} />}
+        >
+          {mentors.length > 0 ? (
+            <Rows>
+              {mentors.map((mentor) => (
+                <PersonRow
+                  key={mentor.id}
+                  name={mentor.full_name || mentor.email}
+                  avatarUrl={mentor.avatar_url}
+                />
+              ))}
+            </Rows>
+          ) : (
+            <p className="border-y border-line py-4 text-sm text-muted-foreground">
+              לא הוקצו מנטורים למיזם
+            </p>
+          )}
+        </Section>
       </div>
 
-      {/* Members */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base text-ink">
-            <Users className="size-5" />
-            חברי המיזם ({memberList.length})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {memberList.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {memberList.map((m) => (
-                <Badge
-                  key={m.id}
-                  className="bg-brand/10 text-brand-ink border-0 text-sm gap-1.5 py-1.5 pr-1.5"
-                >
-                  {m.avatar_url ? (
-                    <img
-                      src={m.avatar_url}
-                      alt={m.full_name || ""}
-                      className="size-5 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="flex size-5 items-center justify-center rounded-full bg-brand/20 text-[9px] font-bold text-brand-ink">
-                      {(m.full_name || m.email || "?").charAt(0)}
-                    </span>
-                  )}
-                  {m.full_name || m.email}
-                  {m.venture_role && (
-                    <span className="text-xs opacity-70">— {m.venture_role}</span>
-                  )}
-                </Badge>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-gray-400">אין חברים משויכים למיזם</p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Mentors */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base text-ink">
-            <UserCheck className="size-5" />
-            מנטורים ({mentors.length})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {mentors.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {mentors.map((mentor) => (
-                <Badge
-                  key={mentor.id}
-                  className="bg-ink/10 text-ink border-0 text-sm gap-1.5 py-1.5 pr-1.5"
-                >
-                  {mentor.avatar_url ? (
-                    <img
-                      src={mentor.avatar_url}
-                      alt={mentor.full_name || ""}
-                      className="size-5 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="flex size-5 items-center justify-center rounded-full bg-ink/20 text-[9px] font-bold text-ink">
-                      {(mentor.full_name || mentor.email || "?").charAt(0)}
-                    </span>
-                  )}
-                  {mentor.full_name || mentor.email}
-                </Badge>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-gray-400">לא הוקצו מנטורים למיזם</p>
-          )}
-        </CardContent>
-      </Card>
+      {/* Quick links */}
+      <div className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <QuickLink
+          href={`/workbook?venture=${ventureId}`}
+          icon={Table2}
+          title="טבלת עבודה"
+          figure={`${completedTasks}/${totalTasks}`}
+          caption="משימות הושלמו"
+        />
+        <QuickLink
+          href={`/guide?venture=${ventureId}`}
+          icon={BookOpen}
+          title="חוברת מיזם"
+          figure={`${filledChapters}/${totalChapters}`}
+          caption="פרקים מולאו"
+        />
+      </div>
 
       {/* Admin notes (admin-only) */}
       <AdminNotesCard ventureId={ventureId} initialNotes={notes} />
 
-      {/* Quick links */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Link
-          href={`/workbook?venture=${ventureId}`}
-          className="flex items-center gap-3 rounded-2xl bg-gradient-to-l from-brand to-brand-strong p-4 text-white shadow-sm transition-all hover:shadow-md"
-        >
-          <div className="flex size-10 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm shrink-0">
-            <Table2 className="size-5" />
-          </div>
-          <div className="flex-1 min-w-0 text-right">
-            <p className="text-sm font-bold">טבלת עבודה</p>
-            <p className="text-xs text-white/80 mt-0.5">
-              {completedTasks}/{totalTasks} משימות הושלמו
-            </p>
-          </div>
-        </Link>
-
-        <Link
-          href={`/guide?venture=${ventureId}`}
-          className="flex items-center gap-3 rounded-2xl bg-gradient-to-l from-ink to-[#2c3e64] p-4 text-white shadow-sm transition-all hover:shadow-md"
-        >
-          <div className="flex size-10 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm shrink-0">
-            <BookOpen className="size-5" />
-          </div>
-          <div className="flex-1 min-w-0 text-right">
-            <p className="text-sm font-bold">חוברת מיזם</p>
-            <p className="text-xs text-white/80 mt-0.5">
-              {filledChapters}/{totalChapters} פרקים מולאו
-            </p>
-          </div>
-        </Link>
-      </div>
-
       {/* Meeting summaries */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base text-ink">
-            <MessageSquare className="size-5" />
-            סיכומי פגישות מנטור
-          </CardTitle>
-          <CardDescription>
-            {sessionCount} סיכומי פגישות נרשמו עד כה
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {sessions.length > 0 ? (
-            sessions.map((s) => {
+      <Section
+        title="סיכומי פגישות מנטור"
+        description={`${sessionCount} סיכומי פגישות נרשמו עד כה`}
+      >
+        {sessions.length > 0 ? (
+          <Rows>
+            {sessions.map((s) => {
               const mentorName = s.mentor?.full_name || "מנטור";
               const authorName = s.summary_author?.full_name;
               const summary = (s.meeting_summary || "").trim();
@@ -323,92 +240,158 @@ export default async function AdminVentureDetailPage({
                 <Link
                   key={s.id}
                   href={`/sessions/${s.id}/feedback`}
-                  className="block rounded-lg border border-gray-100 bg-gray-50/50 p-3 transition-colors hover:bg-brand/5 hover:border-brand/40"
+                  className="block px-1 py-3.5 transition-colors hover:bg-muted"
                 >
-                  <div className="flex flex-wrap items-center gap-2 mb-2">
-                    <Badge className="bg-ink/10 text-ink border-0 text-[10px] gap-1">
-                      <CalendarDays className="size-3" />
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                    <span className="tabular inline-flex items-center gap-1 font-medium text-foreground">
+                      <CalendarDays className="size-3.5 text-gray-400" />
                       {formatDate(s.session_date)}
-                    </Badge>
-                    <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px] gap-1">
-                      <UserCheck className="size-3" />
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <UserCheck className="size-3.5 text-gray-400" />
                       {mentorName}
-                    </Badge>
+                    </span>
                     {authorName && authorName !== mentorName && (
-                      <Badge variant="secondary" className="text-[10px] gap-1">
-                        <UserCircle className="size-3" />
-                        נכתב ע״י {authorName}
-                      </Badge>
+                      <span>נכתב ע״י {authorName}</span>
                     )}
                   </div>
                   {summary ? (
-                    <div className="flex items-start gap-2">
-                      <FileText className="size-4 text-gray-400 mt-0.5 shrink-0" />
-                      <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed flex-1">
-                        {summary}
-                      </p>
-                    </div>
+                    <p className="mt-1.5 max-w-prose text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                      {summary}
+                    </p>
                   ) : (
-                    <p className="text-xs text-gray-400">אין סיכום עדיין</p>
+                    <p className="mt-1 text-xs text-gray-400">אין סיכום עדיין</p>
                   )}
                 </Link>
               );
-            })
-          ) : (
-            <p className="text-sm text-gray-400 text-center py-6">
-              אין סיכומי פגישות עדיין
-            </p>
-          )}
-        </CardContent>
-      </Card>
+            })}
+          </Rows>
+        ) : (
+          <EmptyState
+            icon={MessageSquare}
+            title="אין סיכומי פגישות עדיין"
+            description="סיכומים שהמנטור או המיזם כותבים אחרי פגישה יופיעו כאן."
+          />
+        )}
+      </Section>
 
       {/* Activity feed */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between w-full">
-            <CardTitle className="flex items-center gap-2 text-base text-ink">
-              <ActivityIcon className="size-5" />
-              פעילות
-            </CardTitle>
-            <Badge variant="secondary" className="text-[10px]">
-              {totalActivity} אירועים
-            </Badge>
-          </div>
-          <CardDescription>
-            כל הפעילות שנרשמה במיזם זה
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {activity.length > 0 ? (
-            <>
+      <Section
+        title="פעילות"
+        description="כל הפעילות שנרשמה במיזם זה"
+        action={
+          <span className="tabular text-muted-foreground">
+            {totalActivity} אירועים
+          </span>
+        }
+      >
+        {activity.length > 0 ? (
+          <>
+            <div className="border-y border-line py-2">
               <VentureActivityFeed items={activity} audience="admin" />
+            </div>
 
-              {totalPages > 1 && (
-                <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-100">
-                  <PageLink
-                    disabled={pageNum <= 1}
-                    href={`/admin/ventures/${ventureId}?page=${pageNum - 1}`}
-                    direction="prev"
-                  />
-                  <span className="text-xs text-gray-500">
-                    עמוד {pageNum} מתוך {totalPages}
-                  </span>
-                  <PageLink
-                    disabled={pageNum >= totalPages}
-                    href={`/admin/ventures/${ventureId}?page=${pageNum + 1}`}
-                    direction="next"
-                  />
-                </div>
-              )}
-            </>
-          ) : (
-            <p className="text-sm text-gray-400 text-center py-6">
-              אין פעילות עדיין
-            </p>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+            {totalPages > 1 && (
+              <div className="mt-4 flex items-center justify-between">
+                <PageLink
+                  disabled={pageNum <= 1}
+                  href={`/admin/ventures/${ventureId}?page=${pageNum - 1}`}
+                  direction="prev"
+                />
+                <span className="tabular text-xs text-muted-foreground">
+                  עמוד {pageNum} מתוך {totalPages}
+                </span>
+                <PageLink
+                  disabled={pageNum >= totalPages}
+                  href={`/admin/ventures/${ventureId}?page=${pageNum + 1}`}
+                  direction="next"
+                />
+              </div>
+            )}
+          </>
+        ) : (
+          <EmptyState
+            icon={ActivityIcon}
+            title="אין פעילות עדיין"
+            description="פעולות של חברי המיזם והמנטורים יירשמו כאן."
+          />
+        )}
+      </Section>
+    </>
+  );
+}
+
+function CountTitle({ label, count }: { label: string; count: number }) {
+  return (
+    <span className="inline-flex items-baseline gap-2">
+      {label}
+      <span className="tabular text-sm font-normal text-muted-foreground">{count}</span>
+    </span>
+  );
+}
+
+function PersonRow({
+  name,
+  avatarUrl,
+  meta,
+}: {
+  name: string | null;
+  avatarUrl: string | null;
+  meta?: string | null;
+}) {
+  return (
+    <Row className="gap-3 py-2.5">
+      {avatarUrl ? (
+        <img
+          src={avatarUrl}
+          alt=""
+          className="size-8 shrink-0 rounded-full object-cover"
+        />
+      ) : (
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white">
+          {(name || "?").charAt(0)}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+        {name}
+      </span>
+      {meta && <span className="shrink-0 text-xs text-muted-foreground">{meta}</span>}
+    </Row>
+  );
+}
+
+function QuickLink({
+  href,
+  icon: Icon,
+  title,
+  figure,
+  caption,
+}: {
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  figure: string;
+  caption: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="group flex items-center gap-4 rounded-2xl bg-well p-5 transition-colors hover:bg-muted"
+    >
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <Icon className="size-4 text-brand-ink" />
+          {title}
+        </p>
+        <p className="mt-2 flex items-baseline gap-2">
+          <span className="tabular font-display text-3xl leading-none font-bold text-foreground">
+            {figure}
+          </span>
+          <span className="text-xs text-muted-foreground">{caption}</span>
+        </p>
+      </div>
+      <ChevronLeft className="size-5 shrink-0 text-gray-400 transition-transform group-hover:-translate-x-0.5" />
+    </Link>
   );
 }
 
@@ -427,7 +410,7 @@ function PageLink({
 
   if (disabled) {
     return (
-      <span className="inline-flex items-center gap-1 text-xs text-gray-300 px-3 py-1.5">
+      <span className="inline-flex h-8 items-center gap-1 px-3 text-xs text-gray-400 opacity-60">
         {direction === "prev" && <Icon className="size-4" />}
         {label}
         {direction === "next" && <Icon className="size-4" />}
@@ -436,10 +419,7 @@ function PageLink({
   }
 
   return (
-    <Link
-      href={href}
-      className="inline-flex items-center gap-1 text-xs text-ink hover:text-brand-ink px-3 py-1.5 rounded-lg hover:bg-gray-50 transition-colors"
-    >
+    <Link href={href} className={buttonVariants({ variant: "outline", size: "sm" })}>
       {direction === "prev" && <Icon className="size-4" />}
       {label}
       {direction === "next" && <Icon className="size-4" />}

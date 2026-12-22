@@ -1,4 +1,3 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Star } from "lucide-react";
 import { formatDate } from "@/lib/utils";
@@ -46,12 +45,12 @@ function Stars({ value }: { value: number }) {
           key={n}
           className={
             n <= value
-              ? "size-3.5 fill-yellow-400 text-yellow-400"
+              ? "size-3.5 fill-warning text-warning"
               : "size-3.5 fill-transparent text-gray-300"
           }
         />
       ))}
-      <span className="text-xs text-gray-500 ms-1">{value}/5</span>
+      <span className="tabular ms-1 text-xs text-muted-foreground">{value}/5</span>
     </div>
   );
 }
@@ -84,109 +83,105 @@ export function PreDemoFeedbackVentureCard({
   }));
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <CardTitle className="text-lg text-ink">{ventureName}</CardTitle>
-          <Badge variant="secondary">{items.length} משובים</Badge>
-        </div>
-        {items.length > 0 ? (
-          <div className="grid sm:grid-cols-3 gap-3 mt-3">
+    <section className="mt-12 first:mt-0">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="text-lg font-semibold text-foreground">{ventureName}</h2>
+        <Badge variant="secondary">{items.length} משובים</Badge>
+      </div>
+
+      {items.length === 0 ? (
+        <p className="border-y border-line py-4 text-sm text-muted-foreground">
+          אין משובים עדיין.
+        </p>
+      ) : (
+        <>
+          {/* Averages across all reviewers: the one panel of this venture. */}
+          <div className="grid gap-x-8 gap-y-5 rounded-2xl bg-well p-5 sm:grid-cols-3">
             {axisAverages.map((axis) => (
-              <div
-                key={axis.key}
-                className="rounded-md bg-gray-50 px-3 py-2 space-y-1.5"
-              >
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-xs font-semibold text-ink">
+              <div key={axis.key} className="min-w-0">
+                <div className="flex items-baseline justify-between gap-2 border-b border-line pb-2">
+                  <span className="text-sm font-semibold text-foreground">
                     {axis.title}
                   </span>
-                  <span className="text-sm font-semibold text-ink">
-                    {axis.value == null ? "—" : axis.value.toFixed(1)}
-                    <span className="text-xs font-normal text-gray-400">
+                  <span className="tabular text-sm font-semibold text-foreground">
+                    {axis.value == null ? "-" : axis.value.toFixed(1)}
+                    <span className="text-xs font-normal text-muted-foreground">
                       {" "}
                       / 5
                     </span>
                   </span>
                 </div>
-                {axis.topics.map((t) => (
-                  <div
-                    key={t.label}
-                    className="flex items-baseline justify-between gap-2 text-[11px] text-gray-500"
-                  >
-                    <span className="truncate">{t.label}</span>
-                    <span className="tabular-nums text-gray-700">
-                      {t.value == null ? "—" : t.value.toFixed(1)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        ) : null}
-      </CardHeader>
-      <CardContent className="space-y-4 pt-0">
-        {items.length === 0 ? (
-          <p className="text-xs text-gray-400">אין משובים עדיין.</p>
-        ) : (
-          items.map((r) => (
-            <div
-              key={r.id}
-              className="rounded-lg border border-gray-200 p-4 space-y-3"
-            >
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="font-medium text-ink">
-                    {r.reviewer_name}
-                  </span>
-                  {r.reviewer_role ? (
-                    <Badge variant="outline" className="text-[11px]">
-                      {PRE_DEMO_ROLE_LABELS[r.reviewer_role] ?? r.reviewer_role}
-                    </Badge>
-                  ) : null}
-                </div>
-                <span className="text-xs text-gray-500">
-                  {formatDate(r.created_at)}
-                </span>
-              </div>
-
-              {isLegacy(r) ? (
-                <p className="text-xs text-gray-400">
-                  משוב בפורמט הישן — ללא דירוגי הצירים.
-                </p>
-              ) : (
-                <div className="grid sm:grid-cols-3 gap-3">
-                  {PRE_DEMO_AXES.map((axis) => (
+                <div className="mt-2 space-y-1">
+                  {axis.topics.map((t) => (
                     <div
-                      key={axis.key}
-                      className="rounded-md bg-gray-50 p-3 space-y-2"
+                      key={t.label}
+                      className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground"
                     >
-                      <div className="text-xs font-semibold text-ink">
-                        {axis.title}
-                      </div>
-                      {axis.topics.map((t) => {
-                        const rating = ratingOf(r, t.key);
-                        return (
-                          <div key={t.key}>
-                            <div className="text-[11px] text-gray-600 mb-0.5">
-                              {t.label}
-                            </div>
-                            {rating == null ? (
-                              <span className="text-xs text-gray-400">—</span>
-                            ) : (
-                              <Stars value={rating} />
-                            )}
-                          </div>
-                        );
-                      })}
+                      <span className="truncate">{t.label}</span>
+                      <span className="tabular text-foreground">
+                        {t.value == null ? "-" : t.value.toFixed(1)}
+                      </span>
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
-          ))
-        )}
-      </CardContent>
-    </Card>
+              </div>
+            ))}
+          </div>
+
+          <div className="rows mt-2 border-b border-line">
+            {items.map((r) => (
+              <div key={r.id} className="py-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="font-semibold text-foreground">
+                      {r.reviewer_name}
+                    </span>
+                    {r.reviewer_role ? (
+                      <Badge variant="outline">
+                        {PRE_DEMO_ROLE_LABELS[r.reviewer_role] ?? r.reviewer_role}
+                      </Badge>
+                    ) : null}
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    {formatDate(r.created_at)}
+                  </span>
+                </div>
+
+                {isLegacy(r) ? (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    משוב בפורמט הישן, ללא דירוגי הצירים.
+                  </p>
+                ) : (
+                  <div className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-3">
+                    {PRE_DEMO_AXES.map((axis) => (
+                      <div key={axis.key} className="min-w-0 space-y-2.5">
+                        <div className="text-sm font-semibold text-foreground">
+                          {axis.title}
+                        </div>
+                        {axis.topics.map((t) => {
+                          const rating = ratingOf(r, t.key);
+                          return (
+                            <div key={t.key}>
+                              <div className="mb-0.5 text-xs text-muted-foreground">
+                                {t.label}
+                              </div>
+                              {rating == null ? (
+                                <span className="text-xs text-gray-400">-</span>
+                              ) : (
+                                <Stars value={rating} />
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
   );
 }

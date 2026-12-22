@@ -1,42 +1,33 @@
 import { Mail } from "lucide-react";
 import Link from "next/link";
+import { Footer } from "@/components/footer";
+import { Page } from "@/components/ui/page";
+import { buttonVariants } from "@/components/ui/button-variants";
 
 export default function NotRegisteredPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-canvas p-6">
-      <div className="w-full max-w-md text-center space-y-6">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-red-100">
-          <svg
-            className="size-8 text-red-500"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={1.5}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636"
-            />
-          </svg>
-        </div>
+    <div className="flex min-h-svh flex-col">
+      <header className="mx-auto w-full max-w-2xl px-5 pt-6 md:px-10">
+        <Link href="/login" className="inline-block">
+          <img src="/logo.png" alt="OfekTech" className="h-7 w-auto" />
+        </Link>
+      </header>
 
-        <div>
-          <h1 className="text-2xl font-bold text-ink">
-            משתמש/ת לא רשום/ה
-          </h1>
-          <p className="text-gray-600 mt-3 leading-relaxed">
-            האימייל שלך אינו רשום במערכת פורטל OfekTech.
-            <br />
-            רק משתמשים שהוזמנו על ידי מנהלי התוכנית יכולים להתחבר.
-          </p>
-        </div>
+      <Page width="narrow" className="flex flex-1 flex-col justify-center">
+        <h1 className="text-3xl leading-tight font-bold text-foreground md:text-[2.5rem]">
+          משתמש/ת לא רשום/ה
+        </h1>
+        <p className="mt-4 max-w-prose text-base leading-relaxed text-muted-foreground">
+          האימייל שלך אינו רשום במערכת פורטל OfekTech.
+          <br />
+          רק משתמשים שהוזמנו על ידי מנהלי התוכנית יכולים להתחבר.
+        </p>
 
-        <div className="rounded-xl bg-white border border-gray-200 p-4">
-          <p className="text-sm text-gray-500 mb-2">לשאלות ניתן לפנות אלינו:</p>
+        <div className="mt-8 border-t border-line pt-6">
+          <p className="text-sm text-muted-foreground">לשאלות ניתן לפנות אלינו:</p>
           <a
             href="mailto:ofektech.innovation@gmail.com"
-            className="inline-flex items-center gap-2 text-brand-ink font-medium hover:underline"
+            className="mt-1.5 inline-flex items-center gap-2 font-medium text-brand-ink underline-offset-4 hover:underline"
             dir="ltr"
           >
             <Mail className="size-4" />
@@ -44,13 +35,14 @@ export default function NotRegisteredPage() {
           </a>
         </div>
 
-        <Link
-          href="/login"
-          className="inline-flex items-center gap-2 rounded-xl bg-ink px-6 py-3 text-sm font-semibold text-white hover:bg-ink/90 transition-colors"
-        >
-          חזרה לדף הכניסה
-        </Link>
-      </div>
-    </main>
+        <div className="mt-10">
+          <Link href="/login" className={buttonVariants({ size: "lg" })}>
+            חזרה לדף הכניסה
+          </Link>
+        </div>
+      </Page>
+
+      <Footer />
+    </div>
   );
 }

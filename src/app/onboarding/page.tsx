@@ -3,7 +3,6 @@
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Mic2,
   Users,
@@ -13,9 +12,10 @@ import {
   ListTodo,
   BookOpen,
   Star,
-  MessageSquare,
 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { QuietLoading } from "@/components/skeletons";
+import { cn } from "@/lib/utils";
 import { ProfileCompletionPrompt } from "@/components/profile-completion-prompt";
 
 interface Step {
@@ -28,17 +28,17 @@ interface Step {
 
 const CANDIDATE_STEPS: Step[] = [
   {
-    title: "!ברוכים הבאים ל-OfekTech",
+    title: "ברוכים הבאים ל-OfekTech",
     description:
-      "הפורטל מלווה אותך לאורך כל התוכנית — ניהול משימות, בניית מצגת משקיעים, הרצאות ועוד. הכל במקום אחד.",
-    icon: <Rocket className="size-8 text-brand-ink" />,
+      "הפורטל מלווה אותך לאורך כל התוכנית, ניהול משימות, בניית מצגת משקיעים, הרצאות ועוד. הכל במקום אחד.",
+    icon: <Rocket className="size-7 text-brand-ink" />,
     image: "/logo.png",
   },
   {
     title: "משימות",
     description:
-      "כאן תנהלו את המשימות שלכם לאורך התוכנית — הגדירו דדליינים, סמנו אחראי ועקבו אחרי ההתקדמות.",
-    icon: <ListTodo className="size-8 text-brand-ink" />,
+      "כאן תנהלו את המשימות שלכם לאורך התוכנית, הגדירו דדליינים, סמנו אחראי ועקבו אחרי ההתקדמות.",
+    icon: <ListTodo className="size-7 text-brand-ink" />,
     image: "/screenshot-candidate.png",
     bullets: [
       "הוסיפו משימות בכל עת עם תאריך יעד ואחראי",
@@ -49,12 +49,12 @@ const CANDIDATE_STEPS: Step[] = [
   {
     title: "חוברת מיזם",
     description:
-      "חוברת לבניית מצגת משקיעים — 13 פרקים שתמלאו לאורך התוכנית. כתבו את תוכן המיזם שלכם בכל פרק.",
-    icon: <BookOpen className="size-8 text-brand-ink" />,
+      "חוברת לבניית מצגת משקיעים, 13 פרקים שתמלאו לאורך התוכנית. כתבו את תוכן המיזם שלכם בכל פרק.",
+    icon: <BookOpen className="size-7 text-brand-ink" />,
     image: "/screenshot-checkin.png",
     bullets: [
       "פרקים כמו: הבעיה, הפתרון, גודל השוק, מודל עסקי ועוד",
-      "כתבו את התוכן שלכם בכל פרק — נשמר אוטומטית",
+      "כתבו את התוכן שלכם בכל פרק, נשמר אוטומטית",
       "עקבו אחרי ההתקדמות בחוברת מהדשבורד",
     ],
   },
@@ -62,7 +62,7 @@ const CANDIDATE_STEPS: Step[] = [
     title: "הרצאות ומשוב",
     description:
       "כל ההרצאות, ההקלטות והמצגות במקום אחד. אחרי כל הרצאה תתבקשו למלא משוב קצר.",
-    icon: <Mic2 className="size-8 text-brand-ink" />,
+    icon: <Mic2 className="size-7 text-brand-ink" />,
     image: "/screenshot-candidate.png",
     bullets: [
       "לוח הרצאות מלא עם תאריכים ומרצים",
@@ -75,20 +75,20 @@ const CANDIDATE_STEPS: Step[] = [
 
 const MENTOR_STEPS: Step[] = [
   {
-    title: "!תודה שהצטרפת כמנטור/ית",
+    title: "תודה שהצטרפת כמנטור/ית",
     description:
-      "הפורטל עוזר לך ללוות את היזמים שלך — לעקוב אחרי ההתקדמות שלהם, לראות את המשימות והמדריך שלהם, ולתת משוב מובנה.",
-    icon: <Rocket className="size-8 text-brand-ink" />,
+      "הפורטל עוזר לך ללוות את היזמים שלך, לעקוב אחרי ההתקדמות שלהם, לראות את המשימות והמדריך שלהם, ולתת משוב מובנה.",
+    icon: <Rocket className="size-7 text-brand-ink" />,
     image: "/logo.png",
   },
   {
     title: "החניכים שלך",
     description:
       "בדשבורד תראו את כל החניכים המשובצים אליכם עם סקירת התקדמות מלאה.",
-    icon: <Users className="size-8 text-brand-ink" />,
+    icon: <Users className="size-7 text-brand-ink" />,
     image: "/screenshot-mentor.png",
     bullets: [
-      "צפייה במשימות של כל חניך/ה — מה פתוח ומה הושלם",
+      "צפייה במשימות של כל חניך/ה, מה פתוח ומה הושלם",
       "מעקב אחרי ההתקדמות בחוברת המיזם",
       "גישה לכל מה שהחניך/ה כתב/ה בפרקי החוברת",
     ],
@@ -96,30 +96,30 @@ const MENTOR_STEPS: Step[] = [
   {
     title: "משוב מובנה",
     description:
-      "אחרי כל פגישה תתבקשו לדרג את היזם/ית ולכתוב משוב — כך אנחנו מוודאים שהליווי אפקטיבי.",
-    icon: <Star className="size-8 text-brand-ink" />,
+      "אחרי כל פגישה תתבקשו לדרג את היזם/ית ולכתוב משוב, כך אנחנו מוודאים שהליווי אפקטיבי.",
+    icon: <Star className="size-7 text-brand-ink" />,
     image: "/screenshot-mentor.png",
     bullets: [
       "דירוג ב-5 קריטריונים: מיקוד, התקדמות, מוכנות, יוזמה, יישום",
       "משוב כתוב חופשי",
       "היסטוריית משובים לכל חניך/ה",
-      "המשוב נגיש ליזם/ית ולמנהלי התוכנית — שקיפות מלאה",
+      "המשוב נגיש ליזם/ית ולמנהלי התוכנית, שקיפות מלאה",
     ],
   },
 ];
 
 const VISITOR_STEPS: Step[] = [
   {
-    title: "!ברוכים הבאים ל-OfekTech",
+    title: "ברוכים הבאים ל-OfekTech",
     description: "הוזמנת לצפות בתוכן ההרצאות של התוכנית.",
-    icon: <Rocket className="size-8 text-brand-ink" />,
+    icon: <Rocket className="size-7 text-brand-ink" />,
     image: "/logo.png",
   },
   {
     title: "הרצאות ותוכן",
     description:
       "כאן תמצאו את כל ההרצאות, קישורים להקלטות ומצגות.",
-    icon: <Mic2 className="size-8 text-brand-ink" />,
+    icon: <Mic2 className="size-7 text-brand-ink" />,
     image: "/screenshot-candidate.png",
     bullets: [
       "לוח הרצאות מלא עם תאריכים ומרצים",
@@ -190,11 +190,7 @@ export default function OnboardingPage() {
   }
 
   if (loading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center">
-        <img src="/logo-icon.png" alt="טוען..." className="size-20 object-contain animate-spin" style={{ animationDuration: "2s" }} />
-      </main>
-    );
+    return <QuietLoading />;
   }
 
   const steps =
@@ -208,141 +204,102 @@ export default function OnboardingPage() {
   const isLogoStep = current.image === "/logo.png";
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-canvas p-4">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-5 py-10">
       <ProfileCompletionPrompt />
       <div className="w-full max-w-lg">
-        {/* Skip link */}
-        <div className="flex justify-start mb-4">
-          <button
+        <div className="mb-8 flex items-center justify-between gap-4">
+          <p className="tabular text-sm text-muted-foreground">
+            {step + 1} מתוך {steps.length}
+          </p>
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={completeOnboarding}
             disabled={completing}
-            className="text-xs text-gray-400 hover:text-gray-600 transition-colors disabled:opacity-50"
+            className="-me-3 text-muted-foreground"
           >
-            דלג
-          </button>
+            דילוג
+          </Button>
         </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={step}
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -40 }}
-            transition={{ duration: 0.25 }}
-          >
-            <Card className="border-0 shadow-lg overflow-hidden">
-              {/* Image */}
-              {current.image && (
-                <div
-                  className={`flex items-center justify-center ${
-                    isLogoStep ? "bg-white py-8" : "bg-ink p-4"
-                  }`}
+        <div key={step} className="animate-page-in">
+          {current.image &&
+            (isLogoStep ? (
+              <img src={current.image} alt="" className="mb-8 h-14 object-contain" />
+            ) : (
+              <div className="mb-8 overflow-hidden rounded-2xl bg-well p-3">
+                <img
+                  src={current.image}
+                  alt=""
+                  className="max-h-48 w-full rounded-xl object-cover object-top"
+                />
+              </div>
+            ))}
+
+          <div className="mb-3">{current.icon}</div>
+          <h1 className="text-3xl leading-tight font-bold text-foreground">
+            {current.title}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+            {current.description}
+          </p>
+
+          {current.bullets && (
+            <ul className="rows mt-6 border-y border-line">
+              {current.bullets.map((b, i) => (
+                <li
+                  key={i}
+                  className="flex items-start gap-3 py-3 text-sm text-foreground"
                 >
-                  <img
-                    src={current.image}
-                    alt=""
-                    className={
-                      isLogoStep
-                        ? "h-16 object-contain"
-                        : "rounded-lg shadow-md max-h-48 w-full object-cover object-top"
-                    }
-                  />
-                </div>
-              )}
-
-              <CardContent className="pt-6 pb-4 space-y-4">
-                {/* Icon + Title */}
-                <div className="flex items-center gap-3">
-                  <div className="flex size-12 items-center justify-center rounded-xl bg-brand/10 shrink-0">
-                    {current.icon}
-                  </div>
-                  <h2 className="text-xl font-bold text-ink">
-                    {current.title}
-                  </h2>
-                </div>
-
-                {/* Description */}
-                <p className="text-sm text-gray-600 leading-relaxed">
-                  {current.description}
-                </p>
-
-                {/* Bullets */}
-                {current.bullets && (
-                  <ul className="space-y-2">
-                    {current.bullets.map((b, i) => (
-                      <li
-                        key={i}
-                        className="flex items-start gap-2 text-sm text-gray-600"
-                      >
-                        <span className="mt-0.5 text-brand-ink shrink-0">
-                          ✦
-                        </span>
-                        <span>{b}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
-          </motion.div>
-        </AnimatePresence>
+                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-brand" />
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
         {/* Progress dots */}
-        <div className="flex justify-center gap-2 mt-6">
+        <div className="mt-10 flex justify-center gap-2">
           {steps.map((_, i) => (
             <button
               key={i}
               onClick={() => setStep(i)}
-              className={`h-2 rounded-full transition-all ${
-                i === step
-                  ? "w-6 bg-brand"
-                  : "w-2 bg-gray-300 hover:bg-gray-400"
-              }`}
+              aria-label={`שלב ${i + 1}`}
+              aria-current={i === step ? "step" : undefined}
+              className={cn(
+                "h-2 rounded-full transition-all",
+                i === step ? "w-6 bg-brand" : "w-2 bg-gray-200 hover:bg-gray-300"
+              )}
             />
           ))}
         </div>
 
         {/* Navigation */}
-        <div className="flex items-center justify-between mt-6">
-          <button
+        <div className="mt-6 flex items-center justify-between gap-3">
+          <Button
+            variant="ghost"
             onClick={() => setStep(step - 1)}
             disabled={step === 0}
-            className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-              step === 0
-                ? "text-gray-300 cursor-not-allowed"
-                : "text-gray-600 hover:bg-white"
-            }`}
           >
-            <ArrowRight className="size-4" />
+            <ArrowRight />
             הקודם
-          </button>
+          </Button>
 
           {isLast ? (
-            <button
+            <Button
+              variant="brand"
+              size="lg"
               onClick={completeOnboarding}
-              disabled={completing}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground bg-primary hover:bg-ink-deep transition-colors shadow-sm disabled:opacity-70"
+              loading={completing}
             >
-              {completing ? (
-                <>
-                  <img src="/logo-icon.png" alt="" className="size-4 animate-spin" style={{ animationDuration: "1s" }} />
-                  נכנסים...
-                </>
-              ) : (
-                <>
-                  בואו נתחיל
-                  <Rocket className="size-4" />
-                </>
-              )}
-            </button>
+              בואו נתחיל
+            </Button>
           ) : (
-            <button
-              onClick={() => setStep(step + 1)}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-ink hover:bg-ink/90 transition-colors shadow-sm"
-            >
+            <Button size="lg" onClick={() => setStep(step + 1)}>
               הבא
-              <ArrowLeft className="size-4" />
-            </button>
+              <ArrowLeft />
+            </Button>
           )}
         </div>
       </div>

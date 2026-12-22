@@ -5,8 +5,14 @@ import { createClient } from "@/lib/supabase/client";
 import { WORKBOOK_SHEETS, type WorkbookColumn, type WorkbookSheet } from "@/lib/workbook";
 import type { WorkbookEntry, GuideChapter, UserRole, TaskReviewStatus } from "@/lib/types";
 import { logActivity } from "@/lib/activity";
-import { Plus, Trash2, Loader2, ExternalLink, Maximize2, X, Check, Paperclip, BookOpen, ChevronDown, MessageSquare, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Plus, Trash2, ExternalLink, Maximize2, X, Check, Paperclip, BookOpen, ChevronDown, MessageSquare, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Page, PageHeader, EmptyState } from "@/components/ui/page";
 import { TaskFilesModal } from "@/components/task-files-modal";
 import { TaskReviewPanel } from "@/components/task-review-panel";
 import { getReviewStatus, REVIEW_STATUS_ROW_TINT } from "@/lib/task-review";
@@ -20,6 +26,10 @@ interface Props {
   currentUserName?: string;
   userRole?: UserRole;
 }
+
+// Native <select> styled like the Input primitive, for dialogs.
+const NATIVE_SELECT =
+  "h-10 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground transition-colors outline-none hover:border-ink/30 focus-visible:border-brand-strong focus-visible:ring-3 focus-visible:ring-ring/40";
 
 function taskWasPushed(entry: WorkbookEntry): boolean {
   const p = entry.data?.pushedChapters;
@@ -60,6 +70,7 @@ export function WorkbookClient({
   );
   const [entries, setEntries] = useState<WorkbookEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [adding, setAdding] = useState(false);
   const [savingIds, setSavingIds] = useState<Set<string>>(new Set());
   const updateLogTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const [lastSeen, setLastSeen] = useState<number>(0);
@@ -166,6 +177,16 @@ export function WorkbookClient({
   }, [supabase]);
 
   async function addRow() {
+    if (adding) return;
+    setAdding(true);
+    try {
+      await insertRow();
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  async function insertRow() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
     const maxPos = entries.reduce((m, e) => Math.max(m, e.position), -1);
@@ -200,7 +221,10 @@ export function WorkbookClient({
       })
       .select()
       .single();
-    if (error) return;
+    if (error) {
+      toast.error("הוספת השורה נכשלה. נסו שוב.");
+      return;
+    }
     setEntries((prev) => [...prev, data as WorkbookEntry]);
     logActivity(supabase, {
       ventureId,
@@ -395,35 +419,45 @@ export function WorkbookClient({
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] p-4 md:p-6">
-      <div className="mb-4 md:mb-6">
-        <h1 className="text-2xl md:text-3xl font-bold text-ink">טבלת עבודה</h1>
-        {ventureName && (
-          <p className="text-sm text-gray-500 mt-1">{ventureName}</p>
-        )}
-      </div>
+    <Page width="full" className="max-w-[1400px]">
+      <PageHeader
+        title="טבלת עבודה"
+        description={ventureName || undefined}
+        className="mb-6"
+      />
 
       {/* Sheet tabs */}
-      <div className="mb-4 flex flex-wrap gap-2 border-b border-gray-200 pb-3">
+      <div
+        role="tablist"
+        aria-label="גיליונות"
+        className="-mx-5 mb-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0"
+      >
         {WORKBOOK_SHEETS.map((s) => {
           const Icon = s.icon;
           const active = s.key === activeSheetKey;
           return (
             <button
               key={s.key}
+              role="tab"
+              aria-selected={active}
               onClick={() => setActiveSheetKey(s.key)}
               className={cn(
-                "inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
+                "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring",
                 active
-                  ? "border-brand bg-brand/10 text-brand-ink"
-                  : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-well text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
               <Icon className="size-4" />
               <span>{s.label}</span>
               {s.tbd && (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
-                  TBD
+                <span
+                  className={cn(
+                    "text-xs font-normal",
+                    active ? "text-primary-foreground/70" : "text-gray-400"
+                  )}
+                >
+                  בקרוב
                 </span>
               )}
             </button>
@@ -433,32 +467,27 @@ export function WorkbookClient({
 
       {/* Description */}
       {activeSheet.description && (
-        <p className="mb-3 text-sm text-gray-500">{activeSheet.description}</p>
+        <p className="mb-4 max-w-prose text-sm text-muted-foreground">
+          {activeSheet.description}
+        </p>
       )}
 
       {activeSheet.tbd ? (
-        <div className="rounded-xl border border-dashed border-amber-300 bg-amber-50 p-8 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-amber-700">
-            TBD
-          </span>
-          <p className="mt-3 text-base font-semibold text-ink">
-            הסעיף הזה סגור כרגע
-          </p>
-          <p className="mt-1 text-sm text-gray-600">
-            התוכן עבור &quot;{activeSheet.label}&quot; יתווסף בהמשך.
-          </p>
-        </div>
+        <EmptyState
+          title="הסעיף הזה סגור כרגע"
+          description={`התוכן עבור "${activeSheet.label}" יתווסף בהמשך.`}
+        />
       ) : (
       <>
       {/* Table */}
-      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="-mx-5 overflow-x-auto border-y border-line md:mx-0">
         <table className="w-full min-w-[700px] text-sm" dir="rtl">
           <thead>
-            <tr className="border-b border-gray-200 bg-gray-50 text-right">
+            <tr className="border-b border-line text-start">
               {activeSheet.columns.map((col) => (
                 <th
                   key={col.key}
-                  className="px-3 py-2.5 text-xs font-semibold text-gray-600"
+                  className="px-3 py-2.5 text-start text-xs font-medium text-muted-foreground"
                   style={{ width: col.width }}
                 >
                   {col.label}
@@ -467,16 +496,24 @@ export function WorkbookClient({
               <th className="w-12 px-2 py-2.5"></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody aria-busy={loading || undefined}>
             {loading ? (
-              <tr>
-                <td colSpan={activeSheet.columns.length + 1} className="p-8 text-center text-gray-400">
-                  <Loader2 className="mx-auto size-5 animate-spin" />
-                </td>
-              </tr>
+              Array.from({ length: 5 }).map((_, r) => (
+                <tr key={r} className="border-b border-line last:border-b-0">
+                  {activeSheet.columns.map((col, c) => (
+                    <td key={col.key} className="px-3 py-3.5">
+                      <Skeleton
+                        className="h-4"
+                        style={{ width: `${45 + ((r * 13 + c * 29) % 45)}%` }}
+                      />
+                    </td>
+                  ))}
+                  <td className="px-2 py-3.5" />
+                </tr>
+              ))
             ) : entries.length === 0 ? (
               <tr>
-                <td colSpan={activeSheet.columns.length + 1} className="p-8 text-center text-sm text-gray-400">
+                <td colSpan={activeSheet.columns.length + 1} className="px-3 py-10 text-center text-sm text-muted-foreground">
                   אין עדיין רשומות. הוסיפו שורה ראשונה למטה.
                 </td>
               </tr>
@@ -522,13 +559,15 @@ export function WorkbookClient({
       </div>
 
       {/* Add row */}
-      <button
+      <Button
+        variant="outline"
         onClick={addRow}
-        className="mt-3 inline-flex items-center gap-2 rounded-lg border border-dashed border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:border-brand hover:text-brand-ink"
+        loading={adding}
+        className="mt-4"
       >
-        <Plus className="size-4" />
-        הוסף שורה
-      </button>
+        {!adding && <Plus />}
+        הוספת שורה
+      </Button>
       </>
       )}
 
@@ -581,7 +620,7 @@ export function WorkbookClient({
           }}
         />
       )}
-    </div>
+    </Page>
   );
 }
 
@@ -652,9 +691,9 @@ function WorkbookRow({
     <tr
       title={isAdminBroadcast ? "משימה מההנהלה" : undefined}
       className={cn(
-        "border-b border-gray-100 hover:bg-gray-50/50",
-        isAdminBroadcast && "bg-green-50/60 hover:bg-green-50/80",
-        isUnseen && !isAdminBroadcast && "bg-red-50/30",
+        "border-b border-line transition-colors last:border-b-0 hover:bg-muted/60",
+        isAdminBroadcast && "bg-brand/8 hover:bg-brand/12",
+        isUnseen && !isAdminBroadcast && "bg-destructive/5",
         reviewStatus && REVIEW_STATUS_ROW_TINT[reviewStatus]
       )}
     >
@@ -663,8 +702,8 @@ function WorkbookRow({
           <div className="relative">
             {idx === 0 && isUnseen && (
               <span
-                className="absolute -right-1 top-1 size-2 rounded-full bg-red-500 ring-2 ring-white"
-                title="חדש — טרם נצפה"
+                className="absolute -start-1 top-1 size-2 rounded-full bg-destructive ring-2 ring-background"
+                title="חדש, טרם נצפה"
               />
             )}
             {col.type === "files" ? (
@@ -703,30 +742,36 @@ function WorkbookRow({
       <td className="p-1.5 text-center">
         <div className="flex items-center justify-center gap-1">
           {saving && (
-            <Loader2 className="size-3 animate-spin text-gray-400" />
+            <span
+              role="status"
+              aria-label="שומר"
+              className="size-3 shrink-0 animate-spin rounded-full border-2 border-gray-400 border-e-transparent"
+            />
           )}
           {dirtyCount > 0 && (
-            <button
+            <Button
               type="button"
+              size="icon-xs"
               onClick={commitRow}
-              title="שמור שינויים בשורה"
-              className="rounded-md bg-primary p-1.5 text-primary-foreground transition-colors hover:bg-ink-deep"
+              title="שמירת השינויים בשורה"
+              aria-label="שמירת השינויים בשורה"
             >
-              <Check className="size-4" />
-            </button>
+              <Check />
+            </Button>
           )}
           {activeSheetKey === "tasks" && (
             <button
               onClick={() => onReview(entry)}
               className={cn(
-                "relative rounded p-1.5 transition-colors",
+                "relative rounded-full p-1.5 transition-colors",
                 reviewStatus === "needs_correction"
-                  ? "text-amber-600 hover:bg-amber-50"
+                  ? "text-warning-ink hover:bg-warning/20"
                   : reviewStatus === "corrected"
-                  ? "text-sky-600 hover:bg-sky-50"
-                  : "text-gray-400 hover:bg-gray-100 hover:text-ink"
+                  ? "text-brand-ink hover:bg-brand/12"
+                  : "text-gray-400 hover:bg-muted hover:text-foreground"
               )}
               title="ביקורת ותגובות"
+              aria-label="ביקורת ותגובות"
             >
               {reviewStatus === "needs_correction" ? (
                 <AlertTriangle className="size-4" />
@@ -736,7 +781,7 @@ function WorkbookRow({
                 <MessageSquare className="size-4" />
               )}
               {commentCount > 0 && (
-                <span className="absolute -top-1 -left-1 min-w-[14px] h-[14px] px-1 rounded-full bg-ink text-white text-[9px] leading-[14px] text-center font-medium">
+                <span className="tabular absolute -end-1 -top-1 h-[14px] min-w-[14px] rounded-full bg-ink px-1 text-center text-[9px] leading-[14px] font-medium text-white">
                   {commentCount}
                 </span>
               )}
@@ -744,8 +789,9 @@ function WorkbookRow({
           )}
           <button
             onClick={() => onDelete(entry.id)}
-            className="rounded p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
-            title="מחק שורה"
+            className="rounded-full p-1.5 text-gray-400 transition-colors hover:bg-destructive/10 hover:text-destructive"
+            title="מחיקת השורה"
+            aria-label="מחיקת השורה"
           >
             <Trash2 className="size-4" />
           </button>
@@ -824,49 +870,55 @@ function PushToChapterDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl bg-white shadow-xl"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="push-chapter-title"
+        className="w-full max-w-lg animate-page-in rounded-2xl bg-background p-6 shadow-lift"
         onClick={(e) => e.stopPropagation()}
         dir="rtl"
       >
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-          <h3 className="flex items-center gap-2 text-lg font-semibold text-ink">
-            <BookOpen className="size-5 text-brand-ink" />
+        <div className="flex items-center justify-between gap-3">
+          <h3
+            id="push-chapter-title"
+            className="text-lg font-semibold text-foreground"
+          >
             הוספה לחוברת העבודה
           </h3>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             onClick={onClose}
-            className="rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
-            aria-label="סגור"
+            aria-label="סגירה"
+            className="-me-2 text-muted-foreground"
           >
-            <X className="size-5" />
-          </button>
+            <X />
+          </Button>
         </div>
 
-        <div className="space-y-4 p-5">
+        <div className="mt-4 space-y-5">
           {chapters.length === 0 ? (
-            <p className="rounded-lg bg-gray-50 px-3 py-3 text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               אין עדיין פרקים בחוברת העבודה.
             </p>
           ) : (
             <>
-              <p className="text-xs text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 הטקסט יועתק לפרק שתבחרו ויתווסף בסופו. עריכת המשימה בהמשך לא
                 תעדכן את הפרק.
               </p>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  פרק יעד
-                </label>
+              <div className="space-y-2">
+                <Label htmlFor="push-chapter-select">פרק יעד</Label>
                 <select
+                  id="push-chapter-select"
                   value={chapterId}
                   onChange={(e) => setChapterId(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand"
+                  className={NATIVE_SELECT}
                 >
                   {chapters.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -877,56 +929,51 @@ function PushToChapterDialog({
                 </select>
               </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-foreground">
                   התשובה שתתווסף
-                </label>
+                </p>
                 {taskText.trim() && (
-                  <p className="mb-1 text-xs text-gray-400">
+                  <p className="text-xs text-muted-foreground">
                     משימה: {taskText.trim()}
                   </p>
                 )}
-                <div className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
-                  {answer.trim() || "—"}
+                <div className="max-h-40 overflow-y-auto rounded-xl bg-well px-3.5 py-2.5 text-sm break-words whitespace-pre-wrap text-foreground">
+                  {answer.trim() || "אין תשובה"}
                 </div>
               </div>
 
               {alreadyHere && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                <p className="rounded-xl bg-warning/20 px-3.5 py-2.5 text-sm text-warning-ink">
                   התשובה כבר נוספה לפרק זה בעבר. הוספה חוזרת תוסיף עותק נוסף.
-                </div>
+                </p>
               )}
 
               {error && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                <p
+                  role="alert"
+                  className="rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+                >
                   {error}
-                </div>
+                </p>
               )}
             </>
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
-          >
+        <div className="mt-6 flex items-center justify-end gap-2">
+          <Button type="button" variant="ghost" onClick={onClose}>
             ביטול
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={submit}
-            disabled={busy || !chapterId || chapters.length === 0}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-ink-deep disabled:opacity-50"
+            loading={busy}
+            disabled={!chapterId || chapters.length === 0}
           >
-            {busy ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <BookOpen className="size-4" />
-            )}
-            {busy ? "מוסיף..." : "הוסף לפרק"}
-          </button>
+            {!busy && <BookOpen />}
+            הוספה לפרק
+          </Button>
         </div>
       </div>
     </div>
@@ -972,15 +1019,15 @@ function CellEditor({
   contextValue?: string;
 }) {
   const base =
-    "w-full rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm text-gray-800 outline-none transition-colors focus:border-brand focus:bg-white hover:bg-white";
+    "w-full rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-sm text-foreground outline-none transition-colors hover:bg-background hover:border-line focus:border-brand-strong focus:bg-background";
 
   const strVal = value == null ? "" : String(value);
 
   // Read-only columns (e.g. the auto-filled task creator) show static text.
   if (column.readOnly) {
     return (
-      <div className="truncate px-2 py-1.5 text-sm text-gray-500" title={strVal}>
-        {strVal || "—"}
+      <div className="truncate px-2 py-1.5 text-sm text-muted-foreground" title={strVal}>
+        {strVal || "-"}
       </div>
     );
   }
@@ -998,7 +1045,7 @@ function CellEditor({
           type="checkbox"
           checked={!!value}
           onChange={(e) => onChange(e.target.checked)}
-          className="size-4 accent-brand cursor-pointer"
+          className="size-4 cursor-pointer accent-brand-strong"
         />
       </div>
     );
@@ -1149,7 +1196,7 @@ function EditableInput({
     column.type === "select_creatable" ? (suggestions ?? column.options ?? []) : [];
 
   const baseInput =
-    "w-full rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm text-gray-800 outline-none transition-colors focus:border-brand focus:bg-white hover:bg-white";
+    "w-full rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-sm text-foreground outline-none transition-colors hover:bg-background hover:border-line focus:border-brand-strong focus:bg-background";
 
   return (
     <div className="flex items-center gap-1">
@@ -1186,8 +1233,9 @@ function EditableInput({
           href={value.startsWith("http") ? value : `https://${value}`}
           target="_blank"
           rel="noreferrer"
-          className="shrink-0 rounded p-1 text-gray-400 hover:text-brand-ink"
-          title="פתח בלשונית חדשה"
+          className="shrink-0 rounded-full p-1 text-gray-400 transition-colors hover:text-brand-ink"
+          title="פתיחה בלשונית חדשה"
+          aria-label="פתיחה בלשונית חדשה"
         >
           <ExternalLink className="size-3.5" />
         </a>
@@ -1226,7 +1274,7 @@ function FilesCell({
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          "inline-flex w-full items-center justify-center gap-1 rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm text-gray-600 transition-colors hover:bg-white hover:border-gray-200",
+          "tabular inline-flex w-full items-center justify-center gap-1 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:border-line hover:bg-background",
           count === 0 && "text-gray-400"
         )}
         title="קבצים מצורפים"
@@ -1302,11 +1350,11 @@ function LongTextCell({
         type="button"
         onClick={openModal}
         className={cn(
-          "group flex w-full items-start justify-between gap-2 rounded-md border border-transparent bg-transparent px-2 py-1.5 text-right text-sm text-gray-800 outline-none transition-colors hover:bg-white hover:border-gray-200 focus:border-brand focus:bg-white",
+          "group flex w-full items-start justify-between gap-2 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-start text-sm text-foreground outline-none transition-colors hover:border-line hover:bg-background focus:border-brand-strong focus:bg-background",
           !value && "text-gray-400"
         )}
       >
-        <span className="line-clamp-2 whitespace-pre-wrap break-words flex-1 min-w-0">
+        <span className="line-clamp-2 min-w-0 flex-1 break-words whitespace-pre-wrap">
           {value || column.placeholder || "לחצו לעריכה..."}
         </span>
         <span className="flex shrink-0 items-center gap-1">
@@ -1316,38 +1364,45 @@ function LongTextCell({
               aria-label="נוסף לחוברת"
             />
           )}
-          <Maximize2 className="size-3.5 text-gray-300 transition-colors group-hover:text-gray-500" />
+          <Maximize2 className="size-3.5 text-gray-300 transition-colors group-hover:text-muted-foreground" />
         </span>
       </button>
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center"
           onClick={cancel}
         >
           <div
-            className="w-full max-w-2xl rounded-2xl bg-white shadow-xl"
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-2xl animate-page-in rounded-2xl bg-background p-6 shadow-lift"
             onClick={(e) => e.stopPropagation()}
             dir="rtl"
           >
-            <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-              <h3 className="text-lg font-semibold text-ink">{column.label}</h3>
-              <button
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-lg font-semibold text-foreground">
+                {column.label}
+              </h3>
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-sm"
                 onClick={cancel}
-                className="rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
-                aria-label="סגור"
+                aria-label="סגירה"
+                className="-me-2 text-muted-foreground"
               >
-                <X className="size-5" />
-              </button>
+                <X />
+              </Button>
             </div>
-            <div className="p-5">
+            <div className="mt-4">
               {contextValue?.trim() && (
-                <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50">
+                <div className="mb-4 rounded-xl bg-well">
                   <button
                     type="button"
                     onClick={() => setContextOpen((v) => !v)}
-                    className="flex w-full items-center justify-between gap-2 px-3 py-2 text-right text-xs font-semibold text-gray-500"
+                    aria-expanded={contextOpen}
+                    className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-start text-xs font-medium text-muted-foreground"
                   >
                     <span>{contextLabel ?? "הקשר"}</span>
                     <ChevronDown
@@ -1358,18 +1413,18 @@ function LongTextCell({
                     />
                   </button>
                   {contextOpen && (
-                    <p className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words border-t border-gray-200 px-3 py-2 text-sm text-gray-700">
+                    <p className="max-h-40 overflow-y-auto border-t border-line px-3.5 py-2.5 text-sm break-words whitespace-pre-wrap text-foreground">
                       {contextValue}
                     </p>
                   )}
                 </div>
               )}
-              <textarea
+              <Textarea
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 autoFocus
                 rows={12}
-                className="w-full resize-y rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-800 outline-none transition-colors focus:border-brand"
+                className="resize-y"
                 placeholder={column.placeholder}
                 onKeyDown={(e) => {
                   if (e.key === "Escape") {
@@ -1382,42 +1437,31 @@ function LongTextCell({
                 }}
               />
             </div>
-            <div className="flex items-center gap-2 border-t border-gray-100 px-5 py-3">
+            <div className="mt-5 flex flex-wrap items-center gap-2">
               {onPush && (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={saveAndPush}
-                  disabled={pushing || !draft.trim()}
+                  loading={pushing}
+                  disabled={!draft.trim()}
                   title={
                     !draft.trim()
                       ? "כתבו תשובה כדי להוסיף אותה לחוברת"
                       : undefined
                   }
-                  className="inline-flex items-center gap-2 rounded-lg border border-brand bg-brand/10 px-4 py-2 text-sm font-medium text-brand-strong transition-colors hover:bg-brand/20 disabled:opacity-50"
                 >
-                  {pushing ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <BookOpen className="size-4" />
-                  )}
-                  {pushed ? "הוסף שוב לחוברת" : "הוסף לחוברת העבודה"}
-                </button>
+                  {!pushing && <BookOpen />}
+                  {pushed ? "הוספה חוזרת לחוברת" : "הוספה לחוברת העבודה"}
+                </Button>
               )}
               <div className="ms-auto flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={cancel}
-                  className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
-                >
+                <Button type="button" variant="ghost" onClick={cancel}>
                   ביטול
-                </button>
-                <button
-                  type="button"
-                  onClick={save}
-                  className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-ink-deep"
-                >
-                  שמור
-                </button>
+                </Button>
+                <Button type="button" onClick={save}>
+                  שמירה
+                </Button>
               </div>
             </div>
           </div>

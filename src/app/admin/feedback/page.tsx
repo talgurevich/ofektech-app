@@ -1,22 +1,18 @@
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Mic2, Users, MessageSquare } from "lucide-react";
+import { EmptyState, PageHeader, Section } from "@/components/ui/page";
 import { resolveCohortFilter } from "@/lib/cohort-filter";
 import { AdminCohortFilter } from "@/components/admin-cohort-filter";
 
-const RATING_LABELS: Record<number, { label: string; bg: string }> = {
-  1: { label: "נמוך", bg: "bg-red-100 text-red-700" },
-  2: { label: "מתחת", bg: "bg-orange-100 text-orange-700" },
-  3: { label: "סביר", bg: "bg-yellow-100 text-yellow-700" },
-  4: { label: "טוב", bg: "bg-lime-100 text-lime-700" },
-  5: { label: "מצוין", bg: "bg-green-100 text-green-700" },
+type BadgeVariant = "destructive" | "warning" | "secondary" | "success";
+
+const RATING_VARIANTS: Record<number, BadgeVariant> = {
+  1: "destructive",
+  2: "warning",
+  3: "secondary",
+  4: "success",
+  5: "success",
 };
 
 const RATING_KEYS = [
@@ -61,23 +57,26 @@ export default async function AdminFeedbackPage({
   ]);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-ink">כל המשובים</h1>
-        <AdminCohortFilter cohorts={filter.cohorts} selected={filter.selected} />
-      </div>
+    <>
+      <PageHeader
+        title="כל המשובים"
+        actions={
+          <AdminCohortFilter cohorts={filter.cohorts} selected={filter.selected} />
+        }
+      />
 
+      <div>
       {/* Session Feedback */}
-      <section>
-        <div className="flex items-center gap-2 mb-4">
-          <Users className="size-5 text-ink" />
-          <h2 className="text-lg font-semibold text-ink">משובי פגישות מנטורינג</h2>
-          <Badge variant="secondary">{sessionFeedback?.length || 0}</Badge>
-        </div>
+      <Section
+        title={`משובי פגישות מנטורינג (${sessionFeedback?.length || 0})`}
+      >
         {!sessionFeedback || sessionFeedback.length === 0 ? (
-          <p className="text-gray-500 text-sm">אין משובים עדיין</p>
+          <EmptyState
+            title="אין משובים עדיין"
+            description="משובים על פגישות מנטורינג יופיעו כאן אחרי שיוגשו."
+          />
         ) : (
-          <div className="space-y-3">
+          <div className="rows border-y border-line">
             {sessionFeedback.map((fb) => {
               const session = fb.session as {
                 session_date: string;
@@ -88,116 +87,99 @@ export default async function AdminFeedbackPage({
               const isMentor = fb.role === "mentor";
 
               return (
-                <Card key={fb.id}>
-                  <CardContent className="pt-0 space-y-3">
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <div className="flex items-center gap-2">
-                        <div className="flex size-8 items-center justify-center rounded-full bg-ink/10">
-                          <Users className="size-3.5 text-ink" />
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-ink">
-                            {session?.venture?.name || "מיזם"} ↔ {session?.mentor?.full_name || "מנטור"}
-                          </p>
-                          <p className="text-xs text-gray-500">
-                            {session?.session_date ? formatDate(session.session_date) : ""}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="secondary" className="text-xs">
-                          {submitter?.full_name || submitter?.email}
-                        </Badge>
-                        <Badge
-                          className={`text-xs border-0 ${
-                            isMentor
-                              ? "bg-ink/10 text-ink"
-                              : "bg-brand/10 text-brand-ink"
-                          }`}
-                        >
-                          {isMentor ? "מנטור" : "יזם/ית"}
-                        </Badge>
-                      </div>
+                <article key={fb.id} className="py-5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h3 className="text-sm font-semibold text-foreground">
+                      {session?.venture?.name || "מיזם"} ↔ {session?.mentor?.full_name || "מנטור"}
+                      {session?.session_date && (
+                        <span className="tabular ms-2 font-normal text-muted-foreground">
+                          {formatDate(session.session_date)}
+                        </span>
+                      )}
+                    </h3>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-muted-foreground">
+                        {submitter?.full_name || submitter?.email}
+                      </span>
+                      <Badge variant={isMentor ? "ink" : "success"}>
+                        {isMentor ? "מנטור" : "יזם/ית"}
+                      </Badge>
                     </div>
+                  </div>
 
-                    {/* Ratings */}
-                    {isMentor && (
-                      <div className="flex flex-wrap gap-3">
-                        {RATING_KEYS.map((r) => {
-                          const val = fb[r.key] as number | null;
-                          if (!val) return null;
-                          const style = RATING_LABELS[val];
-                          return (
-                            <div key={r.key} className="text-center">
-                              <p className="text-[10px] text-gray-500 mb-0.5">{r.label}</p>
-                              <Badge className={`${style.bg} border-0 text-xs`}>
+                  {/* Ratings */}
+                  {isMentor && (
+                    <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                      {RATING_KEYS.map((r) => {
+                        const val = fb[r.key] as number | null;
+                        if (!val) return null;
+                        return (
+                          <div key={r.key} className="flex items-center gap-1.5">
+                            <dt className="text-xs text-muted-foreground">{r.label}</dt>
+                            <dd>
+                              <Badge
+                                variant={RATING_VARIANTS[val] ?? "secondary"}
+                                className="tabular"
+                              >
                                 {val}/5
                               </Badge>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
+                            </dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                  )}
 
-                    {fb.content && (
-                      <div className="bg-gray-50 rounded-lg px-3 py-2">
-                        <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                          {fb.content}
-                        </p>
-                      </div>
-                    )}
+                  {fb.content && (
+                    <p className="mt-3 max-w-prose text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                      {fb.content}
+                    </p>
+                  )}
 
-                    <p className="text-xs text-gray-400">{formatDate(fb.submitted_at)}</p>
-                  </CardContent>
-                </Card>
+                  <p className="tabular mt-2 text-xs text-muted-foreground">
+                    הוגש {formatDate(fb.submitted_at)}
+                  </p>
+                </article>
               );
             })}
           </div>
         )}
-      </section>
+      </Section>
 
       {/* Lecture Feedback */}
-      <section>
-        <div className="flex items-center gap-2 mb-4">
-          <Mic2 className="size-5 text-ink" />
-          <h2 className="text-lg font-semibold text-ink">משובי הרצאות</h2>
-          <Badge variant="secondary">{lectureFeedback?.length || 0}</Badge>
-        </div>
+      <Section title={`משובי הרצאות (${lectureFeedback?.length || 0})`}>
         {!lectureFeedback || lectureFeedback.length === 0 ? (
-          <p className="text-gray-500 text-sm">אין משובים עדיין</p>
+          <EmptyState
+            title="אין משובים עדיין"
+            description="משובים על הרצאות יופיעו כאן אחרי שיוגשו."
+          />
         ) : (
-          <div className="space-y-3">
+          <div className="rows border-y border-line">
             {lectureFeedback.map((fb) => {
               const lecture = fb.lecture as { title: string; scheduled_date: string } | null;
               return (
-                <Card key={fb.id}>
-                  <CardContent className="pt-0 space-y-2">
-                    <div className="flex items-center gap-2">
-                      <div className="flex size-8 items-center justify-center rounded-full bg-brand/10">
-                        <Mic2 className="size-3.5 text-brand-ink" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-ink">
-                          {lecture?.title || "הרצאה"}
-                        </p>
-                        <p className="text-xs text-gray-500">
-                          {lecture?.scheduled_date ? formatDate(lecture.scheduled_date) : ""}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="bg-gray-50 rounded-lg px-3 py-2">
-                      <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                        {fb.content}
-                      </p>
-                    </div>
-                    <p className="text-xs text-gray-400">{formatDate(fb.submitted_at)}</p>
-                  </CardContent>
-                </Card>
+                <article key={fb.id} className="py-5">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    {lecture?.title || "הרצאה"}
+                    {lecture?.scheduled_date && (
+                      <span className="tabular ms-2 font-normal text-muted-foreground">
+                        {formatDate(lecture.scheduled_date)}
+                      </span>
+                    )}
+                  </h3>
+                  <p className="mt-2 max-w-prose text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                    {fb.content}
+                  </p>
+                  <p className="tabular mt-2 text-xs text-muted-foreground">
+                    הוגש {formatDate(fb.submitted_at)}
+                  </p>
+                </article>
               );
             })}
           </div>
         )}
-      </section>
-    </div>
+      </Section>
+      </div>
+    </>
   );
 }

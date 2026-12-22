@@ -2,17 +2,12 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { formatDate } from "@/lib/utils";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { Page, PageHeader, Section, Rows, EmptyState } from "@/components/ui/page";
 import {
   CheckCircle2,
-  Clock,
+  ChevronDown,
   Mic2,
   Video,
   MapPin,
@@ -21,6 +16,7 @@ import {
   Paperclip,
   PencilLine,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { LectureResourcesSection } from "@/components/lecture-resources-section";
 import { LectureNotes } from "@/components/lecture-notes";
 
@@ -133,158 +129,167 @@ export default async function LecturesPage() {
   });
   const showCohortHeaders = sortedGroups.length > 1;
 
-  return (
-    <main className="max-w-4xl mx-auto p-4 md:p-8">
-      <div className="mb-5">
-        <h1 className="text-2xl md:text-3xl font-bold text-ink">סילבוס</h1>
-        <p className="text-sm text-gray-500 mt-1">לוח הרצאות התוכנית</p>
-      </div>
+  const linkClass =
+    "inline-flex items-center gap-1 text-sm font-medium text-brand-ink hover:underline";
+  const summaryClass =
+    "inline-flex cursor-pointer list-none items-center gap-1.5 text-sm text-muted-foreground transition-colors select-none hover:text-foreground [&::-webkit-details-marker]:hidden";
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink">
-            <Mic2 className="size-5" />
-            הרצאות
-          </CardTitle>
-          <CardDescription>כל הרצאות התוכנית, הקלטות ומצגות</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {!lectures || lectures.length === 0 ? (
-            <p className="text-gray-400 text-sm py-4 text-center">
-              אין הרצאות כרגע
-            </p>
-          ) : (
-            <div className="space-y-6">
-              {sortedGroups.map((group) => (
-                <div key={group.key} className="space-y-3">
-                  {showCohortHeaders && (
-                    <div className="flex items-center gap-2 border-b border-gray-100 pb-2">
-                      <span className="text-sm font-semibold text-ink">
-                        {group.title}
-                      </span>
-                      {group.isActive && (
-                        <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px]">
-                          פעיל
-                        </Badge>
-                      )}
-                      <span className="text-xs text-gray-400">
-                        {group.lectures!.length} הרצאות
-                      </span>
-                    </div>
-                  )}
-                  {group.lectures!.map((lecture) => {
+  return (
+    <Page>
+      <PageHeader
+        title="סילבוס"
+        description="כל הרצאות התוכנית, הקלטות, מצגות וחומרים נוספים"
+      />
+
+      {!lectures || lectures.length === 0 ? (
+        <EmptyState
+          icon={Mic2}
+          title="אין הרצאות כרגע"
+          description="כשיתפרסם לוח ההרצאות של המחזור, הוא יופיע כאן."
+        />
+      ) : (
+        sortedGroups.map((group) => (
+          <Section
+            key={group.key}
+            title={
+              showCohortHeaders ? (
+                <span className="inline-flex items-center gap-2">
+                  {group.title}
+                  {group.isActive && <Badge variant="success">פעיל</Badge>}
+                </span>
+              ) : undefined
+            }
+            description={
+              showCohortHeaders ? `${group.lectures!.length} הרצאות` : undefined
+            }
+          >
+            <Rows>
+              {group.lectures!.map((lecture) => {
                 const isPast = lecture.scheduled_date <= today;
                 const hasSubmitted = submittedLectureIds.has(lecture.id);
 
                 return (
-                  <div
-                    key={lecture.id}
-                    className={`flex items-start gap-4 rounded-lg p-3 transition-colors ${
-                      !isPast ? "bg-gray-50/50" : "bg-white hover:bg-gray-50/50"
-                    }`}
-                  >
-                    <div
-                      className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                        hasSubmitted
+                  <div key={lecture.id} className="flex items-start gap-4 py-5">
+                    <span
+                      className={cn(
+                        "tabular flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+                        isPast
                           ? "bg-primary text-primary-foreground"
-                          : isPast
-                            ? "bg-ink text-white"
-                            : "bg-gray-200 text-gray-500"
-                      }`}
+                          : "bg-secondary text-muted-foreground"
+                      )}
                     >
                       {lecture.lecture_number || "#"}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-ink">{lecture.title}</p>
-                      <div className="flex flex-wrap items-center gap-2 mt-1">
-                        <span className="text-xs text-gray-500">
-                          {formatDate(lecture.scheduled_date)}
-                        </span>
-                        {lecture.lecturer && (
-                          <span className="text-xs text-gray-400">{lecture.lecturer}</span>
-                        )}
-                        {lecture.location && (
-                          <Badge variant="secondary" className="text-[10px] gap-1">
-                            {lecture.location === "זום" ? (
-                              <Video className="size-3" />
-                            ) : (
-                              <MapPin className="size-3" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-foreground">
+                            {lecture.title}
+                          </p>
+                          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                            <span>{formatDate(lecture.scheduled_date)}</span>
+                            {lecture.lecturer && (
+                              <>
+                                <span aria-hidden>·</span>
+                                <span>{lecture.lecturer}</span>
+                              </>
                             )}
-                            {lecture.location}
-                          </Badge>
-                        )}
-                        {isPast && lecture.recording_url && (
-                          <a
-                            href={lecture.recording_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-brand-ink hover:underline"
-                          >
-                            <Video className="size-3" /> הקלטה <ExternalLink className="size-2.5" />
-                          </a>
-                        )}
-                        {isPast && lecture.presentation_url && (
-                          <a
-                            href={lecture.presentation_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-brand-ink hover:underline"
-                          >
-                            <FileText className="size-3" /> מצגת <ExternalLink className="size-2.5" />
-                          </a>
-                        )}
+                            {lecture.location && (
+                              <>
+                                <span aria-hidden>·</span>
+                                <span className="inline-flex items-center gap-1">
+                                  {lecture.location === "זום" ? (
+                                    <Video className="size-3.5" />
+                                  ) : (
+                                    <MapPin className="size-3.5" />
+                                  )}
+                                  {lecture.location}
+                                </span>
+                              </>
+                            )}
+                          </p>
+                        </div>
+                        <div className="shrink-0">
+                          {isCandidate && hasSubmitted ? (
+                            <Badge variant="success">
+                              <CheckCircle2 /> הושלם
+                            </Badge>
+                          ) : isCandidate && isPast ? (
+                            <Link
+                              href={`/lectures/${lecture.id}/feedback`}
+                              className={buttonVariants({ size: "sm" })}
+                            >
+                              מילוי משוב
+                            </Link>
+                          ) : !isPast ? (
+                            <Badge variant="secondary">בקרוב</Badge>
+                          ) : null}
+                        </div>
                       </div>
+
                       {lecture.description && (
-                        <p className="text-xs text-gray-600 mt-2 whitespace-pre-line">
+                        <p className="mt-2 max-w-prose text-sm whitespace-pre-line text-muted-foreground">
                           {lecture.description}
                         </p>
                       )}
-                      <details className="mt-2 group">
-                        <summary className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-ink cursor-pointer list-none">
-                          <Paperclip className="size-3" />
-                          חומרים נוספים
-                        </summary>
-                        <div className="mt-2">
-                          <LectureResourcesSection lectureId={lecture.id} />
+
+                      {isPast && (lecture.recording_url || lecture.presentation_url) && (
+                        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+                          {lecture.recording_url && (
+                            <a
+                              href={lecture.recording_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={linkClass}
+                            >
+                              <Video className="size-4" /> הקלטה
+                              <ExternalLink className="size-3" />
+                            </a>
+                          )}
+                          {lecture.presentation_url && (
+                            <a
+                              href={lecture.presentation_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={linkClass}
+                            >
+                              <FileText className="size-4" /> מצגת
+                              <ExternalLink className="size-3" />
+                            </a>
+                          )}
                         </div>
-                      </details>
-                      <details className="mt-1 group">
-                        <summary className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-ink cursor-pointer list-none">
-                          <PencilLine className="size-3" />
-                          ההערות שלי
-                        </summary>
-                        <div className="mt-2">
-                          <LectureNotes lectureId={lecture.id} />
-                        </div>
-                      </details>
-                    </div>
-                    <div className="shrink-0">
-                      {isCandidate && hasSubmitted ? (
-                        <Badge className="bg-brand/10 text-brand-ink border-0 hover:bg-brand/10">
-                          <CheckCircle2 className="size-3 ml-1" /> הושלם
-                        </Badge>
-                      ) : isCandidate && isPast ? (
-                        <Link
-                          href={`/lectures/${lecture.id}/feedback`}
-                          className="inline-flex items-center gap-1 rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-ink/90 transition-colors"
-                        >
-                          מלא משוב
-                        </Link>
-                      ) : !isPast ? (
-                        <Badge variant="secondary" className="text-gray-400">
-                          <Clock className="size-3 ml-1" /> בקרוב
-                        </Badge>
-                      ) : null}
+                      )}
+
+                      <div className="mt-3 space-y-2">
+                        <details className="group/res">
+                          <summary className={summaryClass}>
+                            <Paperclip className="size-3.5" />
+                            חומרים נוספים
+                            <ChevronDown className="size-3.5 transition-transform group-open/res:rotate-180" />
+                          </summary>
+                          <div className="mt-3 mb-2">
+                            <LectureResourcesSection lectureId={lecture.id} />
+                          </div>
+                        </details>
+                        <details className="group/notes">
+                          <summary className={summaryClass}>
+                            <PencilLine className="size-3.5" />
+                            ההערות שלי
+                            <ChevronDown className="size-3.5 transition-transform group-open/notes:rotate-180" />
+                          </summary>
+                          <div className="mt-3">
+                            <LectureNotes lectureId={lecture.id} />
+                          </div>
+                        </details>
+                      </div>
                     </div>
                   </div>
                 );
-                  })}
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </main>
+              })}
+            </Rows>
+          </Section>
+        ))
+      )}
+    </Page>
   );
 }

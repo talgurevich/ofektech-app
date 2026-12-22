@@ -9,13 +9,17 @@ import {
   Upload,
   Link as LinkIcon,
   Trash2,
-  Loader2,
   File as FileIcon,
   Image as ImageIcon,
   Film,
   Music,
 } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface Props {
   lectureId: string;
@@ -129,6 +133,7 @@ export function LectureResourcesSection({
       setLinkTitle("");
       setLinkUrl("");
       await refresh();
+      toast.success("הקישור נוסף");
     }
     setBusy(false);
   }
@@ -198,6 +203,7 @@ export function LectureResourcesSection({
     setFileTitle("");
     if (fileInputRef.current) fileInputRef.current.value = "";
     await refresh();
+    toast.success("הקובץ הועלה");
     setBusy(false);
   }
 
@@ -213,38 +219,39 @@ export function LectureResourcesSection({
       .delete()
       .eq("id", r.id);
     if (delErr) setError(delErr.message);
-    else await refresh();
+    else {
+      await refresh();
+      toast.success("החומר נמחק");
+    }
     setBusy(false);
   }
 
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn("space-y-4", className)}>
       {loading ? (
-        <div className="flex items-center justify-center py-3">
-          <Loader2 className="size-4 animate-spin text-gray-400" />
+        <div role="status" aria-label="טוען" className="space-y-2.5 py-1">
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-4 w-1/2" />
         </div>
       ) : resources.length === 0 ? (
-        <p className="text-xs text-gray-400">אין חומרים מצורפים</p>
+        <p className="text-sm text-muted-foreground">אין חומרים מצורפים</p>
       ) : (
-        <ul className="space-y-1.5">
+        <ul className="rows border-y border-line">
           {resources.map((r) => {
             const Icon = iconForResource(r);
             return (
-              <li
-                key={r.id}
-                className="flex items-center gap-2 rounded-lg border border-gray-100 bg-white px-3 py-2 hover:bg-gray-50 transition-colors"
-              >
-                <Icon className="size-4 text-gray-500 shrink-0" />
+              <li key={r.id} className="flex items-center gap-3 py-2.5">
+                <Icon className="size-4 shrink-0 text-gray-400" />
                 <a
                   href={r.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 min-w-0 text-sm text-ink hover:text-brand-ink truncate"
+                  className="min-w-0 flex-1 truncate text-sm font-medium text-foreground transition-colors hover:text-brand-ink"
                 >
                   {r.title}
                 </a>
                 {r.kind === "file" && r.size_bytes ? (
-                  <span className="text-[10px] text-gray-400 tabular-nums shrink-0">
+                  <span className="tabular shrink-0 text-xs text-gray-500">
                     {formatSize(r.size_bytes)}
                   </span>
                 ) : null}
@@ -252,21 +259,25 @@ export function LectureResourcesSection({
                   href={r.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-brand-ink shrink-0"
-                  title="פתח בלשונית חדשה"
+                  className="shrink-0 text-gray-400 transition-colors hover:text-brand-ink"
+                  title="פתיחה בלשונית חדשה"
+                  aria-label={`פתיחת ${r.title} בלשונית חדשה`}
                 >
-                  <ExternalLink className="size-3.5" />
+                  <ExternalLink className="size-4" />
                 </a>
                 {editable && (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => remove(r)}
                     disabled={busy}
-                    className="text-gray-400 hover:text-red-600 shrink-0"
-                    title="מחק"
+                    className="text-gray-400 hover:text-destructive"
+                    title="מחיקה"
+                    aria-label={`מחיקת ${r.title}`}
                   >
-                    <Trash2 className="size-3.5" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                 )}
               </li>
             );
@@ -275,52 +286,58 @@ export function LectureResourcesSection({
       )}
 
       {editable && (
-        <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50/40 p-3 space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2">
-            <input
+        <div className="space-y-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto]">
+            <Input
               type="text"
               value={linkTitle}
               onChange={(e) => setLinkTitle(e.target.value)}
               placeholder="שם הקישור"
-              className="rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+              aria-label="שם הקישור"
+              className="bg-background"
             />
-            <input
+            <Input
               type="url"
               dir="ltr"
               value={linkUrl}
               onChange={(e) => setLinkUrl(e.target.value)}
               placeholder="https://..."
-              className="rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+              aria-label="כתובת הקישור"
+              className="bg-background"
             />
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={addLink}
               disabled={busy || !linkTitle.trim() || !linkUrl.trim()}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-[#2a3a5c] disabled:opacity-50 transition-colors"
             >
-              <LinkIcon className="size-3.5" />
-              הוסף קישור
-            </button>
+              <LinkIcon />
+              הוספת קישור
+            </Button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2 items-center">
-            <input
+          <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[1fr_auto]">
+            <Input
               type="text"
               value={fileTitle}
               onChange={(e) => setFileTitle(e.target.value)}
-              placeholder="שם תצוגה לקובץ (לא חובה — ברירת מחדל: שם הקובץ)"
-              className="rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+              placeholder="שם תצוגה לקובץ (לא חובה, ברירת המחדל היא שם הקובץ)"
+              aria-label="שם תצוגה לקובץ"
+              className="bg-background"
             />
             <label
               className={cn(
-                "inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-ink-deep transition-colors cursor-pointer",
-                busy && "opacity-50 pointer-events-none"
+                buttonVariants({ variant: "outline" }),
+                busy && "pointer-events-none opacity-50"
               )}
             >
               {busy ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <span
+                  aria-hidden
+                  className="size-4 shrink-0 animate-spin rounded-full border-2 border-current border-e-transparent"
+                />
               ) : (
-                <Upload className="size-3.5" />
+                <Upload />
               )}
               העלאת קובץ
               <input
@@ -335,7 +352,7 @@ export function LectureResourcesSection({
             </label>
           </div>
 
-          {error && <p className="text-xs text-red-600">{error}</p>}
+          {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
       )}
     </div>

@@ -1,4 +1,5 @@
 import { hasAccess, loadCandidates } from "@/lib/candidates-filtering";
+import { EmptyState, Page, PageHeader } from "@/components/ui/page";
 import { PasscodeGate } from "./gate";
 import { CandidateList } from "./list";
 
@@ -10,9 +11,12 @@ export default async function CandidatesFilteringPage() {
   const data = await loadCandidates();
   if (!data) {
     return (
-      <main className="px-4 py-16 text-center text-gray-600">
-        לא נמצאו נתוני מועמדים. יש להעלות אותם עם scripts/upload-candidates-filtering.ts
-      </main>
+      <Page width="wide">
+        <EmptyState
+          title="לא נמצאו נתוני מועמדים"
+          description="יש להעלות אותם עם scripts/upload-candidates-filtering.ts"
+        />
+      </Page>
     );
   }
 
@@ -25,17 +29,14 @@ export default async function CandidatesFilteringPage() {
   }));
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
-      <header className="mb-6">
-        <p className="text-xs font-semibold tracking-wide text-ink/60">OfekTech · מחזור ג׳</p>
-        <h1 className="text-2xl sm:text-3xl font-bold text-ink">{data.title}</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          {data.candidates.length} מועמדים · לחצו על מועמד לצפייה בכל הפרטים
-        </p>
-      </header>
-
+    <Page width="wide">
+      <p className="mb-2 text-sm text-muted-foreground">OfekTech · מחזור ג׳</p>
+      <PageHeader
+        title={data.title}
+        description={`${data.candidates.length} מועמדים · לחצו על מועמד לצפייה בכל הפרטים`}
+      />
 
       <CandidateList items={items} />
-    </main>
+    </Page>
   );
 }

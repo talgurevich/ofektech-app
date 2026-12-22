@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { Footer } from "@/components/footer";
+import { EmptyState, Page, PageHeader } from "@/components/ui/page";
 import { DemoDayJudgeForm } from "./form";
 import { byPitchOrder, isJudgeableVenture } from "@/lib/demo-day-ventures";
 
@@ -28,16 +30,12 @@ export default async function DemoDayJudgesPage() {
 
   if (!cohort?.demo_day_judging_open) {
     return (
-      <main className="min-h-screen bg-canvas py-10 px-4">
-        <div className="max-w-2xl mx-auto text-center">
-          <h1 className="text-2xl font-bold text-ink mb-2">
-            שיפוט Demo Day
-          </h1>
-          <p className="text-sm text-gray-600">
-            טופס השיפוט אינו פתוח כרגע. תודה רבה לכל השופטים!
-          </p>
-        </div>
-      </main>
+      <Frame>
+        <PageHeader
+          title="שיפוט Demo Day"
+          description="טופס השיפוט אינו פתוח כרגע. תודה רבה לכל השופטים."
+        />
+      </Frame>
     );
   }
 
@@ -72,26 +70,32 @@ export default async function DemoDayJudgesPage() {
     }));
 
   return (
-    <main className="min-h-screen bg-canvas py-10 px-4">
-      <div className="max-w-2xl mx-auto">
-        <header className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-ink mb-2">
-            שיפוט Demo Day
-          </h1>
-          <p className="text-sm text-gray-600">
-            בחרו את המיזם שהרגע הציג, הזינו את שמכם ודרגו. אפשר לחזור למיזם
-            שכבר דירגתם ולעדכן את הציון.
-          </p>
-        </header>
+    <Frame>
+      <PageHeader
+        title="שיפוט Demo Day"
+        description="בחרו את המיזם שהרגע הציג, הזינו את שמכם ודרגו. אפשר לחזור למיזם שכבר דירגתם ולעדכן את הציון."
+      />
 
-        {ventures.length === 0 ? (
-          <p className="text-center text-sm text-gray-500">
-            אין מיזמים במחזור הפעיל.
-          </p>
-        ) : (
-          <DemoDayJudgeForm ventures={ventures} />
-        )}
-      </div>
-    </main>
+      {ventures.length === 0 ? (
+        <EmptyState title="אין מיזמים במחזור הפעיל." />
+      ) : (
+        <DemoDayJudgeForm ventures={ventures} />
+      )}
+    </Frame>
+  );
+}
+
+/** The signed-out frame: logo, content, quiet footer. */
+function Frame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-svh flex-col">
+      <header className="mx-auto w-full max-w-2xl px-5 pt-6 md:px-10">
+        <img src="/logo.png" alt="OfekTech" className="h-7 w-auto" />
+      </header>
+      <Page width="narrow" className="flex-1">
+        {children}
+      </Page>
+      <Footer />
+    </div>
   );
 }

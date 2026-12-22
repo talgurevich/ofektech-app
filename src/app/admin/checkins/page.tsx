@@ -1,21 +1,43 @@
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, moodLabel } from "@/lib/utils";
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState, PageHeader } from "@/components/ui/page";
 import { ClipboardCheck } from "lucide-react";
 import { resolveCohortFilter } from "@/lib/cohort-filter";
 import { AdminCohortFilter } from "@/components/admin-cohort-filter";
 
-const MOOD_COLORS: Record<number, string> = {
-  1: "bg-red-100 text-red-700",
-  2: "bg-orange-100 text-orange-700",
-  3: "bg-yellow-100 text-yellow-700",
-  4: "bg-lime-100 text-lime-700",
-  5: "bg-green-100 text-green-700",
+type BadgeVariant = "destructive" | "warning" | "secondary" | "success";
+
+const MOOD_VARIANTS: Record<number, BadgeVariant> = {
+  1: "destructive",
+  2: "warning",
+  3: "secondary",
+  4: "success",
+  5: "success",
 };
+
+function Field({
+  label,
+  children,
+  wide,
+  pre,
+}: {
+  label: string;
+  children: React.ReactNode;
+  wide?: boolean;
+  pre?: boolean;
+}) {
+  return (
+    <div className={wide ? "sm:col-span-2" : undefined}>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd
+        className={`mt-0.5 text-sm text-foreground ${pre ? "whitespace-pre-wrap" : ""}`}
+      >
+        {children}
+      </dd>
+    </div>
+  );
+}
 
 export default async function AdminCheckinsPage({
   searchParams,
@@ -37,104 +59,89 @@ export default async function AdminCheckinsPage({
   const { data: checkins } = await query;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <ClipboardCheck className="size-6 text-ink" />
-          <h1 className="text-2xl font-bold text-ink">שאלוני פתיחה</h1>
-          <Badge variant="secondary">{checkins?.length || 0}</Badge>
-        </div>
-        <AdminCohortFilter cohorts={filter.cohorts} selected={filter.selected} />
-      </div>
+    <>
+      <PageHeader
+        title="שאלוני פתיחה"
+        description={`${checkins?.length || 0} שאלונים במחזור שנבחר`}
+        actions={
+          <AdminCohortFilter cohorts={filter.cohorts} selected={filter.selected} />
+        }
+      />
 
       {!checkins || checkins.length === 0 ? (
-        <p className="text-gray-500">אין שאלוני פתיחה במחזור שנבחר</p>
+        <EmptyState
+          icon={ClipboardCheck}
+          title="אין שאלוני פתיחה במחזור שנבחר"
+          description="שאלונים יופיעו כאן אחרי שהיזמים ימלאו אותם."
+        />
       ) : (
-        <div className="space-y-4">
+        <div className="rows border-y border-line">
           {checkins.map((c) => {
             const candidate = c.candidate as { full_name: string; email: string } | null;
             return (
-              <Card key={c.id}>
-                <CardContent className="pt-0 space-y-4">
-                  {/* Header */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="flex size-8 items-center justify-center rounded-full bg-brand/10">
-                        <ClipboardCheck className="size-3.5 text-brand-ink" />
-                      </div>
-                      <span className="font-semibold text-ink">
-                        {candidate?.full_name || candidate?.email || "—"}
-                      </span>
-                    </div>
-                    <Badge variant="secondary" className="text-xs">
-                      {formatDate(c.submitted_at || c.period_start)}
-                    </Badge>
-                  </div>
+              <article key={c.id} className="py-6">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h2 className="text-base font-semibold text-foreground">
+                    {candidate?.full_name || candidate?.email || "—"}
+                  </h2>
+                  <span className="tabular text-sm text-muted-foreground">
+                    {formatDate(c.submitted_at || c.period_start)}
+                  </span>
+                </div>
 
+                <dl className="mt-3 grid gap-x-10 gap-y-3 sm:grid-cols-2">
                   {/* Opening check-in fields */}
                   {c.type === "opening" && (
-                    <div className="space-y-2">
+                    <>
                       {c.venture_name && (
-                        <div className="bg-brand/5 rounded-lg px-3 py-2">
-                          <p className="text-[10px] text-gray-500 mb-0.5">שם המיזם</p>
-                          <p className="text-sm text-gray-700 font-medium">{c.venture_name}</p>
-                        </div>
+                        <Field label="שם המיזם">
+                          <span className="font-medium">{c.venture_name}</span>
+                        </Field>
                       )}
                       {c.venture_stage && (
-                        <div className="bg-gray-50 rounded-lg px-3 py-2">
-                          <p className="text-[10px] text-gray-500 mb-0.5">שלב המיזם</p>
-                          <p className="text-sm text-gray-700">{c.venture_stage}</p>
-                        </div>
+                        <Field label="שלב המיזם">{c.venture_stage}</Field>
                       )}
                       {c.expectations && (
-                        <div className="bg-gray-50 rounded-lg px-3 py-2">
-                          <p className="text-[10px] text-gray-500 mb-0.5">ציפיות מהתוכנית</p>
-                          <p className="text-sm text-gray-700 whitespace-pre-wrap">{c.expectations}</p>
-                        </div>
+                        <Field label="ציפיות מהתוכנית" wide pre>
+                          {c.expectations}
+                        </Field>
                       )}
                       {c.most_important_outcome && (
-                        <div className="bg-gray-50 rounded-lg px-3 py-2">
-                          <p className="text-[10px] text-gray-500 mb-0.5">הכי חשוב לצאת עם</p>
-                          <p className="text-sm text-gray-700">{c.most_important_outcome}</p>
-                        </div>
+                        <Field label="הכי חשוב לצאת עם" wide>
+                          {c.most_important_outcome}
+                        </Field>
                       )}
                       {c.main_goal_3m && (
-                        <div className="bg-blue-50/50 rounded-lg px-3 py-2">
-                          <p className="text-[10px] text-gray-500 mb-0.5">יעד ל-3 חודשים</p>
-                          <p className="text-sm text-gray-700 whitespace-pre-wrap">{c.main_goal_3m}</p>
-                        </div>
+                        <Field label="יעד ל-3 חודשים" wide pre>
+                          {c.main_goal_3m}
+                        </Field>
                       )}
                       {c.concerns && (
-                        <div className="bg-red-50/50 rounded-lg px-3 py-2">
-                          <p className="text-[10px] text-gray-500 mb-0.5">חששות</p>
-                          <p className="text-sm text-gray-700 whitespace-pre-wrap">{c.concerns}</p>
-                        </div>
+                        <Field label="חששות" wide pre>
+                          {c.concerns}
+                        </Field>
                       )}
                       {c.team_notes && (
-                        <div className="bg-gray-50 rounded-lg px-3 py-2">
-                          <p className="text-[10px] text-gray-500 mb-0.5">הערות לצוות</p>
-                          <p className="text-sm text-gray-700 whitespace-pre-wrap">{c.team_notes}</p>
-                        </div>
+                        <Field label="הערות לצוות" wide pre>
+                          {c.team_notes}
+                        </Field>
                       )}
-                    </div>
+                    </>
                   )}
 
                   {c.mood != null && (
-                    <div className="flex flex-wrap gap-3">
-                      <div className="text-center">
-                        <p className="text-[10px] text-gray-500 mb-0.5">מצב רוח לקראת התוכנית</p>
-                        <Badge className={`${MOOD_COLORS[c.mood]} border-0 text-xs`}>
-                          {moodLabel(c.mood)}
-                        </Badge>
-                      </div>
-                    </div>
+                    <Field label="מצב רוח לקראת התוכנית">
+                      <Badge variant={MOOD_VARIANTS[c.mood] ?? "secondary"}>
+                        {moodLabel(c.mood)}
+                      </Badge>
+                    </Field>
                   )}
-                </CardContent>
-              </Card>
+                </dl>
+              </article>
             );
           })}
         </div>
       )}
-    </div>
+    </>
   );
 }

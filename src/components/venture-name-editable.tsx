@@ -13,7 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Loader2, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 
 export function VentureNameEditable({ currentName }: { currentName: string }) {
   const router = useRouter();
@@ -67,11 +67,11 @@ export function VentureNameEditable({ currentName }: { currentName: string }) {
       <button
         type="button"
         onClick={() => handleOpenChange(true)}
-        className="group inline-flex items-center gap-1.5 text-xl font-bold text-ink leading-tight hover:text-brand-ink transition-colors"
+        className="group inline-flex items-center gap-2 text-start text-xl leading-tight font-semibold text-foreground transition-colors hover:text-brand-ink"
         title="שינוי שם המיזם"
       >
         <span>{currentName}</span>
-        <Pencil className="size-3.5 opacity-0 group-hover:opacity-70 transition-opacity" />
+        <Pencil className="size-3.5 shrink-0 text-gray-400 transition-colors group-hover:text-brand-ink" />
       </button>
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -95,7 +95,7 @@ export function VentureNameEditable({ currentName }: { currentName: string }) {
                 maxLength={120}
                 required
               />
-              {error ? <p className="text-xs text-red-600">{error}</p> : null}
+              {error ? <p className="text-sm text-destructive">{error}</p> : null}
             </div>
 
             <DialogFooter>
@@ -109,17 +109,11 @@ export function VentureNameEditable({ currentName }: { currentName: string }) {
               </Button>
               <Button
                 type="submit"
-                disabled={submitting || name.trim().length < 2}
+                loading={submitting}
+                disabled={name.trim().length < 2}
                 className="min-w-28"
               >
-                {submitting ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    שומר...
-                  </>
-                ) : (
-                  "שמור"
-                )}
+                שמירת השם
               </Button>
             </DialogFooter>
           </form>

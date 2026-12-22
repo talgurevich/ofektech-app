@@ -11,6 +11,8 @@ import {
   X,
 } from "lucide-react";
 import type { Notification } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const TYPE_ICONS: Record<string, React.ElementType> = {
   feedback: MessageSquare,
@@ -135,41 +137,47 @@ export function NotificationBell() {
 
   return (
     <div className="relative" ref={ref}>
-      {/* Bell button */}
       <button
         onClick={() => setOpen((prev) => !prev)}
-        className="relative flex items-center justify-center size-9 rounded-xl text-gray-500 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+        className="relative flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         aria-label="התראות"
+        aria-expanded={open}
       >
         <Bell className="size-5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -left-0.5 flex items-center justify-center size-5 rounded-full bg-red-500 text-white text-[10px] font-bold leading-none">
+          <span className="tabular absolute -end-0.5 -top-0.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-semibold text-white">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
       </button>
 
-      {/* Dropdown */}
       {open && (
-        <div className="absolute left-0 md:left-auto md:right-0 top-full mt-2 w-[calc(100vw-2rem)] md:w-96 bg-white rounded-2xl shadow-lift ring-1 ring-line z-50 overflow-hidden">
-          {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-            <h3 className="text-sm font-semibold text-ink">התראות</h3>
-            <button
-              onClick={() => setOpen(false)}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
-            >
-              <X className="size-4" />
-            </button>
+        <div className="absolute end-0 top-full z-50 mt-2 w-[calc(100vw-2rem)] overflow-hidden rounded-2xl bg-background shadow-lift ring-1 ring-line md:start-0 md:end-auto md:w-96">
+          <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-2.5">
+            <h3 className="text-sm font-semibold text-foreground">התראות</h3>
+            <div className="flex items-center gap-1">
+              {unreadCount > 0 && (
+                <Button variant="link" size="xs" onClick={markAllRead}>
+                  סימון הכל כנקרא
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => setOpen(false)}
+                aria-label="סגירה"
+                className="-me-1.5 text-muted-foreground"
+              >
+                <X />
+              </Button>
+            </div>
           </div>
 
-          {/* Notifications list */}
-          <div className="max-h-80 overflow-y-auto">
+          <div className="rows max-h-80 overflow-y-auto border-t border-line">
             {notifications.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 px-4">
-                <Bell className="size-8 text-gray-300 mb-2" />
-                <p className="text-sm text-gray-400">אין התראות חדשות</p>
-              </div>
+              <p className="px-4 py-10 text-center text-sm text-muted-foreground">
+                אין התראות חדשות
+              </p>
             ) : (
               notifications.map((n) => {
                 const Icon = TYPE_ICONS[n.type] || Bell;
@@ -177,57 +185,42 @@ export function NotificationBell() {
                   <button
                     key={n.id}
                     onClick={() => handleNotificationClick(n)}
-                    className={`w-full flex items-start gap-3 px-4 py-3 text-right transition-colors hover:bg-gray-50 ${
-                      !n.read
-                        ? "border-r-[3px] border-r-brand bg-brand/[0.03]"
-                        : "border-r-[3px] border-r-transparent opacity-60"
-                    }`}
+                    className="flex w-full items-start gap-3 px-4 py-3 text-start transition-colors hover:bg-muted"
                   >
-                    <div
-                      className={`mt-0.5 flex items-center justify-center size-8 shrink-0 rounded-full ${
-                        !n.read
-                          ? "bg-brand/10 text-brand-ink"
-                          : "bg-gray-100 text-gray-400"
-                      }`}
-                    >
-                      <Icon className="size-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
+                    <Icon
+                      className={cn(
+                        "mt-0.5 size-4 shrink-0",
+                        n.read ? "text-gray-400" : "text-brand-ink"
+                      )}
+                    />
+                    <div className="min-w-0 flex-1">
                       <p
-                        className={`text-sm leading-snug ${
-                          !n.read
-                            ? "font-medium text-ink"
-                            : "text-gray-500"
-                        }`}
+                        className={cn(
+                          "text-sm leading-snug",
+                          n.read
+                            ? "text-muted-foreground"
+                            : "font-medium text-foreground"
+                        )}
                       >
                         {n.title}
                       </p>
                       {n.body && (
-                        <p className="text-xs text-gray-400 mt-0.5 truncate">
+                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
                           {n.body}
                         </p>
                       )}
-                      <p className="text-[11px] text-gray-300 mt-1">
+                      <p className="mt-1 text-xs text-gray-400">
                         {relativeTime(n.created_at)}
                       </p>
                     </div>
+                    {!n.read && (
+                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand" />
+                    )}
                   </button>
                 );
               })
             )}
           </div>
-
-          {/* Footer */}
-          {unreadCount > 0 && (
-            <div className="border-t border-gray-100 px-4 py-2.5">
-              <button
-                onClick={markAllRead}
-                className="w-full text-center text-sm font-medium text-brand-ink hover:text-brand-strong transition-colors"
-              >
-                סמן הכל כנקרא
-              </button>
-            </div>
-          )}
         </div>
       )}
     </div>

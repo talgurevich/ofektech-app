@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { Footer } from "@/components/footer";
+import { Page, PageHeader, Section } from "@/components/ui/page";
 
 export const metadata = {
   title: "מדריך ליזמים — כניסה לפורטל OfekTech",
@@ -8,99 +9,80 @@ export const metadata = {
 
 export default function EntrepreneurManualPage() {
   return (
-    <main className="min-h-screen bg-white">
-      <section className="flex flex-col items-center justify-center border-b border-gray-100 py-14 md:py-20 px-6 text-center">
-        <div className="mb-4">
-          <p className="text-xl md:text-2xl font-bold tracking-wide">
-            <span className="text-ink">OFEK</span>
-            <span className="text-brand-ink">TECH</span>
-          </p>
-          <p className="mt-1 text-[10px] text-brand-ink tracking-[0.3em]">
-            יזמות · חדשנות · טכנולוגיה
-          </p>
-        </div>
-        <h1 className="text-3xl md:text-4xl font-bold text-ink">מדריך ליזמים</h1>
-        <p className="mt-3 text-gray-500 text-base md:text-lg">כך מתחברים לפורטל</p>
-      </section>
-
-      <article className="mx-auto max-w-2xl px-4 md:px-6 py-10 md:py-14 space-y-6 text-[15px] leading-relaxed text-gray-700">
-        <Login variant="entrepreneur" />
-
-        <Link
-          href="/login"
-          className="inline-flex items-center gap-2 text-sm text-brand-ink hover:underline"
-        >
-          <ArrowRight className="size-4" />
-          חזרה לפורטל
+    <div className="flex min-h-svh flex-col">
+      <header className="mx-auto w-full max-w-2xl px-5 pt-6 md:px-10">
+        <Link href="/login" className="inline-block">
+          <img src="/logo.png" alt="OfekTech" className="h-7 w-auto" />
         </Link>
-      </article>
-    </main>
-  );
-}
+      </header>
 
-function Login({ variant }: { variant: "entrepreneur" | "mentor" }) {
-  const audienceLine =
-    variant === "entrepreneur"
-      ? "לאחר שתקבלו מייל הזמנה מצוות OfekTech, תוכלו להתחבר לפורטל."
-      : "לאחר שתקבלו מייל הזמנה מצוות OfekTech, תוכלו להתחבר לפורטל.";
-
-  return (
-    <section className="space-y-5">
-      <p>{audienceLine}</p>
-
-      <div className="rounded-xl border border-gray-200 bg-gray-50 p-5 text-center">
-        <p className="text-xs text-gray-500 mb-2">כתובת הפורטל</p>
-        <a
-          href="https://ofektech-portal.co.il"
-          className="text-lg font-bold text-brand-ink hover:underline"
-          dir="ltr"
-        >
-          ofektech-portal.co.il
-        </a>
-      </div>
-
-      <h2 className="text-xl font-bold text-ink pt-2">שני אופני התחברות</h2>
-
-      <div className="space-y-4">
-        <Option
-          num={1}
-          title="כניסה עם Google"
-          body={
-            <>
-              לחצו על <strong>"כניסה עם Google"</strong> והתחברו עם חשבון Google
-              שלכם. לא חייב להיות חשבון Gmail — כל חשבון שמחובר לשירות Google
-              (גם חשבון ארגוני) יעבוד.
-            </>
-          }
+      <Page width="narrow" className="flex-1">
+        <PageHeader
+          title="מדריך ליזמים"
+          description="כך מתחברים לפורטל"
+          back={{ href: "/login", label: "חזרה לפורטל" }}
         />
-        <Option
-          num={2}
-          title="קישור לאימייל (Magic Link)"
-          body={
-            <>
-              הכניסו את כתובת האימייל שבה הוזמנתם ולחצו{" "}
-              <strong>"שלח לי קישור להתחברות"</strong>. יגיע אליכם מייל עם קישור
-              חד-פעמי — לחיצה עליו תכניס אתכם ישירות לפורטל.
-            </>
-          }
-        />
-      </div>
 
-      <div className="rounded-lg border-r-4 border-brand bg-[#f0fdf4] px-4 py-3">
-        <p className="text-sm text-[#166534]">
-          <strong>💡 חשוב: </strong>רק משתמשים שהוזמנו במפורש על ידי צוות
-          התוכנית יכולים להיכנס לפורטל. אם נתקלתם בבעיה, פנו אלינו ב-
-          <a
-            href="mailto:ofektech.innovation@gmail.com"
-            className="text-brand-ink hover:underline"
-            dir="ltr"
-          >
-            ofektech.innovation@gmail.com
-          </a>
-          .
-        </p>
-      </div>
-    </section>
+        <article className="max-w-[62ch] text-[1.0625rem] leading-8 text-gray-700">
+          <p>לאחר שתקבלו מייל הזמנה מצוות OfekTech, תוכלו להתחבר לפורטל.</p>
+
+          <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-y border-line py-4">
+            <span className="text-sm text-muted-foreground">כתובת הפורטל</span>
+            <a
+              href="https://ofektech-portal.co.il"
+              className="text-lg font-semibold text-brand-ink underline-offset-4 hover:underline"
+              dir="ltr"
+            >
+              ofektech-portal.co.il
+            </a>
+          </p>
+
+          <Section title="שני אופני התחברות" className="mt-12">
+            <ol className="space-y-6">
+              <Option
+                num={1}
+                title="כניסה עם Google"
+                body={
+                  <>
+                    לחצו על <strong className="font-semibold text-foreground">"כניסה עם Google"</strong>{" "}
+                    והתחברו עם חשבון Google שלכם. לא חייב להיות חשבון Gmail: כל
+                    חשבון שמחובר לשירות Google (גם חשבון ארגוני) יעבוד.
+                  </>
+                }
+              />
+              <Option
+                num={2}
+                title="קישור לאימייל (Magic Link)"
+                body={
+                  <>
+                    הכניסו את כתובת האימייל שבה הוזמנתם ולחצו{" "}
+                    <strong className="font-semibold text-foreground">"שלח לי קישור להתחברות"</strong>.
+                    יגיע אליכם מייל עם קישור חד-פעמי. לחיצה עליו תכניס אתכם
+                    ישירות לפורטל.
+                  </>
+                }
+              />
+            </ol>
+          </Section>
+
+          <div className="mt-12 rounded-2xl bg-well px-5 py-4 text-base leading-relaxed">
+            <strong className="font-semibold text-foreground">חשוב: </strong>רק משתמשים שהוזמנו
+            במפורש על ידי צוות התוכנית יכולים להיכנס לפורטל. אם נתקלתם בבעיה,
+            פנו אלינו ב-
+            <a
+              href="mailto:ofektech.innovation@gmail.com"
+              className="text-brand-ink underline underline-offset-4 hover:no-underline"
+              dir="ltr"
+            >
+              ofektech.innovation@gmail.com
+            </a>
+            .
+          </div>
+        </article>
+      </Page>
+
+      <Footer />
+    </div>
   );
 }
 
@@ -114,14 +96,17 @@ function Option({
   body: React.ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3">
-      <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+    <li className="flex items-start gap-4">
+      <span
+        aria-hidden
+        className="tabular w-7 shrink-0 font-display text-4xl leading-none font-bold text-brand-ink"
+      >
         {num}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold text-foreground">{title}</p>
+        <p className="mt-1">{body}</p>
       </div>
-      <div className="flex-1">
-        <p className="font-semibold text-ink">{title}</p>
-        <p className="text-gray-600">{body}</p>
-      </div>
-    </div>
+    </li>
   );
 }

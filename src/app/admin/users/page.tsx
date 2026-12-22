@@ -3,11 +3,20 @@
 import { createClient } from "@/lib/supabase/client";
 import { useEffect, useState } from "react";
 import type { Profile, UserRole, Cohort } from "@/lib/types";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Users, Plus, Trash2, X, Check, Upload, FileSpreadsheet, Send } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { PageHeader, Section, Rows, Row, EmptyState } from "@/components/ui/page";
+import { ListSkeleton } from "@/components/skeletons";
+import { Users, Plus, Trash2, X, Check, Upload, Send } from "lucide-react";
 import Link from "next/link";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { ProfileAvatar } from "@/components/profile-avatar";
+
+const selectClass =
+  "h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors hover:border-ink/30 focus-visible:border-brand-strong focus-visible:ring-3 focus-visible:ring-ring/40";
 
 export default function AdminUsersPage() {
   const supabase = createClient();
@@ -18,7 +27,7 @@ export default function AdminUsersPage() {
   const [role, setRole] = useState<UserRole>("candidate");
   const [cohortId, setCohortId] = useState<string>("");
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
+  const [initialLoading, setInitialLoading] = useState(true);
   const [newCohortName, setNewCohortName] = useState("");
   const [showNewCohort, setShowNewCohort] = useState(false);
   const [showBulk, setShowBulk] = useState(false);
@@ -27,8 +36,9 @@ export default function AdminUsersPage() {
   const [bulkResults, setBulkResults] = useState<{ name: string; email: string; ok: boolean; error?: string }[]>([]);
 
   useEffect(() => {
-    loadProfiles();
-    loadCohorts();
+    Promise.all([loadProfiles(), loadCohorts()]).finally(() =>
+      setInitialLoading(false)
+    );
   }, []);
 
   async function loadProfiles() {
@@ -66,7 +76,6 @@ export default function AdminUsersPage() {
   async function handleInvite(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    setMessage("");
 
     const body: Record<string, string> = { email, full_name: fullName, role };
     if (role === "candidate" && cohortId) {
@@ -82,9 +91,9 @@ export default function AdminUsersPage() {
     const data = await res.json();
 
     if (!res.ok) {
-      setMessage(`שגיאה: ${data.error}`);
+      toast.error(`שגיאה: ${data.error}`);
     } else {
-      setMessage(`${fullName || email} נוסף/ה בהצלחה`);
+      toast.success(`${fullName || email} נוסף/ה בהצלחה`);
       setEmail("");
       setFullName("");
       loadProfiles();
@@ -100,9 +109,9 @@ export default function AdminUsersPage() {
     const data = await res.json();
 
     if (!res.ok) {
-      setMessage(`שגיאה: ${data.error}`);
+      toast.error(`שגיאה: ${data.error}`);
     } else {
-      setMessage("המשתמש נמחק");
+      toast.success("המשתמש נמחק");
       loadProfiles();
     }
   }
@@ -116,9 +125,9 @@ export default function AdminUsersPage() {
     const data = await res.json();
 
     if (!res.ok) {
-      setMessage(`שגיאה: ${data.error}`);
+      toast.error(`שגיאה: ${data.error}`);
     } else {
-      setMessage(`הזמנה נשלחה שוב ל-${email}`);
+      toast.success(`הזמנה נשלחה שוב ל-${email}`);
     }
   }
 
@@ -214,213 +223,211 @@ export default function AdminUsersPage() {
     candidatesByCohort.get(cohortName)!.push(c);
   });
 
-  return (
-    <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-ink">ניהול משתמשים</h1>
+  if (initialLoading) {
+    return <ListSkeleton bare action={false} filters rows={8} />;
+  }
 
-      {/* Cohort management */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between w-full">
-            <CardTitle className="text-base text-ink">מחזורים</CardTitle>
-            {!showNewCohort && (
-              <button
-                onClick={() => setShowNewCohort(true)}
-                className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline"
-              >
-                <Plus className="size-4" />
-                מחזור חדש
-              </button>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {cohorts.map((c) => (
-              <Badge
-                key={c.id}
-                className={`text-sm cursor-default ${
-                  c.is_active
-                    ? "bg-brand/10 text-brand-ink border-0"
-                    : "bg-gray-100 text-gray-500 border-0"
-                }`}
-              >
-                {c.name}
-                {c.is_active && " (פעיל)"}
-              </Badge>
-            ))}
-            {cohorts.length === 0 && (
-              <p className="text-sm text-gray-400">אין מחזורים עדיין</p>
-            )}
-          </div>
-          {showNewCohort && (
-            <div className="flex items-center gap-2 mt-3">
-              <input
-                type="text"
-                value={newCohortName}
-                onChange={(e) => setNewCohortName(e.target.value)}
-                placeholder="שם המחזור (למשל: מחזור א׳)"
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-              />
-              <button
-                onClick={handleCreateCohort}
-                disabled={loading}
-                className="p-2 text-primary-foreground bg-primary rounded-lg hover:bg-ink-deep disabled:opacity-50"
-              >
-                <Check className="size-4" />
-              </button>
-              <button
-                onClick={() => { setShowNewCohort(false); setNewCohortName(""); }}
-                className="p-2 text-gray-500 hover:text-gray-700"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
+  const bulkLines = bulkText.trim() ? parseBulkLines() : [];
+
+  function personRow(
+    p: (typeof profiles)[number],
+    tone: "green" | "navy" | "gray",
+    options: { link?: boolean; cohort?: boolean; actions?: boolean }
+  ) {
+    const identity = (
+      <>
+        <p className="truncate text-sm font-medium text-foreground">
+          {p.full_name || "ללא שם"}
+        </p>
+        <p className="truncate text-start text-xs text-muted-foreground" dir="ltr">
+          {p.email}
+        </p>
+      </>
+    );
+    return (
+      <Row key={p.id} className="flex-wrap gap-x-3 gap-y-2 py-2.5">
+        <ProfileAvatar
+          fullName={p.full_name}
+          email={p.email}
+          avatarUrl={p.avatar_url}
+          size={32}
+          tone={tone}
+        />
+        <div className="min-w-0 flex-1">
+          {options.link ? (
+            <Link href={`/admin/candidates/${p.id}`} className="block hover:underline">
+              {identity}
+            </Link>
+          ) : (
+            identity
           )}
-        </CardContent>
-      </Card>
+        </div>
+        {(options.cohort || options.actions) && (
+          <div className="flex shrink-0 items-center gap-1">
+            {options.cohort && (
+              <select
+                value={p.cohort_id || ""}
+                onChange={(e) => handleCohortChange(p.id, e.target.value)}
+                aria-label="מחזור"
+                className={cn(selectClass, "me-1 h-8 px-2 text-xs")}
+              >
+                <option value="">ללא מחזור</option>
+                {cohorts.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            )}
+            {options.actions && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-muted-foreground hover:text-brand-ink"
+                  onClick={() => handleResendInvite(p.email, p.full_name, p.role)}
+                  title="שלח הזמנה מחדש"
+                  aria-label="שלח הזמנה מחדש"
+                >
+                  <Send />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => handleDelete(p.id, p.full_name)}
+                  title="מחיקת משתמש"
+                  aria-label="מחיקת משתמש"
+                >
+                  <Trash2 />
+                </Button>
+              </>
+            )}
+          </div>
+        )}
+      </Row>
+    );
+  }
+
+  return (
+    <>
+      <PageHeader title="ניהול משתמשים" />
 
       {/* Invite form */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base text-ink">הוספת משתמש</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {message && (
-            <div
-              className={`px-4 py-3 rounded-lg text-sm mb-4 ${
-                message.startsWith("שגיאה")
-                  ? "bg-red-50 border border-red-200 text-red-700"
-                  : "bg-green-50 border border-green-200 text-green-700"
-              }`}
+      <Section title="הוספת משתמש">
+        <form
+          onSubmit={handleInvite}
+          className="flex flex-wrap items-center gap-2 rounded-2xl bg-well p-4"
+        >
+          <Input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="אימייל"
+            aria-label="אימייל"
+            required
+            className="min-w-[200px] flex-1"
+            dir="ltr"
+          />
+          <Input
+            type="text"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="שם מלא"
+            aria-label="שם מלא"
+            className="min-w-[200px] flex-1"
+          />
+          <select
+            value={role}
+            onChange={(e) => setRole(e.target.value as UserRole)}
+            aria-label="תפקיד"
+            className={selectClass}
+          >
+            <option value="candidate">יזם/ית</option>
+            <option value="mentor">מנטור/ית</option>
+            <option value="visitor">מאזין/ת</option>
+            <option value="admin">מנהל/ת</option>
+          </select>
+          {role === "candidate" && cohorts.length > 0 && (
+            <select
+              value={cohortId}
+              onChange={(e) => setCohortId(e.target.value)}
+              aria-label="מחזור"
+              className={selectClass}
             >
-              {message}
-            </div>
+              <option value="">בחר מחזור</option>
+              {cohorts.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
           )}
-
-          <form onSubmit={handleInvite} className="space-y-3">
-            <div className="flex flex-wrap gap-3">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="אימייל"
-                required
-                className="flex-1 min-w-[200px] px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                dir="ltr"
-              />
-              <input
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="שם מלא"
-                className="flex-1 min-w-[200px] px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-              />
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value as UserRole)}
-                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-              >
-                <option value="candidate">יזם/ית</option>
-                <option value="mentor">מנטור/ית</option>
-                <option value="visitor">מאזין/ת</option>
-                <option value="admin">מנהל/ת</option>
-              </select>
-              {role === "candidate" && cohorts.length > 0 && (
-                <select
-                  value={cohortId}
-                  onChange={(e) => setCohortId(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                >
-                  <option value="">בחר מחזור</option>
-                  {cohorts.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-              <button
-                type="submit"
-                disabled={loading}
-                className="bg-primary text-primary-foreground px-6 py-2 rounded-lg text-sm font-medium hover:bg-ink-deep disabled:opacity-50 transition-colors"
-              >
-                {loading ? "מוסיף..." : "הוסף משתמש"}
-              </button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+          <Button type="submit" loading={loading}>
+            הוסף משתמש
+          </Button>
+        </form>
+      </Section>
 
       {/* Bulk invite */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between w-full">
-            <CardTitle className="flex items-center gap-2 text-base text-ink">
-              <FileSpreadsheet className="size-4" />
-              הוספה מרובה
-            </CardTitle>
-            {!showBulk && (
-              <button
-                onClick={() => setShowBulk(true)}
-                className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline"
-              >
-                <Upload className="size-4" />
-                הוספת רשימה
-              </button>
-            )}
-          </div>
-        </CardHeader>
+      <Section
+        title="הוספה מרובה"
+        description="הדבקת רשימה של שמות, תפקידים ואימיילים"
+        action={
+          !showBulk && (
+            <Button variant="outline" size="sm" onClick={() => setShowBulk(true)}>
+              <Upload />
+              הוספת רשימה
+            </Button>
+          )
+        }
+      >
         {showBulk && (
-          <CardContent className="space-y-4">
-            <p className="text-xs text-gray-500">
-              הדביקו רשימה — כל שורה בפורמט: <span className="font-mono" dir="ltr">שם, תפקיד, אימייל</span>
+          <div className="space-y-4 rounded-2xl bg-well p-4">
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              הדביקו רשימה. כל שורה בפורמט: <span className="font-mono" dir="ltr">שם, תפקיד, אימייל</span>
               <br />
               תפקידים: candidate / mentor / visitor
               <br />
               אם לא מציינים תפקיד: <span className="font-mono" dir="ltr">שם, אימייל</span> (ברירת מחדל: candidate)
             </p>
-            <textarea
+            <Textarea
               value={bulkText}
               onChange={(e) => setBulkText(e.target.value)}
               rows={6}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand"
+              className="bg-background font-mono"
               dir="ltr"
               placeholder={`דוד כהן, candidate, david@example.com\nשרה לוי, mentor, sarah@example.com\nמשה ישראלי, moshe@example.com`}
             />
             {cohorts.length > 0 && (
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-500">מחזור ליזמים:</span>
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                מחזור ליזמים:
                 <select
                   value={bulkCohortId}
                   onChange={(e) => setBulkCohortId(e.target.value)}
-                  className="px-2 py-1 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand"
+                  className={cn(selectClass, "h-8 px-2 text-xs")}
                 >
                   <option value="">ללא</option>
                   {cohorts.map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
-              </div>
+              </label>
             )}
 
             {/* Preview */}
             {bulkText.trim() && (
               <div>
-                <p className="text-xs text-gray-500 mb-2">
-                  תצוגה מקדימה ({parseBulkLines().length} משתמשים):
+                <p className="mb-2 text-xs text-muted-foreground">
+                  תצוגה מקדימה ({bulkLines.length} משתמשים):
                 </p>
-                <div className="max-h-40 overflow-y-auto rounded-lg border border-gray-200 divide-y divide-gray-100">
-                  {parseBulkLines().map((line, i) => (
-                    <div key={i} className="flex items-center justify-between px-3 py-1.5 text-xs">
-                      <span className="text-ink font-medium">{line.full_name || "—"}</span>
+                <div className="rows max-h-40 overflow-y-auto rounded-xl bg-background px-3">
+                  {bulkLines.map((line, i) => (
+                    <div key={i} className="flex items-center justify-between gap-3 py-1.5 text-xs">
+                      <span className="font-medium text-foreground">{line.full_name || "ללא שם"}</span>
                       <div className="flex items-center gap-3">
-                        <Badge variant="secondary" className="text-[10px]">
+                        <Badge variant="secondary">
                           {line.role === "mentor" ? "מנטור" : line.role === "visitor" ? "מאזין" : "יזם"}
                         </Badge>
-                        <span className="text-gray-500" dir="ltr">{line.email || "חסר"}</span>
+                        <span className="text-muted-foreground" dir="ltr">{line.email || "חסר"}</span>
                       </div>
                     </div>
                   ))}
@@ -431,233 +438,165 @@ export default function AdminUsersPage() {
             {/* Results */}
             {bulkResults.length > 0 && (
               <div>
-                <p className="text-xs text-gray-500 mb-2">תוצאות:</p>
-                <div className="max-h-40 overflow-y-auto rounded-lg border border-gray-200 divide-y divide-gray-100">
+                <p className="mb-2 text-xs text-muted-foreground">תוצאות:</p>
+                <div className="rows max-h-40 overflow-y-auto rounded-xl bg-background px-3">
                   {bulkResults.map((r, i) => (
-                    <div key={i} className={`flex items-center justify-between px-3 py-1.5 text-xs ${r.ok ? "bg-green-50/50" : "bg-red-50/50"}`}>
-                      <span className={r.ok ? "text-green-700" : "text-red-700"}>
+                    <div
+                      key={i}
+                      className={cn(
+                        "flex items-center justify-between gap-3 py-1.5 text-xs",
+                        r.ok ? "text-brand-ink" : "text-destructive"
+                      )}
+                    >
+                      <span>
                         {r.ok ? "✓" : "✗"} {r.name}
                       </span>
-                      <span className={`${r.ok ? "text-green-600" : "text-red-600"}`} dir="ltr">
-                        {r.ok ? r.email : r.error}
-                      </span>
+                      <span dir="ltr">{r.ok ? r.email : r.error}</span>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            <div className="flex items-center gap-2 justify-end">
-              <button
+            <div className="flex items-center justify-end gap-2">
+              <Button
+                variant="ghost"
                 onClick={() => { setShowBulk(false); setBulkText(""); setBulkResults([]); }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 transition-colors"
               >
-                <X className="size-4" />
                 ביטול
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleBulkInvite}
-                disabled={loading || !bulkText.trim()}
-                className="inline-flex items-center gap-1 px-4 py-1.5 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-ink-deep disabled:opacity-50 transition-colors"
+                loading={loading}
+                disabled={!bulkText.trim()}
               >
-                <Upload className="size-4" />
-                {loading ? "מוסיף..." : `הוסף ${parseBulkLines().length} משתמשים`}
-              </button>
+                {!loading && <Upload />}
+                {`הוסף ${bulkLines.length} משתמשים`}
+              </Button>
             </div>
-          </CardContent>
+          </div>
         )}
-      </Card>
+      </Section>
+
+      {/* Cohort management */}
+      <Section
+        title="מחזורים"
+        action={
+          !showNewCohort && (
+            <Button variant="outline" size="sm" onClick={() => setShowNewCohort(true)}>
+              <Plus />
+              מחזור חדש
+            </Button>
+          )
+        }
+      >
+        <div className="flex flex-wrap gap-2">
+          {cohorts.map((c) => (
+            <Badge key={c.id} variant={c.is_active ? "success" : "secondary"}>
+              {c.name}
+              {c.is_active && " (פעיל)"}
+            </Badge>
+          ))}
+          {cohorts.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              אין מחזורים עדיין. אפשר ליצור את הראשון מכאן.
+            </p>
+          )}
+        </div>
+        {showNewCohort && (
+          <div className="mt-4 flex max-w-md items-center gap-2">
+            <Input
+              type="text"
+              value={newCohortName}
+              onChange={(e) => setNewCohortName(e.target.value)}
+              placeholder="שם המחזור (למשל: מחזור א׳)"
+              aria-label="שם המחזור"
+              className="flex-1"
+            />
+            <Button
+              size="icon"
+              onClick={handleCreateCohort}
+              disabled={loading}
+              aria-label="יצירת מחזור"
+            >
+              <Check />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => { setShowNewCohort(false); setNewCohortName(""); }}
+              aria-label="ביטול"
+            >
+              <X />
+            </Button>
+          </div>
+        )}
+      </Section>
 
       {/* Candidates by cohort */}
-      <section>
-        <div className="flex items-center gap-2 mb-4">
-          <Users className="size-5 text-ink" />
-          <h2 className="text-lg font-semibold text-ink">יזמים</h2>
-          <Badge variant="secondary">{candidates.length}</Badge>
-        </div>
+      <Section title={<CountTitle label="יזמים" count={candidates.length} />}>
         {Array.from(candidatesByCohort.entries()).map(([cohortName, members]) => (
-          <div key={cohortName} className="mb-4">
-            <h3 className="text-sm font-medium text-gray-500 mb-2">{cohortName}</h3>
-            <div className="space-y-2">
-              {members.map((p) => (
-                <Card key={p.id}>
-                  <CardContent className="flex items-center justify-between pt-0">
-                    <div className="flex items-center gap-3">
-                      <ProfileAvatar
-                        fullName={p.full_name}
-                        email={p.email}
-                        avatarUrl={p.avatar_url}
-                        size={32}
-                        tone="green"
-                      />
-                      <div>
-                        <Link href={`/admin/candidates/${p.id}`} className="hover:underline">
-                          <p className="text-sm font-medium text-ink">{p.full_name || "—"}</p>
-                          <p className="text-xs text-gray-500" dir="ltr">{p.email}</p>
-                        </Link>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <select
-                        value={p.cohort_id || ""}
-                        onChange={(e) => handleCohortChange(p.id, e.target.value)}
-                        className="px-2 py-1 border border-gray-200 rounded-lg text-xs text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand"
-                      >
-                        <option value="">ללא מחזור</option>
-                        {cohorts.map((c) => (
-                          <option key={c.id} value={c.id}>{c.name}</option>
-                        ))}
-                      </select>
-                      <button
-                        onClick={() => handleResendInvite(p.email, p.full_name, p.role)}
-                        className="p-2 text-gray-400 hover:text-brand-ink transition-colors rounded-lg hover:bg-brand/10"
-                        title="שלח הזמנה מחדש"
-                      >
-                        <Send className="size-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(p.id, p.full_name)}
-                        className="p-2 text-gray-400 hover:text-red-600 transition-colors rounded-lg hover:bg-red-50"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+          <div key={cohortName} className="mb-6 last:mb-0">
+            <h3 className="mb-1.5 text-sm font-medium text-muted-foreground">
+              {cohortName}
+            </h3>
+            <Rows>
+              {members.map((p) =>
+                personRow(p, "green", { link: true, cohort: true, actions: true })
+              )}
+            </Rows>
           </div>
         ))}
         {candidates.length === 0 && (
-          <p className="text-sm text-gray-400">אין יזמים עדיין</p>
+          <EmptyState
+            icon={Users}
+            title="אין יזמים עדיין"
+            description="הוסיפו יזמים בטופס שלמעלה או בהוספה מרובה."
+          />
         )}
-      </section>
+      </Section>
 
       {/* Mentors */}
-      <section>
-        <div className="flex items-center gap-2 mb-4">
-          <Users className="size-5 text-ink" />
-          <h2 className="text-lg font-semibold text-ink">מנטורים</h2>
-          <Badge variant="secondary">{mentors.length}</Badge>
-        </div>
-        <div className="space-y-2">
-          {mentors.map((p) => (
-            <Card key={p.id}>
-              <CardContent className="flex items-center justify-between pt-0">
-                <div className="flex items-center gap-3">
-                  <ProfileAvatar
-                    fullName={p.full_name}
-                    email={p.email}
-                    avatarUrl={p.avatar_url}
-                    size={32}
-                    tone="navy"
-                  />
-                  <div>
-                    <p className="text-sm font-medium text-ink">{p.full_name || "—"}</p>
-                    <p className="text-xs text-gray-500" dir="ltr">{p.email}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => handleResendInvite(p.email, p.full_name, p.role)}
-                    className="p-2 text-gray-400 hover:text-brand-ink transition-colors rounded-lg hover:bg-brand/10"
-                    title="שלח הזמנה מחדש"
-                  >
-                    <Send className="size-4" />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(p.id, p.full_name)}
-                    className="p-2 text-gray-400 hover:text-red-600 transition-colors rounded-lg hover:bg-red-50"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-          {mentors.length === 0 && (
-            <p className="text-sm text-gray-400">אין מנטורים עדיין</p>
-          )}
-        </div>
-      </section>
+      <Section title={<CountTitle label="מנטורים" count={mentors.length} />}>
+        {mentors.length === 0 ? (
+          <EmptyState
+            icon={Users}
+            title="אין מנטורים עדיין"
+            description="הוסיפו מנטור/ית בטופס שלמעלה."
+          />
+        ) : (
+          <Rows>{mentors.map((p) => personRow(p, "navy", { actions: true }))}</Rows>
+        )}
+      </Section>
 
       {/* Visitors */}
-      <section>
-        <div className="flex items-center gap-2 mb-4">
-          <Users className="size-5 text-ink" />
-          <h2 className="text-lg font-semibold text-ink">מאזינים</h2>
-          <Badge variant="secondary">{visitors.length}</Badge>
-        </div>
-        <div className="space-y-2">
-          {visitors.map((p) => (
-            <Card key={p.id}>
-              <CardContent className="flex items-center justify-between pt-0">
-                <div className="flex items-center gap-3">
-                  <ProfileAvatar
-                    fullName={p.full_name}
-                    email={p.email}
-                    avatarUrl={p.avatar_url}
-                    size={32}
-                    tone="navy"
-                  />
-                  <div>
-                    <p className="text-sm font-medium text-ink">{p.full_name || "—"}</p>
-                    <p className="text-xs text-gray-500" dir="ltr">{p.email}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => handleResendInvite(p.email, p.full_name, p.role)}
-                    className="p-2 text-gray-400 hover:text-brand-ink transition-colors rounded-lg hover:bg-brand/10"
-                    title="שלח הזמנה מחדש"
-                  >
-                    <Send className="size-4" />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(p.id, p.full_name)}
-                    className="p-2 text-gray-400 hover:text-red-600 transition-colors rounded-lg hover:bg-red-50"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-          {visitors.length === 0 && (
-            <p className="text-sm text-gray-400">אין מאזינים עדיין</p>
-          )}
-        </div>
-      </section>
+      <Section title={<CountTitle label="מאזינים" count={visitors.length} />}>
+        {visitors.length === 0 ? (
+          <EmptyState
+            icon={Users}
+            title="אין מאזינים עדיין"
+            description="הוסיפו מאזין/ת בטופס שלמעלה."
+          />
+        ) : (
+          <Rows>{visitors.map((p) => personRow(p, "navy", { actions: true }))}</Rows>
+        )}
+      </Section>
 
       {/* Admins */}
       {admins.length > 0 && (
-        <section>
-          <div className="flex items-center gap-2 mb-4">
-            <Users className="size-5 text-ink" />
-            <h2 className="text-lg font-semibold text-ink">מנהלים</h2>
-            <Badge variant="secondary">{admins.length}</Badge>
-          </div>
-          <div className="space-y-2">
-            {admins.map((p) => (
-              <Card key={p.id}>
-                <CardContent className="flex items-center gap-3 pt-0">
-                  <ProfileAvatar
-                    fullName={p.full_name}
-                    email={p.email}
-                    avatarUrl={p.avatar_url}
-                    size={32}
-                    tone="gray"
-                  />
-                  <div>
-                    <p className="text-sm font-medium text-ink">{p.full_name || "—"}</p>
-                    <p className="text-xs text-gray-500" dir="ltr">{p.email}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
+        <Section title={<CountTitle label="מנהלים" count={admins.length} />}>
+          <Rows>{admins.map((p) => personRow(p, "gray", {}))}</Rows>
+        </Section>
       )}
-    </div>
+    </>
+  );
+}
+
+function CountTitle({ label, count }: { label: string; count: number }) {
+  return (
+    <span className="inline-flex items-baseline gap-2">
+      {label}
+      <span className="tabular text-sm font-normal text-muted-foreground">{count}</span>
+    </span>
   );
 }

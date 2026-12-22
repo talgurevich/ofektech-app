@@ -7,7 +7,6 @@ import {
   X,
   Upload,
   Trash2,
-  Loader2,
   File as FileIcon,
   Image as ImageIcon,
   Film,
@@ -15,7 +14,8 @@ import {
   FileText,
   Download,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const BUCKET = "workbook-task-files";
 export const MAX_FILES_PER_TASK = 5;
@@ -189,119 +189,141 @@ export function TaskFilesModal({
 
   if (!open) return null;
 
+  const full = files.length >= MAX_FILES_PER_TASK;
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl bg-white shadow-xl"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="task-files-title"
+        className="w-full max-w-lg animate-page-in rounded-2xl bg-background p-6 shadow-lift"
         onClick={(e) => e.stopPropagation()}
         dir="rtl"
       >
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-          <h3 className="text-lg font-semibold text-ink">
+        <div className="flex items-center justify-between gap-3">
+          <h3
+            id="task-files-title"
+            className="text-lg font-semibold text-foreground"
+          >
             קבצים מצורפים
           </h3>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             onClick={onClose}
-            className="rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
-            aria-label="סגור"
+            aria-label="סגירה"
+            className="-me-2 text-muted-foreground"
           >
-            <X className="size-5" />
-          </button>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-5">
-          {error && (
-            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-              {error}
-            </div>
-          )}
+        {error && (
+          <p
+            role="alert"
+            className="mt-4 rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+          >
+            {error}
+          </p>
+        )}
 
+        <div className="mt-4">
           {loading ? (
-            <div className="py-6 text-center text-gray-400">
-              <Loader2 className="mx-auto size-5 animate-spin" />
+            <div className="rows border-y border-line" role="status" aria-label="טוען">
+              {[0, 1].map((i) => (
+                <div key={i} className="flex items-center gap-3 py-3">
+                  <Skeleton className="size-5 rounded-md" />
+                  <div className="flex-1 space-y-1.5">
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-3 w-16" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : files.length === 0 ? (
-            <p className="py-4 text-center text-sm text-gray-400">
-              אין קבצים מצורפים עדיין
+            <p className="border-y border-line py-6 text-center text-sm text-muted-foreground">
+              {readOnly
+                ? "אין קבצים מצורפים למשימה הזו"
+                : "אין קבצים מצורפים עדיין. אפשר להוסיף כאן למטה."}
             </p>
           ) : (
-            <ul className="divide-y divide-gray-100">
+            <ul className="rows border-y border-line">
               {files.map((f) => {
                 const Icon = iconForFile(f.mime_type);
                 return (
-                  <li
-                    key={f.id}
-                    className="flex items-center gap-3 py-2.5"
-                  >
+                  <li key={f.id} className="flex items-center gap-3 py-2.5">
                     <Icon className="size-5 shrink-0 text-gray-400" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium text-ink">
+                      <div className="truncate text-sm font-medium text-foreground">
                         {f.file_name}
                       </div>
-                      <div className="text-xs text-gray-400">
+                      <div className="tabular text-xs text-muted-foreground" dir="ltr">
                         {formatSize(f.size_bytes)}
                       </div>
                     </div>
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon-sm"
                       onClick={() => handleDownload(f)}
                       disabled={busy}
-                      className="rounded p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-ink disabled:opacity-40 disabled:hover:bg-transparent"
                       title="הורדה"
+                      aria-label="הורדה"
+                      className="text-muted-foreground"
                     >
-                      <Download className="size-4" />
-                    </button>
+                      <Download />
+                    </Button>
                     {!readOnly && (
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-sm"
                         onClick={() => handleDelete(f)}
                         disabled={busy}
-                        className="rounded p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
-                        title="מחק"
+                        title="מחיקה"
+                        aria-label="מחיקה"
+                        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       >
-                        <Trash2 className="size-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     )}
                   </li>
                 );
               })}
             </ul>
           )}
-
-          {!readOnly && (
-            <div className="mt-4 border-t border-gray-100 pt-4">
-              <label
-                className={cn(
-                  "inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:border-brand hover:text-brand-ink",
-                  (busy || files.length >= MAX_FILES_PER_TASK) &&
-                    "pointer-events-none opacity-50"
-                )}
-              >
-                {busy ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <Upload className="size-4" />
-                )}
-                <span>הוסף קבצים</span>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  multiple
-                  className="hidden"
-                  onChange={(e) => handleUpload(e.target.files)}
-                  disabled={busy || files.length >= MAX_FILES_PER_TASK}
-                />
-              </label>
-              <p className="mt-2 text-xs text-gray-400">
-                עד {MAX_FILES_PER_TASK} קבצים, עד 10MB לקובץ
-              </p>
-            </div>
-          )}
         </div>
+
+        {!readOnly && (
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button
+              type="button"
+              variant="outline"
+              loading={busy}
+              disabled={full}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {!busy && <Upload />}
+              הוספת קבצים
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              className="hidden"
+              onChange={(e) => handleUpload(e.target.files)}
+              disabled={busy || full}
+            />
+            <p className="text-xs text-muted-foreground">
+              עד {MAX_FILES_PER_TASK} קבצים, עד 10MB לקובץ
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

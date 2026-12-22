@@ -1,13 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Page, PageHeader, Section, Rows, EmptyState } from "@/components/ui/page";
 import {
   Library,
   BookOpen,
@@ -141,100 +135,83 @@ export default async function BibliographyPage() {
 
   const showCohortHeaders = groups.length > 1;
 
+  const linkClass =
+    "inline-flex min-w-0 items-center gap-1.5 text-sm font-medium text-brand-ink hover:underline";
+
   return (
-    <main className="max-w-4xl mx-auto p-4 md:p-8 space-y-6">
-      <div>
-        <div className="flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-full bg-ink/10">
-            <Library className="size-5 text-ink" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-ink">ביבליוגרפיה</h1>
-            <p className="text-sm text-gray-500">
-              חומרי קריאה, צפייה והאזנה לחברי המחזור
-            </p>
-          </div>
-        </div>
-      </div>
+    <Page>
+      <PageHeader
+        title="ביבליוגרפיה"
+        description="חומרי קריאה, צפייה והאזנה לחברי המחזור"
+      />
 
       {entries.length === 0 ? (
-        <Card>
-          <CardContent className="py-10 text-center">
-            <Library className="size-10 text-gray-300 mx-auto mb-3" />
-            <p className="text-sm text-gray-400">אין פריטים בביבליוגרפיה עדיין</p>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={Library}
+          title="אין פריטים בביבליוגרפיה עדיין"
+          description="כשהצוות יוסיף חומרי קריאה, צפייה או האזנה, הם יופיעו כאן."
+        />
       ) : (
         groups.map((group) => (
-          <section key={group.key} className="space-y-3">
-            {showCohortHeaders && (
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-semibold text-ink">
+          <Section
+            key={group.key}
+            title={
+              showCohortHeaders ? (
+                <span className="inline-flex items-center gap-2">
                   {group.title}
-                </h2>
-                {group.isActive && (
-                  <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px]">
-                    פעיל
-                  </Badge>
-                )}
-                <Badge variant="secondary" className="text-[10px]">
-                  {group.items.length}
-                </Badge>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {group.isActive && <Badge variant="success">פעיל</Badge>}
+                </span>
+              ) : undefined
+            }
+            description={
+              showCohortHeaders ? `${group.items.length} פריטים` : undefined
+            }
+          >
+            <Rows>
               {group.items.map((entry) => (
-                <Card key={entry.id}>
-                  <CardHeader>
-                    <div className="flex items-start gap-3">
-                      {entry.cover_url ? (
-                        <img
-                          src={entry.cover_url}
-                          alt=""
-                          className="size-16 rounded-lg object-cover shrink-0 bg-gray-50"
-                        />
-                      ) : (
-                        <div className="flex size-16 items-center justify-center rounded-lg bg-brand/10 shrink-0">
-                          <KindIcon
-                            kind={entry.kind}
-                            className="size-7 text-brand-ink"
-                          />
-                        </div>
-                      )}
-                      <div className="flex-1 min-w-0">
-                        <Badge className="bg-ink/10 text-ink border-0 text-[10px] mb-1.5 gap-1">
-                          <KindIcon kind={entry.kind} className="size-3" />
-                          {KIND_LABELS[entry.kind] || entry.kind}
-                        </Badge>
-                        <CardTitle className="text-base text-ink leading-snug">
-                          {entry.title}
-                        </CardTitle>
-                        {entry.author && (
-                          <CardDescription className="mt-0.5">
-                            {entry.author}
-                          </CardDescription>
-                        )}
-                      </div>
+                <div key={entry.id} className="flex items-start gap-4 py-5">
+                  {entry.cover_url ? (
+                    <img
+                      src={entry.cover_url}
+                      alt=""
+                      className="size-16 shrink-0 rounded-xl bg-well object-cover"
+                    />
+                  ) : (
+                    <KindIcon
+                      kind={entry.kind}
+                      className="mt-0.5 size-5 shrink-0 text-gray-400"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <p className="min-w-0 font-semibold text-foreground">
+                        {entry.title}
+                      </p>
+                      <Badge variant="ink" className="shrink-0">
+                        {KIND_LABELS[entry.kind] || entry.kind}
+                      </Badge>
                     </div>
-                  </CardHeader>
-                  {(entry.description || entry.url || entry.file_url) && (
-                    <CardContent className="space-y-3">
-                      {entry.description && (
-                        <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                          {entry.description}
-                        </p>
-                      )}
-                      <div className="flex items-center gap-4 flex-wrap">
+                    {entry.author && (
+                      <p className="mt-0.5 text-sm text-muted-foreground">
+                        {entry.author}
+                      </p>
+                    )}
+                    {entry.description && (
+                      <p className="mt-2 max-w-prose text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">
+                        {entry.description}
+                      </p>
+                    )}
+                    {(entry.url || entry.file_url) && (
+                      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
                         {entry.url && (
                           <a
                             href={entry.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-ink hover:underline"
+                            className={linkClass}
                           >
-                            <ExternalLink className="size-4" />
-                            פתח/י קישור
+                            <ExternalLink className="size-4 shrink-0" />
+                            פתיחת הקישור
                           </a>
                         )}
                         {entry.file_url && (
@@ -242,26 +219,28 @@ export default async function BibliographyPage() {
                             href={entry.file_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-ink hover:underline"
+                            className={linkClass}
                           >
-                            <Paperclip className="size-4" />
-                            {entry.file_name || "הורד/י קובץ"}
+                            <Paperclip className="size-4 shrink-0" />
+                            <span className="truncate">
+                              {entry.file_name || "הורדת הקובץ"}
+                            </span>
                             {entry.file_size && (
-                              <span className="text-xs text-gray-400">
+                              <span className="shrink-0 text-xs font-normal text-gray-500">
                                 ({formatBytes(entry.file_size)})
                               </span>
                             )}
                           </a>
                         )}
                       </div>
-                    </CardContent>
-                  )}
-                </Card>
+                    )}
+                  </div>
+                </div>
               ))}
-            </div>
-          </section>
+            </Rows>
+          </Section>
         ))
       )}
-    </main>
+    </Page>
   );
 }

@@ -2,46 +2,49 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Section, Rows } from "@/components/ui/page";
 import {
-  StickyNote,
   Trash2,
   Pencil,
   Check,
-  X,
   CheckCircle2,
   RotateCcw,
   Info,
   AlertTriangle,
   Flame,
 } from "lucide-react";
-import { formatRelativeHe } from "@/lib/utils";
+import { toast } from "sonner";
+import { cn, formatRelativeHe } from "@/lib/utils";
 import type { AdminVentureNote, AdminNoteSeverity } from "@/lib/types";
 
 const SEVERITY_META: Record<
   AdminNoteSeverity,
-  { label: string; chip: string; icon: typeof Info }
+  {
+    label: string;
+    variant: "secondary" | "warning" | "destructive";
+    chip: string;
+    icon: typeof Info;
+  }
 > = {
   info: {
     label: "מידע",
-    chip: "bg-gray-100 text-gray-600",
+    variant: "secondary",
+    chip: "bg-secondary text-secondary-foreground",
     icon: Info,
   },
   watch: {
     label: "מעקב",
-    chip: "bg-amber-100 text-amber-700",
+    variant: "warning",
+    chip: "bg-warning/20 text-warning-ink",
     icon: AlertTriangle,
   },
   blocker: {
     label: "חוסם",
-    chip: "bg-red-100 text-red-700",
+    variant: "destructive",
+    chip: "bg-destructive/10 text-destructive",
     icon: Flame,
   },
 };
@@ -61,7 +64,6 @@ export function AdminNotesCard({
   const [severity, setSeverity] = useState<AdminNoteSeverity>("info");
   const [showResolved, setShowResolved] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   // Per-note inline edit state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -73,7 +75,6 @@ export function AdminNotesCard({
     const trimmed = content.trim();
     if (!trimmed) return;
     setLoading(true);
-    setError("");
     try {
       const res = await fetch("/api/admin/venture-notes", {
         method: "POST",
@@ -91,7 +92,7 @@ export function AdminNotesCard({
       setSeverity("info");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "שגיאה");
+      toast.error(err instanceof Error ? err.message : "שגיאה");
     } finally {
       setLoading(false);
     }
@@ -99,7 +100,6 @@ export function AdminNotesCard({
 
   async function patchNote(id: string, payload: Record<string, unknown>) {
     setLoading(true);
-    setError("");
     try {
       const res = await fetch(`/api/admin/venture-notes/${id}`, {
         method: "PATCH",
@@ -113,7 +113,7 @@ export function AdminNotesCard({
       );
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "שגיאה");
+      toast.error(err instanceof Error ? err.message : "שגיאה");
     } finally {
       setLoading(false);
     }
@@ -122,7 +122,6 @@ export function AdminNotesCard({
   async function handleDelete(id: string) {
     if (!confirm("למחוק את ההערה?")) return;
     setLoading(true);
-    setError("");
     try {
       const res = await fetch(`/api/admin/venture-notes/${id}`, {
         method: "DELETE",
@@ -134,7 +133,7 @@ export function AdminNotesCard({
       setNotes((prev) => prev.filter((n) => n.id !== id));
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "שגיאה");
+      toast.error(err instanceof Error ? err.message : "שגיאה");
     } finally {
       setLoading(false);
     }
@@ -163,244 +162,217 @@ export function AdminNotesCard({
   const resolved = notes.filter((n) => n.resolved_at);
   const visibleNotes = showResolved ? notes : open;
 
-  return (
-    <Card id="admin-notes" className="ring-1 ring-amber-200/60 bg-amber-50/30">
-      <CardHeader>
-        <div className="flex items-center justify-between w-full">
-          <CardTitle className="flex items-center gap-2 text-base text-ink">
-            <StickyNote className="size-5 text-amber-600" />
-            הערות אדמין
-          </CardTitle>
-          <div className="flex items-center gap-2">
-            {open.length > 0 && (
-              <Badge className="bg-amber-100 text-amber-700 border-0 text-xs">
-                {open.length} פתוחות
-              </Badge>
-            )}
-            {resolved.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowResolved((v) => !v)}
-                className="text-xs text-gray-500 hover:text-ink"
-              >
-                {showResolved ? "הסתר טופלו" : `הצג ${resolved.length} שטופלו`}
-              </button>
-            )}
-          </div>
-        </div>
-        <CardDescription>
-          הערות פנימיות לצוות בלבד — לא נראות ליזמים או למנטורים
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {/* New note form */}
-        <form onSubmit={handleCreate} className="space-y-2">
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            onKeyDown={(e) => {
-              if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                e.preventDefault();
-                handleCreate();
-              }
-            }}
-            placeholder="כתבו הערה על המיזם... (⌘+Enter לשליחה)"
-            rows={2}
-            disabled={loading}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white disabled:opacity-60"
-          />
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5">
-              {SEVERITIES.map((s) => {
-                const meta = SEVERITY_META[s];
-                const Icon = meta.icon;
-                const active = severity === s;
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setSeverity(s)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs transition-colors ${
-                      active
-                        ? meta.chip + " ring-1 ring-current/30"
-                        : "bg-white text-gray-500 hover:bg-gray-50 border border-gray-200"
-                    }`}
-                  >
-                    <Icon className="size-3" />
-                    {meta.label}
-                  </button>
-                );
-              })}
-            </div>
+  function severityPicker(
+    value: AdminNoteSeverity,
+    onPick: (s: AdminNoteSeverity) => void
+  ) {
+    return (
+      <div className="flex items-center gap-1.5" role="group" aria-label="חומרה">
+        {SEVERITIES.map((s) => {
+          const meta = SEVERITY_META[s];
+          const Icon = meta.icon;
+          const active = value === s;
+          return (
             <button
-              type="submit"
-              disabled={loading || !content.trim()}
-              className="bg-amber-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-amber-700 disabled:opacity-50 transition-colors"
+              key={s}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onPick(s)}
+              className={cn(
+                "inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-xs font-medium transition-colors",
+                active
+                  ? cn("border-transparent", meta.chip)
+                  : "border-input bg-background text-muted-foreground hover:bg-muted"
+              )}
             >
-              {loading ? "שומר..." : "הוסף הערה"}
+              <Icon className="size-3" />
+              {meta.label}
             </button>
-          </div>
-          {error && (
-            <p className="text-xs text-red-600 px-1">{error}</p>
-          )}
-        </form>
+          );
+        })}
+      </div>
+    );
+  }
 
-        {/* Notes list */}
-        <div className="space-y-2">
-          {visibleNotes.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-4">
-              {open.length === 0
-                ? "אין הערות פתוחות"
-                : "אין הערות להצגה"}
-            </p>
-          ) : (
-            visibleNotes.map((note) => {
-              const meta = SEVERITY_META[note.severity];
-              const Icon = meta.icon;
-              const isEditing = editingId === note.id;
-              const isResolved = !!note.resolved_at;
+  return (
+    <Section
+      id="admin-notes"
+      className="scroll-mt-24"
+      title={
+        <span className="inline-flex flex-wrap items-center gap-2">
+          הערות אדמין
+          {open.length > 0 && <Badge variant="warning">{open.length} פתוחות</Badge>}
+        </span>
+      }
+      description="הערות פנימיות לצוות בלבד, לא נראות ליזמים או למנטורים"
+      action={
+        resolved.length > 0 && (
+          <Button
+            type="button"
+            variant="link"
+            onClick={() => setShowResolved((v) => !v)}
+          >
+            {showResolved ? "הסתר טופלו" : `הצג ${resolved.length} שטופלו`}
+          </Button>
+        )
+      }
+    >
+      {/* New note form */}
+      <form onSubmit={handleCreate} className="space-y-3 rounded-2xl bg-well p-4">
+        <Textarea
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          onKeyDown={(e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+              e.preventDefault();
+              handleCreate();
+            }
+          }}
+          placeholder="כתבו הערה על המיזם... (⌘+Enter לשליחה)"
+          aria-label="הערה חדשה"
+          rows={2}
+          disabled={loading}
+          className="min-h-16 bg-background"
+        />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {severityPicker(severity, setSeverity)}
+          <Button type="submit" size="sm" loading={loading} disabled={!content.trim()}>
+            הוסף הערה
+          </Button>
+        </div>
+      </form>
 
-              return (
-                <div
-                  key={note.id}
-                  className={`rounded-xl border p-3 transition-colors ${
-                    isResolved
-                      ? "bg-white/50 border-gray-200 opacity-70"
-                      : "bg-white border-gray-200"
-                  }`}
-                >
-                  {isEditing ? (
-                    <div className="space-y-2">
-                      <textarea
-                        value={editContent}
-                        onChange={(e) => setEditContent(e.target.value)}
-                        rows={2}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
-                      />
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <div className="flex items-center gap-1.5">
-                          {SEVERITIES.map((s) => {
-                            const m = SEVERITY_META[s];
-                            const I = m.icon;
-                            const active = editSeverity === s;
-                            return (
-                              <button
-                                key={s}
-                                type="button"
-                                onClick={() => setEditSeverity(s)}
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] transition-colors ${
-                                  active
-                                    ? m.chip + " ring-1 ring-current/30"
-                                    : "bg-white text-gray-500 hover:bg-gray-50 border border-gray-200"
-                                }`}
-                              >
-                                <I className="size-2.5" />
-                                {m.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => saveEdit(note.id)}
-                            disabled={loading || !editContent.trim()}
-                            className="p-1.5 text-brand-ink hover:bg-brand/10 rounded-lg transition-colors disabled:opacity-50"
-                          >
-                            <Check className="size-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={cancelEdit}
-                            className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors"
-                          >
-                            <X className="size-4" />
-                          </button>
-                        </div>
+      {/* Notes list */}
+      {visibleNotes.length === 0 ? (
+        <p className="mt-4 text-sm text-muted-foreground">
+          {open.length === 0 ? "אין הערות פתוחות" : "אין הערות להצגה"}
+        </p>
+      ) : (
+        <Rows className="mt-4">
+          {visibleNotes.map((note) => {
+            const meta = SEVERITY_META[note.severity];
+            const Icon = meta.icon;
+            const isEditing = editingId === note.id;
+            const isResolved = !!note.resolved_at;
+
+            return (
+              <div key={note.id} className="py-3">
+                {isEditing ? (
+                  <div className="space-y-2">
+                    <Textarea
+                      value={editContent}
+                      onChange={(e) => setEditContent(e.target.value)}
+                      aria-label="עריכת הערה"
+                      rows={2}
+                      className="min-h-16"
+                    />
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      {severityPicker(editSeverity, setEditSeverity)}
+                      <div className="flex items-center gap-1">
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => saveEdit(note.id)}
+                          disabled={loading || !editContent.trim()}
+                        >
+                          <Check />
+                          שמירת שינויים
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={cancelEdit}
+                        >
+                          ביטול
+                        </Button>
                       </div>
                     </div>
-                  ) : (
-                    <div className="space-y-1.5">
-                      <div className="flex items-start gap-2">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] shrink-0 ${meta.chip}`}
+                  </div>
+                ) : (
+                  <div className={cn("space-y-1.5", isResolved && "opacity-70")}>
+                    <div className="flex items-start gap-2.5">
+                      <Badge variant={meta.variant} className="mt-0.5">
+                        <Icon />
+                        {meta.label}
+                      </Badge>
+                      <p
+                        className={cn(
+                          "flex-1 text-sm whitespace-pre-wrap",
+                          isResolved
+                            ? "text-muted-foreground line-through"
+                            : "text-foreground"
+                        )}
+                      >
+                        {note.content}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs text-muted-foreground">
+                        {note.author?.full_name || "אדמין"} ·{" "}
+                        {formatRelativeHe(note.created_at)}
+                        {note.updated_at !== note.created_at && " (נערך)"}
+                        {isResolved && note.resolved_at && (
+                          <>
+                            {" · "}
+                            טופל {formatRelativeHe(note.resolved_at)}
+                          </>
+                        )}
+                      </p>
+                      <div className="flex items-center gap-0.5">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          className={isResolved ? "text-muted-foreground" : "text-brand-ink"}
+                          onClick={() => patchNote(note.id, { resolved: !isResolved })}
+                          disabled={loading}
                         >
-                          <Icon className="size-2.5" />
-                          {meta.label}
-                        </span>
-                        <p
-                          className={`text-sm flex-1 whitespace-pre-wrap ${
-                            isResolved
-                              ? "text-gray-500 line-through"
-                              : "text-ink"
-                          }`}
-                        >
-                          {note.content}
-                        </p>
-                      </div>
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <p className="text-[11px] text-gray-400">
-                          {note.author?.full_name || "אדמין"} ·{" "}
-                          {formatRelativeHe(note.created_at)}
-                          {note.updated_at !== note.created_at && " (נערך)"}
-                          {isResolved && note.resolved_at && (
+                          {isResolved ? (
                             <>
-                              {" · "}
-                              טופל {formatRelativeHe(note.resolved_at)}
+                              <RotateCcw />
+                              פתח שוב
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle2 />
+                              סמן שטופל
                             </>
                           )}
-                        </p>
-                        <div className="flex items-center gap-1">
-                          <button
+                        </Button>
+                        {!isResolved && (
+                          <Button
                             type="button"
-                            onClick={() =>
-                              patchNote(note.id, { resolved: !isResolved })
-                            }
-                            disabled={loading}
-                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] transition-colors ${
-                              isResolved
-                                ? "text-gray-500 hover:bg-gray-100"
-                                : "text-brand-ink hover:bg-brand/10"
-                            }`}
+                            variant="ghost"
+                            size="icon-xs"
+                            className="text-muted-foreground"
+                            onClick={() => startEdit(note)}
+                            aria-label="עריכת הערה"
+                            title="עריכת הערה"
                           >
-                            {isResolved ? (
-                              <>
-                                <RotateCcw className="size-3" />
-                                פתח שוב
-                              </>
-                            ) : (
-                              <>
-                                <CheckCircle2 className="size-3" />
-                                סמן שטופל
-                              </>
-                            )}
-                          </button>
-                          {!isResolved && (
-                            <button
-                              type="button"
-                              onClick={() => startEdit(note)}
-                              className="p-1 text-gray-400 hover:text-ink transition-colors rounded-md hover:bg-gray-100"
-                            >
-                              <Pencil className="size-3.5" />
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(note.id)}
-                            className="p-1 text-gray-400 hover:text-red-600 transition-colors rounded-md hover:bg-red-50"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </button>
-                        </div>
+                            <Pencil />
+                          </Button>
+                        )}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          onClick={() => handleDelete(note.id)}
+                          aria-label="מחיקת הערה"
+                          title="מחיקת הערה"
+                        >
+                          <Trash2 />
+                        </Button>
                       </div>
                     </div>
-                  )}
-                </div>
-              );
-            })
-          )}
-        </div>
-      </CardContent>
-    </Card>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </Rows>
+      )}
+    </Section>
   );
 }

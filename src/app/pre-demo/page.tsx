@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { Footer } from "@/components/footer";
+import { Page, PageHeader } from "@/components/ui/page";
 import { PreDemoFeedbackForm } from "./form";
 
 export const metadata = {
@@ -50,20 +52,21 @@ export default async function PreDemoFeedbackPage() {
   }));
 
   return (
-    <main className="min-h-screen bg-canvas py-10 px-4">
-      <div className="max-w-2xl mx-auto">
-        <header className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-ink mb-2">
-            משוב פרה-דמו
-          </h1>
-          <p className="text-sm text-gray-600">
-            בחרו את המיזם שצפיתם בו והשאירו משוב מובנה. המשוב יעזור לצוות
-            להתכונן טוב יותר ליום ההדגמה.
-          </p>
-        </header>
+    <div className="flex min-h-svh flex-col">
+      <header className="mx-auto w-full max-w-2xl px-5 pt-6 md:px-10">
+        <img src="/logo.png" alt="OfekTech" className="h-7 w-auto" />
+      </header>
+
+      <Page width="narrow" className="flex-1">
+        <PageHeader
+          title="משוב פרה-דמו"
+          description="בחרו את המיזם שצפיתם בו והשאירו משוב מובנה. המשוב יעזור לצוות להתכונן טוב יותר ליום ההדגמה."
+        />
 
         <PreDemoFeedbackForm ventures={withMembers} />
-      </div>
-    </main>
+      </Page>
+
+      <Footer />
+    </div>
   );
 }

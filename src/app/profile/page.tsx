@@ -3,27 +3,21 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Page, PageHeader, Section, Rows, EmptyState } from "@/components/ui/page";
+import { FormSkeleton } from "@/components/skeletons";
+import { toast } from "sonner";
 import {
   Camera,
   Check,
-  Loader2,
-  User,
-  Briefcase,
-  GraduationCap,
   Sparkles,
   ArrowLeft,
   Users,
   MessageSquare,
-  CalendarDays,
   ClipboardCheck,
 } from "lucide-react";
 import { formatDate } from "@/lib/utils";
@@ -267,7 +261,7 @@ export default function ProfilePage() {
     if (!file || !userId) return;
 
     if (file.size > 2 * 1024 * 1024) {
-      alert("הקובץ גדול מדי. גודל מקסימלי: 2MB");
+      toast.error("הקובץ גדול מדי. גודל מקסימלי: 2MB");
       return;
     }
 
@@ -281,6 +275,7 @@ export default function ProfilePage() {
 
     if (uploadError) {
       console.error("Upload error:", uploadError);
+      toast.error("העלאת התמונה נכשלה. נסו שוב.");
       setUploading(false);
       return;
     }
@@ -302,130 +297,71 @@ export default function ProfilePage() {
     : "?";
 
   if (loading) {
-    return (
-      <main className="flex min-h-[60vh] items-center justify-center">
-        <img src="/logo-icon.png" alt="טוען..." className="size-20 object-contain animate-spin" style={{ animationDuration: "2s" }} />
-      </main>
-    );
+    return <FormSkeleton fields={6} />;
   }
 
+  const ratingChips = (r: NonNullable<SubmittedFeedbackItem["ratings"]>) =>
+    [
+      ["מיקוד", r.focus],
+      ["התקדמות", r.progress],
+      ["מוכנות", r.preparedness],
+      ["יוזמה", r.initiative],
+      ["יישום", r.followthrough],
+    ].filter(([, v]) => v) as [string, number][];
+
   return (
-    <main className="max-w-2xl mx-auto p-4 md:p-8 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-ink">הפרופיל שלי</h1>
-        <div className="flex items-center gap-2 text-sm">
-          {saving && (
-            <Badge variant="secondary" className="gap-1">
-              <Loader2 className="size-3 animate-spin" />
-              שומר...
-            </Badge>
-          )}
-          {saved && (
-            <Badge className="bg-brand/10 text-brand-ink border-0 gap-1">
-              <Check className="size-3" />
-              נשמר
-            </Badge>
-          )}
-        </div>
-      </div>
+    <Page width="narrow">
+      <PageHeader
+        title="הפרופיל שלי"
+        description="השינויים נשמרים אוטומטית."
+        actions={
+          <span
+            role="status"
+            className="inline-flex h-6 items-center gap-1.5 text-sm text-muted-foreground"
+          >
+            {saving && (
+              <>
+                <span className="size-3 animate-spin rounded-full border-2 border-current border-e-transparent" />
+                שומר...
+              </>
+            )}
+            {saved && !saving && (
+              <span className="inline-flex items-center gap-1 text-brand-ink">
+                <Check className="size-4" />
+                נשמר
+              </span>
+            )}
+          </span>
+        }
+      />
 
-      {/* Opening check-in CTA — candidates only */}
-      {role === "candidate" && !openingCheckinDone && (
-        <Card className="bg-gradient-to-l from-ink/5 to-ink/15 ring-1 ring-ink/20">
-          <CardContent className="flex flex-col items-start gap-3 pt-0">
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-full bg-ink/20">
-                <Sparkles className="size-5 text-ink" />
-              </div>
-              <div>
-                <p className="font-semibold text-ink">צ׳ק-אין פתיחה</p>
-                <p className="text-sm text-gray-500">ספרו לנו על המיזם, הציפיות והיעדים שלכם</p>
-              </div>
-            </div>
-            <Link
-              href="/checkin/opening"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-ink/90 transition-colors"
-            >
-              מלא עכשיו <ArrowLeft className="size-4" />
-            </Link>
-          </CardContent>
-        </Card>
-      )}
-
-      {role === "candidate" && endingCheckinPending && (
-        <Card className="bg-gradient-to-l from-brand/5 to-brand/15 ring-1 ring-brand/20">
-          <CardContent className="flex flex-col items-start gap-3 pt-0">
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-full bg-brand/20">
-                <ClipboardCheck className="size-5 text-brand-strong" />
-              </div>
-              <div>
-                <p className="font-semibold text-ink">שאלון סיכום</p>
-                <p className="text-sm text-gray-500">איפה המיזם עומד היום — מוצר, לקוחות, פיילוט והצעת הערך</p>
-              </div>
-            </div>
-            <Link
-              href="/checkin/ending"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-ink-deep transition-colors"
-            >
-              מלא עכשיו <ArrowLeft className="size-4" />
-            </Link>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Cohort directory CTA — candidates and mentors */}
-      {(role === "candidate" || role === "mentor") && (
-        <Link
-          href="/directory"
-          className="block group"
-        >
-          <Card className="transition-colors group-hover:bg-gray-50">
-            <CardContent className="flex items-center justify-between gap-3 pt-0">
-              <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-full bg-brand/15">
-                  <Users className="size-5 text-brand-ink" />
-                </div>
-                <div>
-                  <p className="font-semibold text-ink">אנשי המחזור</p>
-                  <p className="text-xs text-gray-500">רשימת חברי המחזור ופרטי קשר</p>
-                </div>
-              </div>
-              <ArrowLeft className="size-4 text-gray-400 group-hover:text-brand-ink transition-colors" />
-            </CardContent>
-          </Card>
-        </Link>
-      )}
-
-      {/* Avatar section */}
-      <div className="flex flex-col items-center gap-3">
-        <div className="relative">
+      {/* Identity */}
+      <div className="flex items-center gap-5">
+        <div className="relative shrink-0">
           {profile.avatar_url ? (
             <img
               src={profile.avatar_url}
               alt={fullName}
-              className="size-24 rounded-full object-cover ring-2 ring-gray-100"
+              className="size-24 rounded-full object-cover"
             />
           ) : (
-            <div className="flex size-24 items-center justify-center rounded-full bg-brand/20 ring-2 ring-gray-100">
-              <span className="text-3xl font-bold text-brand-ink">
+            <div className="flex size-24 items-center justify-center rounded-full bg-brand/12">
+              <span className="text-3xl font-semibold text-brand-ink">
                 {initials}
               </span>
             </div>
           )}
-          <button
+          <Button
             type="button"
+            size="icon-sm"
             onClick={() => fileInputRef.current?.click()}
-            disabled={uploading}
-            className="absolute bottom-0 left-0 flex size-8 items-center justify-center rounded-full bg-ink text-white shadow-md hover:bg-ink/90 transition-colors disabled:opacity-50"
+            loading={uploading}
+            aria-label="החלפת תמונת פרופיל"
+            title="החלפת תמונת פרופיל"
+            className="absolute end-0 bottom-0 ring-2 ring-background"
           >
-            {uploading ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <Camera className="size-4" />
-            )}
-          </button>
+            {!uploading && <Camera />}
+          </Button>
           <input
             ref={fileInputRef}
             type="file"
@@ -434,18 +370,51 @@ export default function ProfilePage() {
             onChange={handleAvatarUpload}
           />
         </div>
-        <p className="text-lg font-semibold text-ink">{fullName}</p>
+        <div className="min-w-0">
+          <p className="text-xl leading-tight font-semibold text-foreground">
+            {fullName}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            תמונה עד 2MB
+          </p>
+        </div>
       </div>
 
-      {/* Card 1: Personal details */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink text-base">
-            <User className="size-4" />
-            פרטים אישיים
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      {/* Opening check-in: candidates only */}
+      {role === "candidate" && !openingCheckinDone && (
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-well px-5 py-4">
+          <Sparkles className="size-6 shrink-0 text-ink" />
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-foreground">צ׳ק-אין פתיחה</p>
+            <p className="text-sm text-muted-foreground">
+              ספרו לנו על המיזם, הציפיות והיעדים שלכם
+            </p>
+          </div>
+          <Link href="/checkin/opening" className={buttonVariants()}>
+            למלא את הצ׳ק-אין
+            <ArrowLeft className="size-4" />
+          </Link>
+        </div>
+      )}
+
+      {role === "candidate" && endingCheckinPending && (
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-brand/12 px-5 py-4">
+          <ClipboardCheck className="size-6 shrink-0 text-brand-ink" />
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-foreground">שאלון סיכום</p>
+            <p className="text-sm text-muted-foreground">
+              איפה המיזם עומד היום: מוצר, לקוחות, פיילוט והצעת הערך
+            </p>
+          </div>
+          <Link href="/checkin/ending" className={buttonVariants()}>
+            למלא את השאלון
+            <ArrowLeft className="size-4" />
+          </Link>
+        </div>
+      )}
+
+      <Section title="פרטים אישיים" className="mt-12">
+        <div className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="phone">טלפון</Label>
             <Input
@@ -454,7 +423,6 @@ export default function ProfilePage() {
               placeholder="050-000-0000"
               value={profile.phone}
               onChange={(e) => handleChange("phone", e.target.value)}
-              className="rounded-xl"
             />
           </div>
 
@@ -465,7 +433,6 @@ export default function ProfilePage() {
               placeholder="משפט השראה..."
               value={profile.motto}
               onChange={(e) => handleChange("motto", e.target.value)}
-              className="rounded-xl"
             />
           </div>
 
@@ -477,59 +444,40 @@ export default function ProfilePage() {
               placeholder="https://linkedin.com/in/..."
               value={profile.linkedin_url}
               onChange={(e) => handleChange("linkedin_url", e.target.value)}
-              className="rounded-xl"
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="bio">ביו</Label>
-            <textarea
+            <Textarea
               id="bio"
               rows={3}
               placeholder="ספרו על עצמכם..."
               value={profile.bio}
               onChange={(e) => handleChange("bio", e.target.value)}
-              className="flex w-full rounded-xl border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+              className="resize-none"
             />
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </Section>
 
-      {/* Card 2: Role-specific */}
       {role === "candidate" && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-ink text-base">
-              <GraduationCap className="size-4" />
-              פרטי מיזם
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="venture_role">תפקיד במיזם</Label>
-              <Input
-                id="venture_role"
-                placeholder="CEO, CTO, מייסד/ת..."
-                value={profile.venture_role}
-                onChange={(e) =>
-                  handleChange("venture_role", e.target.value)
-                }
-                className="rounded-xl"
-              />
-            </div>
-          </CardContent>
-        </Card>
+        <Section title="פרטי מיזם">
+          <div className="space-y-2">
+            <Label htmlFor="venture_role">תפקיד במיזם</Label>
+            <Input
+              id="venture_role"
+              placeholder="CEO, CTO, מייסד/ת..."
+              value={profile.venture_role}
+              onChange={(e) => handleChange("venture_role", e.target.value)}
+            />
+          </div>
+        </Section>
       )}
 
       {role === "mentor" && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-ink text-base">
-              <Briefcase className="size-4" />
-              פרטים מקצועיים
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <Section title="פרטים מקצועיים">
+          <div className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="company">חברה / ארגון</Label>
               <Input
@@ -537,7 +485,6 @@ export default function ProfilePage() {
                 placeholder="שם החברה / ארגון"
                 value={profile.company}
                 onChange={(e) => handleChange("company", e.target.value)}
-                className="rounded-xl"
               />
             </div>
 
@@ -548,102 +495,91 @@ export default function ProfilePage() {
                 placeholder="תחום מומחיות"
                 value={profile.expertise}
                 onChange={(e) => handleChange("expertise", e.target.value)}
-                className="rounded-xl"
               />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </Section>
       )}
 
       {/* Submitted meeting feedback / summaries */}
       {(role === "candidate" || role === "mentor") && (
-        <Card id="submitted-feedback" className="scroll-mt-4">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-ink text-base">
-              <MessageSquare className="size-4" />
-              המשובים שלי
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {submittedFeedback.length === 0 ? (
-              <p className="text-sm text-gray-400 text-center py-2">
-                {role === "mentor"
+        <Section
+          id="submitted-feedback"
+          title="המשובים שלי"
+          className="scroll-mt-4"
+        >
+          {submittedFeedback.length === 0 ? (
+            <EmptyState
+              icon={MessageSquare}
+              title={
+                role === "mentor"
                   ? "עדיין לא שלחת משוב על פגישה"
-                  : "עדיין לא שלחת סיכום פגישה"}
-              </p>
-            ) : (
-              submittedFeedback.map((item) => (
-                <Link
-                  key={`${item.kind}-${item.session_id}`}
-                  href={`/sessions/${item.session_id}/feedback`}
-                  className="block rounded-lg border border-gray-100 bg-gray-50/50 p-3 transition-colors hover:bg-brand/5 hover:border-brand/40"
-                >
-                  <div className="flex items-center gap-2 mb-2">
-                    <Briefcase className="size-4 text-gray-400" />
-                    <span className="text-sm font-medium text-ink truncate">
-                      {item.venture_name}
-                    </span>
-                    <Badge
-                      className={`text-[10px] border-0 ${
-                        item.kind === "feedback"
-                          ? "bg-brand/10 text-brand-ink"
-                          : "bg-ink/10 text-ink"
-                      }`}
-                    >
-                      {item.kind === "feedback" ? "משוב" : "סיכום"}
-                    </Badge>
-                    <span className="mr-auto inline-flex items-center gap-1 text-xs text-gray-400">
-                      <CalendarDays className="size-3" />
-                      {formatDate(item.session_date)}
-                    </span>
-                  </div>
-                  {item.ratings &&
-                    (item.ratings.focus ||
-                      item.ratings.progress ||
-                      item.ratings.preparedness ||
-                      item.ratings.initiative ||
-                      item.ratings.followthrough) ? (
-                    <div className="flex flex-wrap gap-1.5 mb-2">
-                      {item.ratings.focus && (
-                        <Badge variant="secondary" className="text-[10px]">
-                          מיקוד {item.ratings.focus}/5
-                        </Badge>
-                      )}
-                      {item.ratings.progress && (
-                        <Badge variant="secondary" className="text-[10px]">
-                          התקדמות {item.ratings.progress}/5
-                        </Badge>
-                      )}
-                      {item.ratings.preparedness && (
-                        <Badge variant="secondary" className="text-[10px]">
-                          מוכנות {item.ratings.preparedness}/5
-                        </Badge>
-                      )}
-                      {item.ratings.initiative && (
-                        <Badge variant="secondary" className="text-[10px]">
-                          יוזמה {item.ratings.initiative}/5
-                        </Badge>
-                      )}
-                      {item.ratings.followthrough && (
-                        <Badge variant="secondary" className="text-[10px]">
-                          יישום {item.ratings.followthrough}/5
-                        </Badge>
-                      )}
+                  : "עדיין לא שלחת סיכום פגישה"
+              }
+              description="משובים וסיכומים שתשלחו אחרי פגישות יופיעו כאן."
+            />
+          ) : (
+            <Rows>
+              {submittedFeedback.map((item) => {
+                const chips = item.ratings ? ratingChips(item.ratings) : [];
+                return (
+                  <Link
+                    key={`${item.kind}-${item.session_id}`}
+                    href={`/sessions/${item.session_id}/feedback`}
+                    className="-mx-3 block rounded-xl px-3 py-4 transition-colors hover:bg-muted"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="truncate font-medium text-foreground">
+                        {item.venture_name}
+                      </span>
+                      <Badge variant={item.kind === "feedback" ? "success" : "ink"}>
+                        {item.kind === "feedback" ? "משוב" : "סיכום"}
+                      </Badge>
+                      <span className="tabular ms-auto shrink-0 text-sm text-muted-foreground">
+                        {formatDate(item.session_date)}
+                      </span>
                     </div>
-                  ) : null}
-                  {item.preview ? (
-                    <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                      {item.preview}
-                    </p>
-                  ) : (
-                    <p className="text-xs text-gray-400">ללא טקסט</p>
-                  )}
-                </Link>
-              ))
-            )}
-          </CardContent>
-        </Card>
+                    {chips.length > 0 && (
+                      <p className="tabular mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                        {chips.map(([label, v]) => (
+                          <span key={label}>
+                            {label} {v}/5
+                          </span>
+                        ))}
+                      </p>
+                    )}
+                    {item.preview ? (
+                      <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">
+                        {item.preview}
+                      </p>
+                    ) : (
+                      <p className="mt-1.5 text-xs text-gray-400">ללא טקסט</p>
+                    )}
+                  </Link>
+                );
+              })}
+            </Rows>
+          )}
+        </Section>
       )}
-    </main>
+
+      {/* Cohort directory: candidates and mentors */}
+      {(role === "candidate" || role === "mentor") && (
+        <Section title="אנשי המחזור">
+          <Rows>
+            <Link
+              href="/directory"
+              className="-mx-3 flex items-center gap-4 rounded-xl px-3 py-3.5 transition-colors hover:bg-muted"
+            >
+              <Users className="size-5 shrink-0 text-gray-400" />
+              <span className="min-w-0 flex-1 text-sm text-foreground">
+                רשימת חברי המחזור ופרטי קשר
+              </span>
+              <ArrowLeft className="size-4 shrink-0 text-gray-400" />
+            </Link>
+          </Rows>
+        </Section>
+      )}
+    </Page>
   );
 }

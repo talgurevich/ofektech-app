@@ -3,17 +3,12 @@
 import { createClient } from "@/lib/supabase/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  X,
-  Lightbulb,
-  Users,
-  Eye,
-  Table2,
-  BookOpen,
-  MessageSquare,
-  CheckCircle2,
-} from "lucide-react";
-import { LoginFooter } from "@/components/footer";
+import { X, Lightbulb, Users, Eye, BookOpen, ArrowUpLeft, Mail } from "lucide-react";
+import { Footer } from "@/components/footer";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Rows, Row } from "@/components/ui/page";
 import { DevActivityFeed } from "@/components/dev-activity-feed";
 
 export default function LoginPage() {
@@ -112,103 +107,56 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-ink-deep text-white">
-      {/* Sticky header */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-ink-deep/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-          <a href="#top" className="inline-flex items-center">
-            <span className="inline-flex items-center rounded-lg bg-white/95 px-2.5 py-1 shadow-sm ring-1 ring-white/10">
-              <img src="/logo.png" alt="OfekTech" className="h-5 w-auto object-contain" />
-            </span>
-          </a>
-        </div>
-      </header>
+    <div className="flex min-h-svh flex-col bg-background">
+      <main>
+        {/* Sign-in: the form on one side, the horizon on the other. */}
+        <section id="top" className="lg:grid lg:min-h-svh lg:grid-cols-2">
+          <div className="flex flex-col px-5 pt-6 pb-10 md:px-10 lg:pb-8">
+            <header>
+              <img src="/logo.png" alt="OfekTech" className="h-8 w-auto" />
+            </header>
 
-      {/* Hero */}
-      <section id="top" className="relative overflow-hidden">
-        {/* Background photo + navy overlay */}
-        <img
-          src="/login-bg.jpg"
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink-deep/55 via-ink-deep/40 to-ink-deep/80" />
-        {/* Dot grid overlay */}
-        <div
-          className="absolute inset-0 opacity-[0.25]"
-          style={{
-            backgroundImage:
-              "radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-          }}
-        />
-        <div className="absolute top-[-20%] right-[-10%] h-[600px] w-[600px] rounded-full bg-brand/15 blur-[120px]" />
-        <div className="absolute bottom-[-20%] left-[-10%] h-[500px] w-[500px] rounded-full bg-brand/10 blur-[100px]" />
-
-        <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-10 px-6 py-14 md:py-20 lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-12">
-          <div className="text-center lg:text-right">
-            <div className="inline-flex items-center rounded-2xl bg-white/95 px-5 py-3 shadow-lg ring-1 ring-white/10">
-              <img
-                src="/logo.png"
-                alt="OfekTech"
-                className="h-16 w-auto object-contain md:h-20"
-              />
-            </div>
-            <h1 className="mt-6 text-3xl font-bold leading-tight text-white md:text-5xl">
-              המסע שלך ליזמות, חדשנות וטכנולוגיה
-              <br />
-              <span className="relative inline-block mt-1">
-                <span
-                  className="absolute inset-0 -skew-x-6 bg-brand"
-                  aria-hidden
+            <div className="flex flex-1 items-center justify-center py-12 lg:py-8">
+              <div id="login" className="w-full max-w-sm animate-page-in scroll-mt-24">
+                <LoginForm
+                  error={error}
+                  loading={loading}
+                  magicEmail={magicEmail}
+                  setMagicEmail={setMagicEmail}
+                  magicSent={magicSent}
+                  handleGoogleLogin={handleGoogleLogin}
+                  handleMagicLink={handleMagicLink}
+                  onReset={() => {
+                    setMagicSent(false);
+                    setMagicEmail("");
+                  }}
                 />
-                <span className="relative px-3 py-0.5 text-white">
-                  מתחיל כאן.
-                </span>
-              </span>
-            </h1>
-            <p className="mt-5 text-base text-gray-300 md:text-lg">
-              פלטפורמה אחת שמלווה את משתתפי התוכנית לאורך כל המסע — טבלת
-              עבודה, מדריך מובנה, מנטורינג ומעקב יעדים.
-            </p>
-
-            <div className="mt-6 flex flex-wrap justify-center gap-2 lg:justify-start">
-              <FeaturePill icon={Table2} label="טבלת עבודה" />
-              <FeaturePill icon={BookOpen} label="חוברת מיזם" />
-              <FeaturePill icon={MessageSquare} label="משוב מנטורינג" />
+              </div>
             </div>
+
+            <p className="hidden text-sm text-muted-foreground lg:block">
+              <a
+                href="#about"
+                className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
+              >
+                מה יש בפורטל
+              </a>
+            </p>
           </div>
 
-          {/* Login card */}
-          <div id="login" className="scroll-mt-24">
-            <LoginCard
-              error={error}
-              loading={loading}
-              magicEmail={magicEmail}
-              setMagicEmail={setMagicEmail}
-              magicSent={magicSent}
-              handleGoogleLogin={handleGoogleLogin}
-              handleMagicLink={handleMagicLink}
-              onReset={() => {
-                setMagicSent(false);
-                setMagicEmail("");
-              }}
-            />
+          <div className="p-3 lg:order-first lg:p-4">
+            <HorizonPanel />
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Roles */}
-      <section className="border-y border-white/5 bg-[#0b1428] py-16 px-6">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="text-center text-2xl font-bold text-white md:text-3xl">
-            למי הפורטל מיועד
-          </h2>
-          <p className="mx-auto mt-2 max-w-2xl text-center text-sm text-gray-400">
+        {/* Roles */}
+        <section id="about" className="mx-auto max-w-6xl scroll-mt-8 px-5 pt-16 md:px-10 lg:pt-24">
+          <h2 className="text-2xl font-semibold text-foreground">למי הפורטל מיועד</h2>
+          <p className="mt-2 max-w-prose text-muted-foreground">
             לכל תפקיד בתוכנית יש מסך ייעודי עם הכלים הנכונים.
           </p>
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-            <RoleCard
+          <div className="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-3">
+            <RoleColumn
               icon={Lightbulb}
               title="יזמים"
               intro="הפורטל האישי שלכם לאורך כל התוכנית."
@@ -219,7 +167,7 @@ export default function LoginPage() {
                 "דירוג הרצאות התוכנית",
               ]}
             />
-            <RoleCard
+            <RoleColumn
               icon={Users}
               title="מנטורים"
               intro="הכלי שלכם ללוות את היזמים בצורה הטובה ביותר."
@@ -230,7 +178,7 @@ export default function LoginPage() {
                 "לתת משוב מובנה עם דירוגים",
               ]}
             />
-            <RoleCard
+            <RoleColumn
               icon={Eye}
               title="חברי קהילה"
               intro="גישה לתוכן ההרצאות של התוכנית."
@@ -241,137 +189,118 @@ export default function LoginPage() {
               ]}
             />
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Manuals */}
-      <section className="border-b border-white/5 bg-[#0b1428] py-14 px-6">
-        <div className="mx-auto max-w-4xl">
-          <h2 className="text-center text-2xl font-bold text-white md:text-3xl">
-            מדריכי שימוש
-          </h2>
-          <p className="mx-auto mt-2 max-w-2xl text-center text-sm text-gray-400">
+        {/* Manuals */}
+        <section className="mx-auto max-w-6xl px-5 pt-16 md:px-10 lg:pt-24">
+          <h2 className="text-2xl font-semibold text-foreground">מדריכי שימוש</h2>
+          <p className="mt-2 max-w-prose text-muted-foreground">
             הסבר קצר על איך להתחבר לפורטל, ליזמים ולמנטורים.
           </p>
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <ManualCard
+          <Rows className="mt-6 max-w-2xl">
+            <ManualRow
               href="/manual/entrepreneur"
               title="מדריך ליזמים"
               desc="איך להתחבר לפורטל כיזם/ת"
             />
-            <ManualCard
+            <ManualRow
               href="/manual/mentor"
               title="מדריך למנטורים"
               desc="איך להתחבר לפורטל כמנטור/ית"
             />
-          </div>
-        </div>
-      </section>
+          </Rows>
+        </section>
 
-      {/* Screenshots */}
-      <section className="relative overflow-hidden py-20 px-6">
-        <div
-          className="absolute inset-0 opacity-[0.25]"
-          style={{
-            backgroundImage:
-              "radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-          }}
-        />
-        <div className="absolute bottom-[-20%] left-[-10%] h-[500px] w-[500px] rounded-full bg-brand/10 blur-[120px]" />
+        {/* Screenshots */}
+        <section className="mx-auto max-w-6xl px-5 pt-16 pb-20 md:px-10 lg:pt-24">
+          <h2 className="text-2xl font-semibold text-foreground">הצצה לפורטל</h2>
+          <p className="mt-2 max-w-prose text-muted-foreground">
+            יזמים מתעדים את ההתקדמות בטבלת העבודה, מדרגים הרצאות ומקבלים משוב
+            ממנטורים. מנטורים מתעדים פגישות, עוקבים אחרי ההתקדמות ונותנים משוב
+            מובנה. הכל במקום אחד, פשוט ונגיש.
+          </p>
 
-        <div className="relative mx-auto max-w-6xl">
-          <div className="text-center mb-12">
-            <h2 className="text-2xl font-bold text-white md:text-3xl">
-              הצצה לפורטל
-            </h2>
-            <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-gray-400">
-              יזמים מתעדים את ההתקדמות בטבלת העבודה, מדרגים הרצאות ומקבלים
-              משוב ממנטורים. מנטורים מתעדים פגישות, עוקבים אחרי ההתקדמות
-              ונותנים משוב מובנה. הכל במקום אחד, פשוט ונגיש.
-            </p>
-          </div>
-
-          <ShotStack
-            main={{
-              src: "/screenshot-candidate.png",
-              alt: "דשבורד יזמים",
-            }}
-            back={{
-              src: "/screenshot-mentor.png",
-              alt: "דשבורד מנטורים",
-            }}
-            front={{
-              src: "/screenshot-checkin.png",
-              alt: "טבלת עבודה",
-            }}
-            onOpen={setLightbox}
-          />
-
-          {/* Captions strip */}
-          <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-4 text-center sm:grid-cols-3">
-            <ShotCaption
+          <div className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-3">
+            <Shot
+              src="/screenshot-candidate.png"
               title="דשבורד יזמים"
               desc="לוח הרצאות, פגישות מנטורינג ומעקב התקדמות"
+              onOpen={setLightbox}
             />
-            <ShotCaption
+            <Shot
+              src="/screenshot-checkin.png"
               title="טבלת עבודה"
               desc="משימות, סיכומי פגישות ופעילות שוטפת"
+              onOpen={setLightbox}
             />
-            <ShotCaption
+            <Shot
+              src="/screenshot-mentor.png"
               title="דשבורד מנטורים"
               desc="ניהול פגישות, מעקב אחרי יזמים ומתן משוב"
+              onOpen={setLightbox}
             />
           </div>
 
           {/* Live GitHub dev feed */}
-          <div className="mx-auto mt-12 max-w-3xl">
+          <div className="mt-16 max-w-3xl">
             <DevActivityFeed />
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      <LoginFooter />
+      <Footer />
 
       {lightbox && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-deep/85 p-4"
           onClick={() => setLightbox(null)}
         >
           <button
             onClick={() => setLightbox(null)}
-            className="absolute top-4 left-4 p-2 text-white/70 transition-colors hover:text-white"
+            aria-label="סגירה"
+            className="absolute end-4 top-4 rounded-full p-2 text-white/70 transition-colors hover:text-white"
           >
             <X className="size-6" />
           </button>
           <img
             src={lightbox}
             alt=""
-            className="max-h-[90vh] max-w-[90vw] rounded-xl object-contain shadow-2xl"
+            className="max-h-[90vh] max-w-[90vw] rounded-xl object-contain shadow-lift"
             onClick={(e) => e.stopPropagation()}
           />
         </div>
       )}
-    </main>
+    </div>
   );
 }
 
-function FeaturePill({
-  icon: Icon,
-  label,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-}) {
+/** The navy side of the sign-in screen: the message, sitting on the horizon. */
+function HorizonPanel() {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-gray-200 backdrop-blur-sm">
-      <Icon className="size-3.5 text-brand-ink" />
-      {label}
-    </span>
+    <div className="on-ink relative flex min-h-[24rem] flex-col justify-end overflow-hidden rounded-[2rem] bg-ink px-7 pt-14 pb-9 text-white lg:h-full lg:px-12 lg:pb-14">
+      <h1 className="relative z-10 max-w-xl text-4xl leading-[1.12] font-bold md:text-5xl xl:text-6xl">
+        המסע שלך ליזמות, חדשנות וטכנולוגיה מתחיל כאן.
+      </h1>
+
+      {/* The horizon: a hairline, lit up to the point where first light breaks. */}
+      <div aria-hidden className="relative -mx-7 mt-9 lg:-mx-12 lg:mt-12">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 overflow-hidden">
+          <div className="absolute start-[38%] bottom-0 size-[26rem] translate-x-1/2 translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--brand)_32%,transparent),transparent)]" />
+        </div>
+        <div className="h-px bg-white/20" />
+        <div className="absolute start-0 bottom-0 h-0.5 w-[38%] origin-right translate-y-1/2 animate-horizon bg-brand" />
+        <span className="absolute start-[38%] bottom-0 block size-3 translate-x-1/2 translate-y-1/2 rounded-full bg-white ring-4 ring-brand/40" />
+      </div>
+
+      <p className="relative mt-7 max-w-md text-base leading-relaxed text-white/75 md:text-lg">
+        פלטפורמה אחת שמלווה את משתתפי התוכנית לאורך כל המסע: טבלת עבודה, מדריך
+        מובנה, מנטורינג ומעקב יעדים.
+      </p>
+    </div>
   );
 }
 
-function RoleCard({
+function RoleColumn({
   icon: Icon,
   title,
   intro,
@@ -383,18 +312,16 @@ function RoleCard({
   bullets: string[];
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-7 backdrop-blur-sm transition-colors hover:border-brand/30">
-      <div className="mb-4 flex items-center gap-3">
-        <div className="flex size-10 items-center justify-center rounded-lg bg-brand/15">
-          <Icon className="size-5 text-brand-ink" />
-        </div>
-        <h3 className="text-lg font-bold text-white">{title}</h3>
-      </div>
-      <p className="mb-3 text-sm leading-relaxed text-gray-300">{intro}</p>
-      <ul className="space-y-1.5 text-sm text-gray-400">
+    <div className="border-t border-line pt-5">
+      <h3 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+        <Icon className="size-5 text-brand-ink" />
+        {title}
+      </h3>
+      <p className="mt-2 text-muted-foreground">{intro}</p>
+      <ul className="mt-4 space-y-2 text-sm text-foreground">
         {bullets.map((b) => (
-          <li key={b} className="flex items-start gap-2">
-            <span className="mt-1 text-brand-ink">✦</span>
+          <li key={b} className="flex items-start gap-2.5">
+            <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand" />
             <span>{b}</span>
           </li>
         ))}
@@ -403,7 +330,7 @@ function RoleCard({
   );
 }
 
-function ManualCard({
+function ManualRow({
   href,
   title,
   desc,
@@ -413,114 +340,54 @@ function ManualCard({
   desc: string;
 }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-5 transition-colors hover:border-brand/40 hover:bg-white/[0.06]"
-    >
-      <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand/15">
-        <BookOpen className="size-5 text-brand-ink" />
-      </div>
-      <div className="flex-1 text-right">
-        <p className="text-sm font-semibold text-white">{title}</p>
-        <p className="mt-0.5 text-xs text-gray-400">{desc}</p>
-      </div>
+    <a href={href} target="_blank" rel="noopener noreferrer" className="group block">
+      <Row interactive>
+        <BookOpen className="size-5 shrink-0 text-gray-400" />
+        <div className="min-w-0 flex-1">
+          <p className="font-medium text-foreground">{title}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{desc}</p>
+        </div>
+        <ArrowUpLeft className="size-4 shrink-0 text-gray-400 transition-colors group-hover:text-foreground" />
+      </Row>
     </a>
   );
 }
 
-function ShotStack({
-  main,
-  back,
-  front,
+function Shot({
+  src,
+  title,
+  desc,
   onOpen,
 }: {
-  main: { src: string; alt: string };
-  back: { src: string; alt: string };
-  front: { src: string; alt: string };
+  src: string;
+  title: string;
+  desc: string;
   onOpen: (src: string) => void;
 }) {
   return (
-    <div className="relative mx-auto w-full max-w-4xl md:[aspect-ratio:16/10]">
-      {/* Back screenshot — tilted, offset, dimmed */}
+    <figure>
       <button
-        onClick={() => onOpen(back.src)}
-        aria-label={back.alt}
-        className="absolute top-[5%] right-[-4%] hidden w-[55%] cursor-zoom-in overflow-hidden rounded-xl border border-white/10 shadow-2xl transition-transform hover:scale-[1.02] md:block"
-        style={{ transform: "rotate(4deg)", opacity: 0.85 }}
+        type="button"
+        onClick={() => onOpen(src)}
+        aria-label={`הגדלת התמונה: ${title}`}
+        className="block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-2xl border border-line bg-well transition-colors hover:border-ink/30"
       >
-        <img src={back.src} alt={back.alt} className="w-full object-cover object-top" />
+        <img
+          src={src}
+          alt={title}
+          loading="lazy"
+          className="size-full object-cover object-top"
+        />
       </button>
-
-      {/* Front screenshot — other tilt, offset other way */}
-      <button
-        onClick={() => onOpen(front.src)}
-        aria-label={front.alt}
-        className="absolute bottom-[-6%] left-[-4%] hidden w-[48%] cursor-zoom-in overflow-hidden rounded-xl border border-white/10 shadow-2xl transition-transform hover:scale-[1.02] md:block"
-        style={{ transform: "rotate(-5deg)" }}
-      >
-        <img src={front.src} alt={front.alt} className="w-full object-cover object-top" />
-      </button>
-
-      {/* Main screenshot — center, slight tilt (desktop) / stacked on mobile */}
-      <button
-        onClick={() => onOpen(main.src)}
-        aria-label={main.alt}
-        className="relative z-10 mx-auto block w-full max-w-[700px] cursor-zoom-in overflow-hidden rounded-2xl border border-white/15 shadow-[0_30px_80px_-20px_rgba(34,197,94,0.25)] ring-1 ring-white/5 transition-transform hover:scale-[1.02] md:w-[78%] md:[transform:rotate(-1.5deg)]"
-      >
-        <img src={main.src} alt={main.alt} className="w-full object-cover object-top" />
-      </button>
-
-      {/* Mobile-only: show the other two stacked below the main */}
-      <div className="mt-6 grid grid-cols-2 gap-3 md:hidden">
-        <button
-          onClick={() => onOpen(back.src)}
-          aria-label={back.alt}
-          className="overflow-hidden rounded-xl border border-white/10 shadow-lg"
-        >
-          <img src={back.src} alt={back.alt} className="w-full object-cover object-top" />
-        </button>
-        <button
-          onClick={() => onOpen(front.src)}
-          aria-label={front.alt}
-          className="overflow-hidden rounded-xl border border-white/10 shadow-lg"
-        >
-          <img src={front.src} alt={front.alt} className="w-full object-cover object-top" />
-        </button>
-      </div>
-
-      {/* Floating notification card */}
-      <div
-        className="absolute z-20 hidden rounded-xl bg-white px-4 py-3 shadow-2xl ring-1 ring-brand/20 md:block"
-        style={{ top: "14%", right: "8%", transform: "rotate(-2deg)" }}
-      >
-        <div className="flex items-center gap-3" dir="rtl">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand/15">
-            <CheckCircle2 className="size-5 text-brand-ink" />
-          </div>
-          <div className="text-right">
-            <p className="text-sm font-semibold text-ink">
-              שאלון פתיחה הושלם
-            </p>
-            <p className="text-[11px] text-gray-500">מוכן לתחילת התוכנית</p>
-          </div>
-        </div>
-      </div>
-    </div>
+      <figcaption className="mt-3">
+        <p className="font-medium text-foreground">{title}</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">{desc}</p>
+      </figcaption>
+    </figure>
   );
 }
 
-function ShotCaption({ title, desc }: { title: string; desc: string }) {
-  return (
-    <div>
-      <p className="text-sm font-medium text-white">{title}</p>
-      <p className="mt-1 text-xs text-gray-400">{desc}</p>
-    </div>
-  );
-}
-
-function LoginCard({
+function LoginForm({
   error,
   loading,
   magicEmail,
@@ -540,23 +407,30 @@ function LoginCard({
   onReset: () => void;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-7 shadow-xl backdrop-blur-md">
-      <p className="mb-5 text-center text-sm font-medium text-gray-200">
-        כניסה לפורטל
+    <div>
+      <h2 className="text-2xl font-semibold text-foreground">כניסה לפורטל</h2>
+      <p className="mt-2 text-muted-foreground">
+        הכניסה פתוחה למשתמשים שהוזמנו על ידי צוות התוכנית.
       </p>
 
       {error && (
-        <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div
+          role="alert"
+          className="mt-6 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
           {error}
         </div>
       )}
 
-      <button
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
         onClick={handleGoogleLogin}
         disabled={loading}
-        className="flex w-full items-center justify-center gap-3 rounded-xl bg-white px-5 py-3.5 text-sm font-semibold text-gray-800 transition-all hover:bg-gray-100 hover:shadow-lg hover:shadow-white/10 disabled:opacity-50"
+        className="mt-8 w-full gap-3"
       >
-        <svg className="h-5 w-5" viewBox="0 0 24 24">
+        <svg className="size-5" viewBox="0 0 24 24" aria-hidden>
           <path
             fill="#4285F4"
             d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
@@ -575,65 +449,52 @@ function LoginCard({
           />
         </svg>
         כניסה עם Google
-      </button>
+      </Button>
 
-      <div className="relative my-5">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-white/10" />
-        </div>
-        <div className="relative flex justify-center">
-          <span className="bg-transparent px-3 text-xs text-gray-500">או</span>
-        </div>
+      <div className="my-7 flex items-center gap-4 text-sm text-gray-400">
+        <span className="h-px flex-1 bg-line" />
+        או
+        <span className="h-px flex-1 bg-line" />
       </div>
 
       {magicSent ? (
-        <div className="space-y-2 text-center">
-          <div className="flex justify-center">
-            <div className="flex size-12 items-center justify-center rounded-full bg-brand/20">
-              <svg
-                className="size-6 text-brand-ink"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
-                />
-              </svg>
-            </div>
-          </div>
-          <p className="text-sm font-medium text-white">קישור נשלח!</p>
-          <p className="text-xs text-gray-400">
-            בדקו את תיבת הדואר ב-{magicEmail}
+        <div role="status">
+          <p className="flex items-center gap-2 font-medium text-foreground">
+            <Mail className="size-5 text-brand-ink" />
+            קישור נשלח
           </p>
-          <button
-            onClick={onReset}
-            className="mt-2 text-xs text-brand-ink hover:underline"
-          >
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            בדקו את תיבת הדואר ב-<span dir="ltr">{magicEmail}</span>
+          </p>
+          <Button type="button" variant="link" onClick={onReset} className="mt-4">
             שלח שוב
-          </button>
+          </Button>
         </div>
       ) : (
-        <form onSubmit={handleMagicLink} className="space-y-3">
-          <input
-            type="email"
-            value={magicEmail}
-            onChange={(e) => setMagicEmail(e.target.value)}
-            placeholder="האימייל שלך"
-            required
-            dir="ltr"
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-gray-500 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand/50"
-          />
-          <button
+        <form onSubmit={handleMagicLink} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="magic-email">כניסה עם קישור לאימייל</Label>
+            <Input
+              id="magic-email"
+              type="email"
+              value={magicEmail}
+              onChange={(e) => setMagicEmail(e.target.value)}
+              placeholder="האימייל שלך"
+              autoComplete="email"
+              required
+              dir="ltr"
+              className="h-12 placeholder:text-end"
+            />
+          </div>
+          <Button
             type="submit"
-            disabled={loading || !magicEmail.trim()}
-            className="w-full rounded-xl border border-white/10 bg-ink px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-ink/80 disabled:opacity-50"
+            size="lg"
+            loading={loading}
+            disabled={!magicEmail.trim()}
+            className="w-full"
           >
             {loading ? "שולח..." : "שלח לי קישור להתחברות"}
-          </button>
+          </Button>
         </form>
       )}
     </div>

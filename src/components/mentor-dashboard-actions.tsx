@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { WORKBOOK_SHEETS } from "@/lib/workbook";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 type VentureSummary = { id: string; name: string };
 type Option = { href: string; label: string; icon: LucideIcon };
@@ -68,95 +69,69 @@ export function MentorDashboardActions({ ventures }: { ventures: VentureSummary[
   const hasVentures = ventures.length > 0;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-      <div className="space-y-3">
-        <ActionButton
-          label="יצירה"
-          sublabel={hasVentures ? "הוספת משימה או משוב" : "אין מיזמים משובצים"}
-          icon={Plus}
-          color="green"
-          active={open === "create"}
+    <div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          size="lg"
+          aria-expanded={open === "create"}
           disabled={!hasVentures}
           onClick={() => toggle("create")}
-        />
-        {open === "create" && hasVentures && (
-          <ActionPanel
-            ventures={ventures}
-            selectedVentureId={selectedVentureId}
-            onSelectVenture={setSelectedVentureId}
-            buildOptions={createOptionsFor}
-            ventureTitle="לאיזה מיזם?"
-            actionTitle="מה ליצור?"
+        >
+          <Plus />
+          יצירה
+          <ChevronDown
+            className={cn("transition-transform", open === "create" && "rotate-180")}
           />
-        )}
-      </div>
-      <div className="space-y-3">
-        <ActionButton
-          label="תצוגה"
-          sublabel="מעבר לסעיף בתפריט"
-          icon={Eye}
-          color="navy"
-          active={open === "see"}
+        </Button>
+        <Button
+          type="button"
+          size="lg"
+          variant="outline"
+          aria-expanded={open === "see"}
           onClick={() => toggle("see")}
-        />
-        {open === "see" && (
-          <SeePanel
-            ventures={ventures}
-            selectedVentureId={selectedVentureId}
-            onSelectVenture={setSelectedVentureId}
+        >
+          <Eye />
+          תצוגה
+          <ChevronDown
+            className={cn("transition-transform", open === "see" && "rotate-180")}
           />
-        )}
+        </Button>
       </div>
+      <p className="mt-3 text-sm text-muted-foreground">
+        {hasVentures
+          ? "יצירה: הוספת משימה או משוב. תצוגה: מעבר לסעיף בתפריט."
+          : "אין מיזמים משובצים, לכן אין כרגע מה ליצור. תצוגה: מעבר לסעיף בתפריט."}
+      </p>
+
+      {open === "create" && hasVentures && (
+        <ActionPanel
+          ventures={ventures}
+          selectedVentureId={selectedVentureId}
+          onSelectVenture={setSelectedVentureId}
+          buildOptions={createOptionsFor}
+          ventureTitle="לאיזה מיזם?"
+          actionTitle="מה ליצור?"
+        />
+      )}
+      {open === "see" && (
+        <SeePanel
+          ventures={ventures}
+          selectedVentureId={selectedVentureId}
+          onSelectVenture={setSelectedVentureId}
+        />
+      )}
     </div>
   );
 }
 
-function ActionButton({
-  label,
-  sublabel,
-  icon: Icon,
-  color,
-  active,
-  disabled,
-  onClick,
-}: {
-  label: string;
-  sublabel: string;
-  icon: LucideIcon;
-  color: "green" | "navy";
-  active: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-}) {
-  const base =
-    "group flex w-full items-center gap-4 rounded-2xl p-5 md:p-6 text-right shadow-sm transition-all hover:shadow-md disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:shadow-sm";
-  const palette =
-    color === "green"
-      ? "bg-gradient-to-l from-brand to-brand-strong text-white"
-      : "bg-gradient-to-l from-ink to-[#2a3a5c] text-white";
-
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      className={cn(
-        base,
-        palette,
-        active && "ring-2 ring-offset-2",
-        active && (color === "green" ? "ring-brand" : "ring-ink")
-      )}
-    >
-      <div className="flex size-12 md:size-14 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm shrink-0">
-        <Icon className="size-6 md:size-7" />
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-xl md:text-2xl font-bold">{label}</p>
-        <p className="text-xs md:text-sm text-white/80 mt-0.5">{sublabel}</p>
-      </div>
-      <ChevronDown className={cn("size-5 shrink-0 transition-transform", active && "rotate-180")} />
-    </button>
-  );
+/** The one panel of this block: a soft well holding the choices. */
+function Panel({ children }: { children: React.ReactNode }) {
+  return <div className="mt-4 rounded-2xl bg-well p-5">{children}</div>;
 }
+
+const chipClass =
+  "inline-flex max-w-full items-center gap-2 rounded-full bg-background px-4 py-2 text-sm font-medium text-foreground ring-1 ring-line transition-colors hover:bg-primary hover:text-primary-foreground hover:ring-primary";
 
 function ActionPanel({
   ventures,
@@ -175,20 +150,25 @@ function ActionPanel({
 }) {
   if (!selectedVentureId) {
     return (
-      <VenturePicker
-        ventures={ventures}
-        title={ventureTitle}
-        onSelect={onSelectVenture}
-      />
+      <Panel>
+        <VenturePickerInline
+          ventures={ventures}
+          title={ventureTitle}
+          onSelect={onSelectVenture}
+        />
+      </Panel>
     );
   }
   const venture = ventures.find((v) => v.id === selectedVentureId);
   return (
-    <OptionsGrid
-      title={`${actionTitle}${venture ? ` — ${venture.name}` : ""}`}
-      options={buildOptions(selectedVentureId)}
-      onBack={ventures.length > 1 ? () => onSelectVenture("") : undefined}
-    />
+    <Panel>
+      <OptionsGrid
+        title={actionTitle}
+        ventureName={venture?.name}
+        options={buildOptions(selectedVentureId)}
+        onBack={ventures.length > 1 ? () => onSelectVenture("") : undefined}
+      />
+    </Panel>
   );
 }
 
@@ -205,21 +185,23 @@ function SeePanel({
 
   if (hasVentures && !selectedVentureId) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm space-y-4">
+      <Panel>
         <VenturePickerInline
           ventures={ventures}
           title="בחרו מיזם לתצוגה"
           onSelect={onSelectVenture}
         />
-        <div className="border-t border-gray-100 pt-4">
-          <p className="text-xs font-medium text-gray-500 mb-3">או פעולות כלליות</p>
-          <div className="grid grid-cols-2 gap-2">
+        <div className="mt-5 border-t border-line pt-4">
+          <p className="mb-3 text-sm font-semibold text-foreground">
+            או פעולות כלליות
+          </p>
+          <div className="flex flex-wrap gap-2">
             {globalSeeOptions.map((opt) => (
               <OptionLink key={opt.href} option={opt} />
             ))}
           </div>
         </div>
-      </div>
+      </Panel>
     );
   }
 
@@ -231,27 +213,14 @@ function SeePanel({
   const options = [...ventureOptions, ...globalSeeOptions];
 
   return (
-    <OptionsGrid
-      title={venture ? `לאן ללכת? — ${venture.name}` : "לאן ללכת?"}
-      options={options}
-      onBack={hasVentures && ventures.length > 1 ? () => onSelectVenture("") : undefined}
-    />
-  );
-}
-
-function VenturePicker({
-  ventures,
-  title,
-  onSelect,
-}: {
-  ventures: VentureSummary[];
-  title: string;
-  onSelect: (id: string) => void;
-}) {
-  return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-      <VenturePickerInline ventures={ventures} title={title} onSelect={onSelect} />
-    </div>
+    <Panel>
+      <OptionsGrid
+        title="לאן ללכת?"
+        ventureName={venture?.name}
+        options={options}
+        onBack={hasVentures && ventures.length > 1 ? () => onSelectVenture("") : undefined}
+      />
+    </Panel>
   );
 }
 
@@ -266,16 +235,16 @@ function VenturePickerInline({
 }) {
   return (
     <div>
-      <p className="text-xs font-medium text-gray-500 mb-3">{title}</p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <p className="mb-3 text-sm font-semibold text-foreground">{title}</p>
+      <div className="flex flex-wrap gap-2">
         {ventures.map((v) => (
           <button
             key={v.id}
+            type="button"
             onClick={() => onSelect(v.id)}
-            className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 text-right transition-colors hover:border-brand hover:bg-brand/5 hover:text-brand-ink"
+            className={cn(chipClass, "cursor-pointer")}
           >
-            <Briefcase className="size-4 shrink-0" />
-            <span className="truncate flex-1">{v.name}</span>
+            <span className="truncate">{v.name}</span>
           </button>
         ))}
       </div>
@@ -285,28 +254,34 @@ function VenturePickerInline({
 
 function OptionsGrid({
   title,
+  ventureName,
   options,
   onBack,
 }: {
   title: string;
+  ventureName?: string;
   options: Option[];
   onBack?: () => void;
 }) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-      <div className="flex items-center justify-between mb-3">
-        <p className="text-xs font-medium text-gray-500">{title}</p>
+    <div>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <p className="text-sm font-semibold text-foreground">
+          {title}
+          {ventureName && (
+            <span className="ms-2 font-normal text-muted-foreground">
+              {ventureName}
+            </span>
+          )}
+        </p>
         {onBack && (
-          <button
-            onClick={onBack}
-            className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-brand-ink transition-colors"
-          >
-            <ArrowRight className="size-3" />
+          <Button type="button" variant="ghost" size="xs" onClick={onBack}>
+            <ArrowRight />
             החלפת מיזם
-          </button>
+          </Button>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="flex flex-wrap gap-2">
         {options.map((opt) => (
           <OptionLink key={opt.href} option={opt} />
         ))}
@@ -318,10 +293,7 @@ function OptionsGrid({
 function OptionLink({ option }: { option: Option }) {
   const Icon = option.icon;
   return (
-    <Link
-      href={option.href}
-      className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:border-brand hover:bg-brand/5 hover:text-brand-ink"
-    >
+    <Link href={option.href} className={chipClass}>
       <Icon className="size-4 shrink-0" />
       <span className="truncate">{option.label}</span>
     </Link>

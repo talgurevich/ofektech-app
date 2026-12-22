@@ -1,17 +1,17 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { formatDate } from "@/lib/utils";
-import Link from "next/link";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
-  ArrowRight,
+  PageHeader,
+  Section,
+  Rows,
+  Row,
+  Stat,
+  StatStrip,
+  EmptyState,
+} from "@/components/ui/page";
+import {
   ListTodo,
   BookOpen,
   MessageSquare,
@@ -19,10 +19,7 @@ import {
   Circle,
   CalendarDays,
   Users,
-  ClipboardCheck,
-  BarChart3,
   Briefcase,
-  User,
   Phone,
   ExternalLink,
 } from "lucide-react";
@@ -203,50 +200,62 @@ export default async function AdminCandidateDetailPage({
 
   const ownerLabel = (owner: string) => owner || "—";
 
+  const openingFields = openingCheckin
+    ? [
+        { label: "שם המיזם", value: openingCheckin.venture_name },
+        { label: "שלב המיזם", value: openingCheckin.venture_stage },
+        { label: "ציפיות", value: openingCheckin.expectations },
+        { label: "התוצאה החשובה ביותר", value: openingCheckin.most_important_outcome },
+        { label: "מטרה ל-3 חודשים", value: openingCheckin.main_goal_3m },
+        { label: "מצב רוח", value: openingCheckin.mood ? `${openingCheckin.mood}/5` : null },
+        { label: "חששות", value: openingCheckin.concerns },
+        { label: "הערות צוות", value: openingCheckin.team_notes },
+      ]
+    : null;
+
+  const endingFields = endingCheckin
+    ? [
+        { label: "מוצר / אב-טיפוס להצגה", value: prototypeLabel(endingCheckin.has_prototype) },
+        { label: "שיחות עם לקוחות / משתמשים", value: endingCheckin.customers_spoken != null ? String(endingCheckin.customers_spoken) : null },
+        { label: "פיילוט בשטח", value: pilotLabel(endingCheckin.pilot_status) },
+        { label: "בהירות הצעת הערך והבידול", value: endingCheckin.value_prop_clarity != null ? `${endingCheckin.value_prop_clarity}/5 · ${clarityLabel(endingCheckin.value_prop_clarity)}` : null },
+        { label: "הערות לצוות", value: endingCheckin.team_notes },
+      ]
+    : null;
+
   return (
-    <div className="space-y-6">
-      {/* Back link + header */}
-      <div>
-        <Link
-          href="/admin/users"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors mb-3"
-        >
-          <ArrowRight className="size-4" />
-          חזרה לניהול משתמשים
-        </Link>
-        <div className="flex items-center gap-3">
+    <>
+      <PageHeader
+        back={{ href: "/admin/users", label: "חזרה לניהול משתמשים" }}
+        title={candidate.full_name || "ללא שם"}
+      />
+
+      {/* The person */}
+      <div className="rounded-2xl bg-well p-5">
+        <div className="flex flex-wrap items-center gap-4">
           {candidate.avatar_url ? (
             <img
               src={candidate.avatar_url}
               alt={candidate.full_name || ""}
-              className="size-14 rounded-full object-cover ring-2 ring-gray-100 shrink-0"
+              className="size-14 shrink-0 rounded-full object-cover"
             />
           ) : (
-            <div className="flex size-14 items-center justify-center rounded-full bg-brand/20 ring-2 ring-gray-100 shrink-0">
-              <span className="text-xl font-bold text-brand-ink">
-                {(candidate.full_name || "?").charAt(0)}
-              </span>
-            </div>
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-ink text-xl font-semibold text-white">
+              {(candidate.full_name || "?").charAt(0)}
+            </span>
           )}
-          <div>
-            <h1 className="text-2xl font-bold text-ink">
-              {candidate.full_name || "---"}
-            </h1>
-            <div className="flex items-center gap-2 mt-1">
-              <p className="text-sm text-gray-500" dir="ltr">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm text-foreground" dir="ltr">
                 {candidate.email}
               </p>
-              {cohortName && (
-                <Badge className="text-[10px] bg-brand/10 text-brand-ink border-0">
-                  {cohortName}
-                </Badge>
-              )}
+              {cohortName && <Badge variant="success">{cohortName}</Badge>}
             </div>
-            <div className="flex flex-wrap items-center gap-3 mt-1.5">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
               {candidate.phone && (
                 <a
                   href={`tel:${candidate.phone.replace(/-/g, "")}`}
-                  className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-brand-ink transition-colors"
+                  className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-brand-ink"
                   dir="ltr"
                 >
                   <Phone className="size-3.5" />
@@ -258,7 +267,7 @@ export default async function AdminCandidateDetailPage({
                   href={candidate.linkedin_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-brand-ink transition-colors"
+                  className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-brand-ink"
                   dir="ltr"
                 >
                   LinkedIn
@@ -269,364 +278,276 @@ export default async function AdminCandidateDetailPage({
           </div>
         </div>
         {candidate.bio && (
-          <p className="mt-3 text-sm text-gray-600 leading-relaxed whitespace-pre-wrap">
+          <p className="mt-4 max-w-prose text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">
             {candidate.bio}
           </p>
         )}
 
         {/* Venture + Mentor info */}
-        <div className="mt-3 space-y-1">
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <Briefcase className="size-4 text-gray-400" />
-            <span className="font-medium">מיזם: </span>
-            {ventureName ? (
-              <span>
-                {ventureName}
-                {ventureMembers.length > 0 && (
-                  <span className="text-gray-400">
-                    {" "}(עם {ventureMembers.map((m) => m.full_name).join(", ")})
-                  </span>
-                )}
-              </span>
-            ) : (
-              <span className="text-gray-400">לא משובץ למיזם</span>
-            )}
+        <dl className="mt-4 space-y-1.5 border-t border-line pt-4 text-sm">
+          <div className="flex items-start gap-2">
+            <Briefcase className="mt-0.5 size-4 shrink-0 text-gray-400" />
+            <dt className="shrink-0 font-medium text-foreground">מיזם:</dt>
+            <dd className="min-w-0">
+              {ventureName ? (
+                <span className="text-foreground">
+                  {ventureName}
+                  {ventureMembers.length > 0 && (
+                    <span className="text-muted-foreground">
+                      {" "}(עם {ventureMembers.map((m) => m.full_name).join(", ")})
+                    </span>
+                  )}
+                </span>
+              ) : (
+                <span className="text-muted-foreground">לא משובץ למיזם</span>
+              )}
+            </dd>
           </div>
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <Users className="size-4 text-gray-400" />
-            <span className="font-medium">מנטור/ית: </span>
-            {mentorProfile ? (
-              <span>{mentorProfile.full_name}</span>
-            ) : (
-              <span className="text-gray-400">לא משובץ</span>
-            )}
+          <div className="flex items-start gap-2">
+            <Users className="mt-0.5 size-4 shrink-0 text-gray-400" />
+            <dt className="shrink-0 font-medium text-foreground">מנטור/ית:</dt>
+            <dd className="min-w-0">
+              {mentorProfile ? (
+                <span className="text-foreground">{mentorProfile.full_name}</span>
+              ) : (
+                <span className="text-muted-foreground">לא משובץ</span>
+              )}
+            </dd>
           </div>
-        </div>
+        </dl>
       </div>
 
       {/* Section 1: Overview */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink">
-            <BarChart3 className="size-5" />
-            סקירה
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            <div className="rounded-lg bg-gray-50 p-3 text-center">
-              <p className="text-2xl font-bold text-ink">
-                {openTasks.length}
-              </p>
-              <p className="text-xs text-gray-500">משימות פתוחות</p>
-            </div>
-            <div className="rounded-lg bg-gray-50 p-3 text-center">
-              <p className="text-2xl font-bold text-brand-ink">
-                {completedTasks.length}
-              </p>
-              <p className="text-xs text-gray-500">משימות שהושלמו</p>
-            </div>
-            <div className="rounded-lg bg-gray-50 p-3 text-center">
-              <p className="text-2xl font-bold text-ink">
-                {filledChapters}/{chapters?.length || 0}
-              </p>
-              <p className="text-xs text-gray-500">פרקי מדריך</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <Section title="סקירה">
+        <StatStrip>
+          <Stat label="משימות פתוחות" value={openTasks.length} />
+          <Stat label="משימות שהושלמו" value={completedTasks.length} />
+          <Stat
+            label="פרקי מדריך"
+            value={`${filledChapters}/${chapters?.length || 0}`}
+          />
+        </StatStrip>
+      </Section>
 
-      {/* Section 2: Opening Check-in */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink">
-            <ClipboardCheck className="size-5" />
-            שאלון פתיחה
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {openingCheckin ? (
-            <div className="space-y-3">
-              {[
-                { label: "שם המיזם", value: openingCheckin.venture_name },
-                { label: "שלב המיזם", value: openingCheckin.venture_stage },
-                { label: "ציפיות", value: openingCheckin.expectations },
-                { label: "התוצאה החשובה ביותר", value: openingCheckin.most_important_outcome },
-                { label: "מטרה ל-3 חודשים", value: openingCheckin.main_goal_3m },
-                { label: "מצב רוח", value: openingCheckin.mood ? `${openingCheckin.mood}/5` : null },
-                { label: "חששות", value: openingCheckin.concerns },
-                { label: "הערות צוות", value: openingCheckin.team_notes },
-              ].map((field) => (
-                <div key={field.label}>
-                  <p className="text-xs font-medium text-gray-500 mb-0.5">
-                    {field.label}
-                  </p>
-                  <p className="text-sm text-ink whitespace-pre-wrap">
-                    {field.value || "---"}
-                  </p>
-                </div>
-              ))}
-            </div>
+      {/* Section 2: Check-ins */}
+      <div className="mt-12 grid gap-x-16 gap-y-12 lg:grid-cols-2">
+        <Section title="שאלון פתיחה">
+          {openingFields ? (
+            <FieldList fields={openingFields} />
           ) : (
-            <p className="text-sm text-gray-400 text-center py-4">
+            <p className="border-y border-line py-4 text-sm text-muted-foreground">
               לא מילא/ה
             </p>
           )}
-        </CardContent>
-      </Card>
+        </Section>
 
-      {/* Section 2b: Ending (summary) check-in */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink">
-            <ClipboardCheck className="size-5" />
-            שאלון סיכום
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {endingCheckin ? (
-            <div className="space-y-3">
-              {[
-                { label: "מוצר / אב-טיפוס להצגה", value: prototypeLabel(endingCheckin.has_prototype) },
-                { label: "שיחות עם לקוחות / משתמשים", value: endingCheckin.customers_spoken != null ? String(endingCheckin.customers_spoken) : null },
-                { label: "פיילוט בשטח", value: pilotLabel(endingCheckin.pilot_status) },
-                { label: "בהירות הצעת הערך והבידול", value: endingCheckin.value_prop_clarity != null ? `${endingCheckin.value_prop_clarity}/5 · ${clarityLabel(endingCheckin.value_prop_clarity)}` : null },
-                { label: "הערות לצוות", value: endingCheckin.team_notes },
-              ].map((field) => (
-                <div key={field.label}>
-                  <p className="text-xs font-medium text-gray-500 mb-0.5">
-                    {field.label}
-                  </p>
-                  <p className="text-sm text-ink whitespace-pre-wrap">
-                    {field.value || "---"}
-                  </p>
-                </div>
-              ))}
-            </div>
+        <Section title="שאלון סיכום" className="mt-0">
+          {endingFields ? (
+            <FieldList fields={endingFields} />
           ) : (
-            <p className="text-sm text-gray-400 text-center py-4">
+            <p className="border-y border-line py-4 text-sm text-muted-foreground">
               לא מילא/ה
             </p>
           )}
-        </CardContent>
-      </Card>
+        </Section>
+      </div>
 
       {/* Tasks-by-category pie */}
-      {ventureId && <TaskCategoryPie tasks={taskRowsForPie} />}
+      {ventureId && (
+        <Section>
+          <TaskCategoryPie tasks={taskRowsForPie} />
+        </Section>
+      )}
 
       {/* Section 3: Tasks */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink">
-            <ListTodo className="size-5" />
-            משימות
-          </CardTitle>
-          <CardDescription>
-            {openTasks.length} פתוחות, {completedTasks.length} הושלמו
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {openTasks.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-gray-500">פתוחות</p>
+      <Section
+        title="משימות"
+        description={`${openTasks.length} פתוחות, ${completedTasks.length} הושלמו`}
+      >
+        {openTasks.length > 0 && (
+          <div>
+            <p className="mb-1.5 text-sm font-medium text-muted-foreground">פתוחות</p>
+            <Rows>
               {openTasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="flex items-start gap-3 rounded-lg p-3 bg-gray-50/50"
-                >
-                  <Circle className="size-4 text-gray-400 mt-0.5 shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm text-ink">{task.description}</p>
-                    <div className="flex items-center gap-2 mt-1">
-                      {task.owner && (
-                        <Badge variant="secondary" className="text-[10px]">
-                          {ownerLabel(task.owner)}
-                        </Badge>
-                      )}
-                      {task.deadline && (
-                        <span className="text-xs text-gray-500">
-                          {formatDate(task.deadline)}
-                        </span>
-                      )}
-                    </div>
+                <Row key={task.id} className="items-start gap-3 py-2.5">
+                  <Circle className="mt-0.5 size-4 shrink-0 text-gray-400" />
+                  <p className="min-w-0 flex-1 text-sm text-foreground">
+                    {task.description}
+                  </p>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {task.owner && (
+                      <Badge variant="secondary">{ownerLabel(task.owner)}</Badge>
+                    )}
+                    {task.deadline && (
+                      <span className="tabular text-xs text-muted-foreground">
+                        {formatDate(task.deadline)}
+                      </span>
+                    )}
                   </div>
-                </div>
+                </Row>
               ))}
-            </div>
-          )}
+            </Rows>
+          </div>
+        )}
 
-          {completedTasks.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-gray-500">הושלמו</p>
+        {completedTasks.length > 0 && (
+          <div className={openTasks.length > 0 ? "mt-6" : undefined}>
+            <p className="mb-1.5 text-sm font-medium text-muted-foreground">הושלמו</p>
+            <Rows>
               {completedTasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="flex items-start gap-3 rounded-lg p-3 bg-green-50/30"
-                >
-                  <CheckCircle2 className="size-4 text-brand-ink mt-0.5 shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm text-gray-500 line-through">
-                      {task.description}
-                    </p>
-                    <div className="flex items-center gap-2 mt-1">
-                      {task.owner && (
-                        <Badge variant="secondary" className="text-[10px]">
-                          {ownerLabel(task.owner)}
-                        </Badge>
-                      )}
-                      {task.deadline && (
-                        <span className="text-xs text-gray-400">
-                          {formatDate(task.deadline)}
-                        </span>
-                      )}
-                    </div>
+                <Row key={task.id} className="items-start gap-3 py-2.5">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand-ink" />
+                  <p className="min-w-0 flex-1 text-sm text-muted-foreground line-through">
+                    {task.description}
+                  </p>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {task.owner && (
+                      <Badge variant="secondary">{ownerLabel(task.owner)}</Badge>
+                    )}
+                    {task.deadline && (
+                      <span className="tabular text-xs text-gray-400">
+                        {formatDate(task.deadline)}
+                      </span>
+                    )}
                   </div>
-                </div>
+                </Row>
               ))}
-            </div>
-          )}
+            </Rows>
+          </div>
+        )}
 
-          {allTasks.length === 0 && (
-            <p className="text-sm text-gray-400 text-center py-4">
-              אין משימות
-            </p>
-          )}
-        </CardContent>
-      </Card>
+        {allTasks.length === 0 && (
+          <EmptyState
+            icon={ListTodo}
+            title="אין משימות"
+            description="משימות שהמיזם מוסיף בטבלת העבודה יופיעו כאן."
+          />
+        )}
+      </Section>
 
       {/* Section 4: Guide */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink">
-            <BookOpen className="size-5" />
+      <Section
+        title={
+          <span className="inline-flex flex-wrap items-center gap-2">
             חוברת מיזם
-            {ventureName && (
-              <Badge className="text-[10px] bg-ink/10 text-ink border-0 mr-2">
-                משותף למיזם
-              </Badge>
-            )}
-          </CardTitle>
-          <CardDescription>
-            {filledChapters} מתוך {chapters?.length || 0} פרקים מולאו
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {(chapters || []).map((chapter) => {
-            const content = entriesByChapter.get(chapter.id);
-            const isFilled = !!content && content.trim() !== "";
+            {ventureName && <Badge variant="ink">משותף למיזם</Badge>}
+          </span>
+        }
+        description={`${filledChapters} מתוך ${chapters?.length || 0} פרקים מולאו`}
+      >
+        {!chapters || chapters.length === 0 ? (
+          <EmptyState icon={BookOpen} title="אין פרקים במדריך" />
+        ) : (
+          <Rows>
+            {chapters.map((chapter) => {
+              const content = entriesByChapter.get(chapter.id);
+              const isFilled = !!content && content.trim() !== "";
 
-            return (
-              <div
-                key={chapter.id}
-                className={`rounded-lg p-3 ${
-                  isFilled ? "bg-green-50/30" : "bg-gray-50/50"
-                }`}
-              >
-                <div className="flex items-center gap-2 mb-1">
-                  {isFilled ? (
-                    <Badge className="text-[10px] bg-brand/10 text-brand-ink border-0">
-                      מולא
+              return (
+                <div key={chapter.id} className="py-3.5">
+                  <div className="flex items-center gap-2">
+                    <Badge variant={isFilled ? "success" : "secondary"}>
+                      {isFilled ? "מולא" : "ריק"}
                     </Badge>
-                  ) : (
-                    <Badge className="text-[10px] bg-gray-100 text-gray-400 border-0">
-                      ריק
-                    </Badge>
-                  )}
-                  <p className="text-sm font-medium text-ink">
-                    פרק {chapter.chapter_number}: {chapter.title}
-                  </p>
-                </div>
-                {isFilled ? (
-                  <div className="mt-2 rounded-md bg-gray-100 p-3">
-                    <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                      {content}
+                    <p className="text-sm font-medium text-foreground">
+                      פרק {chapter.chapter_number}: {chapter.title}
                     </p>
                   </div>
-                ) : (
-                  <p className="text-xs text-gray-400 mr-2">טרם מולא</p>
-                )}
-              </div>
-            );
-          })}
-
-          {(!chapters || chapters.length === 0) && (
-            <p className="text-sm text-gray-400 text-center py-4">
-              אין פרקים במדריך
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Section 5: Session Feedback */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-ink">
-            <MessageSquare className="size-5" />
-            משובי מנטורינג
-          </CardTitle>
-          <CardDescription>
-            {sessionFeedback.length} משובים
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {sessionFeedback.map((fb) => {
-            const session = fb.session;
-            const mentorName = session?.mentor_id
-              ? mentorNameMap.get(session.mentor_id) || "---"
-              : "---";
-
-            return (
-              <div key={fb.id} className="rounded-lg p-3 bg-gray-50/50">
-                <div className="flex items-center gap-2 mb-2">
-                  <CalendarDays className="size-4 text-gray-400" />
-                  <span className="text-xs text-gray-500">
-                    {session?.session_date
-                      ? formatDate(session.session_date)
-                      : "---"}
-                  </span>
-                  <Badge variant="secondary" className="text-[10px]">
-                    {mentorName}
-                  </Badge>
-                  {fb.rating_focus && (
-                    <div className="flex gap-1 mr-auto">
-                      {[
-                        { key: "rating_focus", label: "מיקוד" },
-                        { key: "rating_progress", label: "התקדמות" },
-                        { key: "rating_preparedness", label: "מוכנות" },
-                        { key: "rating_initiative", label: "יוזמה" },
-                        { key: "rating_followthrough", label: "יישום" },
-                      ].map((r) => {
-                        const val = fb[r.key as keyof typeof fb] as number | null;
-                        if (!val) return null;
-                        return (
-                          <Badge
-                            key={r.key}
-                            variant="secondary"
-                            className="text-[10px]"
-                          >
-                            {r.label}: {val}/5
-                          </Badge>
-                        );
-                      })}
-                    </div>
+                  {isFilled ? (
+                    <p className="mt-2 max-w-prose border-s-2 border-line ps-4 text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                      {content}
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-xs text-gray-400">טרם מולא</p>
                   )}
                 </div>
-                {fb.content && (
-                  <p className="text-sm text-gray-600 whitespace-pre-wrap leading-relaxed">
-                    {fb.content}
-                  </p>
-                )}
-              </div>
-            );
-          })}
+              );
+            })}
+          </Rows>
+        )}
+      </Section>
 
-          {sessionFeedback.length === 0 && (
-            <p className="text-sm text-gray-400 text-center py-4">
-              אין משובי מנטורינג
-            </p>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+      {/* Section 5: Session Feedback */}
+      <Section
+        title="משובי מנטורינג"
+        description={`${sessionFeedback.length} משובים`}
+      >
+        {sessionFeedback.length === 0 ? (
+          <EmptyState
+            icon={MessageSquare}
+            title="אין משובי מנטורינג"
+            description="משובים שמנטורים ממלאים אחרי פגישות יופיעו כאן."
+          />
+        ) : (
+          <Rows>
+            {sessionFeedback.map((fb) => {
+              const session = fb.session;
+              const mentorName = session?.mentor_id
+                ? mentorNameMap.get(session.mentor_id) || "---"
+                : "---";
+
+              return (
+                <div key={fb.id} className="py-3.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CalendarDays className="size-4 text-gray-400" />
+                    <span className="tabular text-xs text-muted-foreground">
+                      {session?.session_date
+                        ? formatDate(session.session_date)
+                        : "---"}
+                    </span>
+                    <span className="text-sm font-medium text-foreground">
+                      {mentorName}
+                    </span>
+                    {fb.rating_focus && (
+                      <div className="ms-auto flex flex-wrap gap-1">
+                        {[
+                          { key: "rating_focus", label: "מיקוד" },
+                          { key: "rating_progress", label: "התקדמות" },
+                          { key: "rating_preparedness", label: "מוכנות" },
+                          { key: "rating_initiative", label: "יוזמה" },
+                          { key: "rating_followthrough", label: "יישום" },
+                        ].map((r) => {
+                          const val = fb[r.key as keyof typeof fb] as number | null;
+                          if (!val) return null;
+                          return (
+                            <Badge key={r.key} variant="secondary">
+                              {r.label}: {val}/5
+                            </Badge>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                  {fb.content && (
+                    <p className="mt-2 max-w-prose text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">
+                      {fb.content}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </Rows>
+        )}
+      </Section>
+    </>
+  );
+}
+
+function FieldList({
+  fields,
+}: {
+  fields: { label: string; value: string | null | undefined }[];
+}) {
+  return (
+    <dl className="rows border-y border-line">
+      {fields.map((field) => (
+        <div key={field.label} className="py-3">
+          <dt className="text-xs font-medium text-muted-foreground">{field.label}</dt>
+          <dd className="mt-0.5 text-sm whitespace-pre-wrap text-foreground">
+            {field.value || "---"}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

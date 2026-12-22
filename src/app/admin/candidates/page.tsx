@@ -4,12 +4,10 @@ import { createClient } from "@/lib/supabase/client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Cohort } from "@/lib/types";
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { GraduationCap, Eye, Briefcase } from "lucide-react";
+import { PageHeader, Section, Rows, EmptyState } from "@/components/ui/page";
+import { ListSkeleton } from "@/components/skeletons";
+import { GraduationCap, Briefcase, ChevronLeft } from "lucide-react";
 import { ProfileAvatar } from "@/components/profile-avatar";
 
 type CandidateRow = {
@@ -29,6 +27,7 @@ export default function AdminCandidatesPage() {
   const [candidates, setCandidates] = useState<CandidateRow[]>([]);
   const [cohorts, setCohorts] = useState<Cohort[]>([]);
   const [filterCohortId, setFilterCohortId] = useState<string>("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
@@ -47,6 +46,7 @@ export default function AdminCandidatesPage() {
       ]);
       if (candidateData) setCandidates(candidateData as unknown as CandidateRow[]);
       if (cohortData) setCohorts(cohortData);
+      setLoading(false);
     }
     load();
   }, [supabase]);
@@ -97,20 +97,22 @@ export default function AdminCandidatesPage() {
   })();
   const showGroupHeaders = !filterCohortId && groupedCandidates.length > 0;
 
+  if (loading) {
+    return <ListSkeleton bare action={false} filters rows={8} />;
+  }
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <GraduationCap className="size-6 text-ink" />
-          <h1 className="text-2xl font-bold text-ink">חניכים</h1>
-          <Badge variant="secondary">{candidates.length}</Badge>
-        </div>
-        <div className="flex items-center gap-2">
-          <label className="text-xs text-gray-500">מחזור:</label>
+    <>
+      <PageHeader
+        title="חניכים"
+        description={`${candidates.length} חניכים בתוכנית`}
+      >
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          מחזור:
           <select
             value={filterCohortId}
             onChange={(e) => setFilterCohortId(e.target.value)}
-            className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+            className="h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors hover:border-ink/30 focus-visible:border-brand-strong focus-visible:ring-3 focus-visible:ring-ring/40"
           >
             <option value="">כל המחזורים</option>
             {cohorts.map((c) => (
@@ -121,97 +123,89 @@ export default function AdminCandidatesPage() {
             ))}
             <option value={UNASSIGNED_KEY}>ללא מחזור</option>
           </select>
-        </div>
-      </div>
+        </label>
+      </PageHeader>
 
       {visibleCandidates.length === 0 && candidates.length > 0 && (
-        <p className="text-center text-sm text-gray-400 py-6">
-          אין חניכים במחזור שנבחר
-        </p>
+        <EmptyState
+          icon={GraduationCap}
+          title="אין חניכים במחזור שנבחר"
+          description="בחרו מחזור אחר או הציגו את כל המחזורים."
+        />
       )}
 
-      <div className="space-y-6">
-        {groupedCandidates.map((group) => (
-          <div key={group.key} className="space-y-3">
-            {showGroupHeaders && (
-              <div className="flex items-center gap-2 border-b border-gray-100 pb-2">
-                <span className="text-sm font-semibold text-ink">
+      {visibleCandidates.length > 0 &&
+        groupedCandidates.map((group) => (
+          <Section
+            key={group.key}
+            title={
+              showGroupHeaders ? (
+                <span className="inline-flex flex-wrap items-center gap-2">
                   {group.title}
+                  {group.isActive && <Badge variant="success">פעיל</Badge>}
+                  <span className="tabular text-sm font-normal text-muted-foreground">
+                    {group.candidates.length} חניכים
+                  </span>
                 </span>
-                {group.isActive && (
-                  <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px]">
-                    פעיל
-                  </Badge>
-                )}
-                <span className="text-xs text-gray-400">
-                  {group.candidates.length} חניכים
-                </span>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ) : undefined
+            }
+          >
+            <Rows>
               {group.candidates.map((c) => {
                 const cohortName = c.cohort?.name;
                 const ventureName = c.venture?.name;
 
                 return (
-                  <Card key={c.id}>
-                    <CardContent className="flex items-center justify-between pt-0">
-                      <div className="flex items-center gap-3">
-                        <ProfileAvatar
-                          fullName={c.full_name}
-                          email={c.email}
-                          avatarUrl={c.avatar_url}
-                          size={36}
-                          tone="green"
-                        />
-                        <div>
-                          <p className="text-sm font-medium text-ink">
-                            {c.full_name || "---"}
-                          </p>
-                          <p className="text-xs text-gray-500" dir="ltr">
-                            {c.email}
-                          </p>
-                          <div className="flex items-center gap-1.5 mt-1">
-                            {cohortName && (
-                              <Badge
-                                className="text-[10px] bg-brand/10 text-brand-ink border-0"
-                              >
-                                {cohortName}
-                              </Badge>
-                            )}
-                            {ventureName && (
-                              <Badge
-                                className="text-[10px] bg-ink/10 text-ink border-0 gap-0.5"
-                              >
-                                <Briefcase className="size-2.5" />
-                                {ventureName}
-                              </Badge>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      <Link
-                        href={`/admin/candidates/${c.id}`}
-                        className="inline-flex items-center gap-1 rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-ink/90 transition-colors"
+                  <Link
+                    key={c.id}
+                    href={`/admin/candidates/${c.id}`}
+                    className="flex items-center gap-3 px-1 py-3 transition-colors hover:bg-muted"
+                  >
+                    <ProfileAvatar
+                      fullName={c.full_name}
+                      email={c.email}
+                      avatarUrl={c.avatar_url}
+                      size={36}
+                      tone="green"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {c.full_name || "ללא שם"}
+                      </p>
+                      <p
+                        className="truncate text-start text-xs text-muted-foreground"
+                        dir="ltr"
                       >
-                        <Eye className="size-3.5" />
-                        צפייה
-                      </Link>
-                    </CardContent>
-                  </Card>
+                        {c.email}
+                      </p>
+                    </div>
+                    <div className="hidden min-w-0 shrink items-center gap-1.5 sm:flex">
+                      {ventureName && (
+                        <Badge variant="ink">
+                          <Briefcase />
+                          {ventureName}
+                        </Badge>
+                      )}
+                      {cohortName && <Badge variant="success">{cohortName}</Badge>}
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-brand-ink">
+                      צפייה
+                      <ChevronLeft className="size-3.5" />
+                    </span>
+                  </Link>
                 );
               })}
-            </div>
-          </div>
+            </Rows>
+          </Section>
         ))}
-      </div>
 
       {candidates.length === 0 && (
-        <p className="text-sm text-gray-400 text-center py-8">
-          אין חניכים עדיין
-        </p>
+        <EmptyState
+          icon={GraduationCap}
+          title="אין חניכים עדיין"
+          description="חניכים שיתווספו במסך ניהול המשתמשים יופיעו כאן."
+        />
       )}
-    </div>
+    </>
   );
 }

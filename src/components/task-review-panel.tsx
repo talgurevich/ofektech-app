@@ -8,20 +8,14 @@ import type {
   UserRole,
   WorkbookEntry,
 } from "@/lib/types";
-import {
-  REVIEW_STATUS_BADGE,
-  REVIEW_STATUS_LABEL,
-  getReviewStatus,
-} from "@/lib/task-review";
+import { REVIEW_STATUS_LABEL, getReviewStatus } from "@/lib/task-review";
 import { formatRelativeHe } from "@/lib/utils";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Loader2,
-  Send,
-  X,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, Send, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface Props {
   entry: WorkbookEntry;
@@ -136,95 +130,105 @@ export function TaskReviewPanel({
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/40"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 bg-ink/40" onClick={onClose}>
       <div
-        className="fixed inset-y-0 left-0 flex w-full max-w-lg flex-col bg-white shadow-xl"
+        role="dialog"
+        aria-modal="true"
+        aria-label="ביקורת משימה"
+        className="fixed inset-y-0 end-0 flex w-full max-w-lg flex-col bg-background shadow-lift"
         onClick={(e) => e.stopPropagation()}
         dir="rtl"
       >
-        <div className="flex items-start justify-between border-b border-gray-100 px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-muted-foreground">
               ביקורת משימה{ventureName ? ` · ${ventureName}` : ""}
             </p>
-            <h3 className="mt-1 text-base font-semibold text-ink line-clamp-3 whitespace-pre-wrap">
+            <h3 className="mt-1 line-clamp-3 text-base font-semibold whitespace-pre-wrap text-foreground">
               {taskText.trim() || "—"}
             </h3>
             {status && (
-              <span
-                className={cn(
-                  "mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]",
-                  REVIEW_STATUS_BADGE[status]
-                )}
+              <Badge
+                variant={status === "needs_correction" ? "warning" : "ink"}
+                className="mt-2"
               >
                 {status === "needs_correction" ? (
-                  <AlertTriangle className="size-3" />
+                  <AlertTriangle />
                 ) : (
-                  <CheckCircle2 className="size-3" />
+                  <CheckCircle2 />
                 )}
                 {REVIEW_STATUS_LABEL[status]}
-              </span>
+              </Badge>
             )}
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             onClick={onClose}
-            className="rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
             aria-label="סגור"
           >
             <X className="size-5" />
-          </button>
+          </Button>
         </div>
 
         {isAdmin && (
-          <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 px-5 py-3 bg-gray-50/60">
-            <span className="text-xs text-gray-500 ml-1">סטטוס ביקורת:</span>
-            <button
+          <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
+            <span className="me-1 text-xs text-muted-foreground">סטטוס ביקורת:</span>
+            <Button
               type="button"
-              onClick={() => setStatus(status === "needs_correction" ? null : "needs_correction")}
+              size="sm"
+              variant={status === "needs_correction" ? "default" : "outline"}
+              onClick={() =>
+                setStatus(status === "needs_correction" ? null : "needs_correction")
+              }
               disabled={updatingStatus}
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors disabled:opacity-50",
-                status === "needs_correction"
-                  ? "bg-amber-500 text-white hover:bg-amber-600"
-                  : "bg-white text-amber-700 ring-1 ring-amber-300 hover:bg-amber-50"
-              )}
             >
-              <AlertTriangle className="size-3" />
+              <AlertTriangle />
               {status === "needs_correction" ? "ביטול בקשת תיקון" : "סמן כדורש תיקון"}
-            </button>
+            </Button>
             {status === "corrected" && (
-              <button
+              <Button
                 type="button"
+                size="sm"
+                variant="brand"
                 onClick={() => setStatus(null)}
                 disabled={updatingStatus}
-                className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-ink-deep disabled:opacity-50"
               >
-                <CheckCircle2 className="size-3" />
+                <CheckCircle2 />
                 סגירת ביקורת
-              </button>
+              </Button>
             )}
             {updatingStatus && (
-              <Loader2 className="size-3 animate-spin text-gray-400" />
+              <span
+                role="status"
+                aria-label="מעדכן"
+                className="size-4 animate-spin rounded-full border-2 border-gray-400 border-e-transparent"
+              />
             )}
           </div>
         )}
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {error && (
-            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <div
+              role="alert"
+              className="mb-3 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
               {error}
             </div>
           )}
           {loading ? (
-            <div className="flex items-center justify-center py-10 text-gray-400">
-              <Loader2 className="size-5 animate-spin" />
+            <div role="status" aria-label="טוען" className="space-y-3">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="space-y-2 py-2">
+                  <Skeleton className="h-3 w-28" />
+                  <Skeleton className="h-4" style={{ width: `${80 - i * 15}%` }} />
+                </div>
+              ))}
             </div>
           ) : comments.length === 0 ? (
-            <p className="text-center text-sm text-gray-400 py-10">
+            <p className="py-10 text-center text-sm text-muted-foreground">
               {isAdmin
                 ? "אין תגובות עדיין. הוסיפו הערה או בקשת תיקון."
                 : "אין תגובות עדיין."}
@@ -237,26 +241,24 @@ export function TaskReviewPanel({
                   <li
                     key={c.id}
                     className={cn(
-                      "rounded-2xl px-3 py-2.5",
-                      isAdminAuthor
-                        ? "bg-amber-50/70 border border-amber-200/60"
-                        : "bg-gray-50 border border-gray-200/60"
+                      "rounded-2xl px-3.5 py-2.5",
+                      isAdminAuthor ? "bg-warning/20" : "bg-well"
                     )}
                   >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <p className="text-xs font-medium text-ink">
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-foreground">
                         {c.author?.full_name || "משתמש"}
                         {isAdminAuthor && (
-                          <span className="mr-1 inline-block text-[10px] text-amber-700">
+                          <span className="ms-1 inline-block text-warning-ink">
                             (אדמין)
                           </span>
                         )}
                       </p>
-                      <p className="text-[10px] text-gray-400">
+                      <p className="text-xs text-muted-foreground">
                         {formatRelativeHe(c.created_at)}
                       </p>
                     </div>
-                    <p className="text-sm text-ink whitespace-pre-wrap leading-relaxed">
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
                       {c.content}
                     </p>
                   </li>
@@ -266,14 +268,15 @@ export function TaskReviewPanel({
           )}
         </div>
 
-        <div className="border-t border-gray-100 px-5 py-3">
+        <div className="border-t border-line px-5 py-3">
           <div className="flex items-end gap-2">
-            <textarea
+            <Textarea
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               rows={2}
               placeholder="כתבו הערה או תגובה…"
-              className="flex-1 resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+              aria-label="תגובה"
+              className="min-h-16 flex-1 resize-none"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
                   e.preventDefault();
@@ -281,21 +284,17 @@ export function TaskReviewPanel({
                 }
               }}
             />
-            <button
+            <Button
               type="button"
               onClick={handlePost}
-              disabled={!draft.trim() || posting}
-              className="inline-flex items-center gap-1 rounded-lg bg-ink px-3 py-2 text-sm font-medium text-white hover:bg-ink/90 disabled:opacity-50"
+              disabled={!draft.trim()}
+              loading={posting}
             >
-              {posting ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Send className="size-4" />
-              )}
+              {!posting && <Send />}
               שליחה
-            </button>
+            </Button>
           </div>
-          <p className="mt-1 text-[10px] text-gray-400">
+          <p className="mt-1.5 text-xs text-muted-foreground">
             Ctrl/⌘+Enter לשליחה מהירה
           </p>
         </div>

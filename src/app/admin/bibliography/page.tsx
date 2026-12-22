@@ -1,26 +1,26 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type {
   BibliographyEntry,
   BibliographyKind,
   Cohort,
 } from "@/lib/types";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { EmptyState, PageHeader, Rows, Section } from "@/components/ui/page";
+import { RowsSkeleton } from "@/components/skeletons";
 import {
   Library,
   Plus,
   Pencil,
   Trash2,
   X,
-  Check,
   ExternalLink,
   BookOpen,
   FileText,
@@ -28,9 +28,14 @@ import {
   Headphones,
   Link2,
   Paperclip,
-  Upload,
-  Download,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const SELECT_CLASS =
+  "h-10 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors hover:border-ink/30 focus-visible:border-brand-strong focus-visible:ring-3 focus-visible:ring-ring/40";
+
+const FILE_INPUT_CLASS =
+  "block w-full text-sm text-muted-foreground file:me-3 file:h-8 file:cursor-pointer file:rounded-full file:border-0 file:bg-secondary file:px-3.5 file:text-sm file:font-medium file:text-secondary-foreground hover:file:bg-gray-200 disabled:opacity-50";
 
 const FILE_BUCKET = "bibliography-files";
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -130,7 +135,9 @@ export default function AdminBibliographyPage() {
   const [cohorts, setCohorts] = useState<Cohort[]>([]);
   const [filterCohortId, setFilterCohortId] = useState<string>("");
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
+  // True until the first entries query resolves, so the list shows a skeleton
+  // instead of popping in.
+  const [initialLoading, setInitialLoading] = useState(true);
 
   const [showNew, setShowNew] = useState(false);
   const [newForm, setNewForm] = useState(EMPTY_FORM);
@@ -166,13 +173,13 @@ export default function AdminBibliographyPage() {
       .select("*, cohort:cohorts(id, name, is_active, created_at)")
       .order("created_at", { ascending: false });
     if (data) setEntries(data as EntryWithCohort[]);
+    setInitialLoading(false);
   }
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     if (!newForm.cohort_id || !newForm.title.trim()) return;
     setLoading(true);
-    setMessage("");
 
     const { error } = await supabase.from("bibliography_entries").insert({
       cohort_id: newForm.cohort_id,
@@ -199,9 +206,9 @@ export default function AdminBibliographyPage() {
       if (toRemove.length > 0) {
         await supabase.storage.from(FILE_BUCKET).remove(toRemove);
       }
-      setMessage(`שגיאה: ${error.message}`);
+      toast.error(`שגיאה: ${error.message}`);
     } else {
-      setMessage("הפריט נוסף");
+      toast.success("הפריט נוסף");
       const activeId = cohorts.find((c) => c.is_active)?.id || "";
       setNewForm({ ...EMPTY_FORM, cohort_id: activeId });
       setShowNew(false);
@@ -278,7 +285,7 @@ export default function AdminBibliographyPage() {
       if (rollback.length > 0) {
         await supabase.storage.from(FILE_BUCKET).remove(rollback);
       }
-      setMessage(`שגיאה: ${error.message}`);
+      toast.error(`שגיאה: ${error.message}`);
     } else {
       const purge = [oldFileToRemove, oldCoverToRemove].filter(
         (p): p is string => !!p
@@ -287,6 +294,7 @@ export default function AdminBibliographyPage() {
         await supabase.storage.from(FILE_BUCKET).remove(purge);
       }
       setEditingId(null);
+      toast.success("הפריט עודכן");
     }
 
     setLoading(false);
@@ -304,7 +312,7 @@ export default function AdminBibliographyPage() {
       .eq("id", id);
 
     if (error) {
-      setMessage(`שגיאה: ${error.message}`);
+      toast.error(`שגיאה: ${error.message}`);
       loadEntries();
       return;
     }
@@ -316,7 +324,7 @@ export default function AdminBibliographyPage() {
       await supabase.storage.from(FILE_BUCKET).remove(paths);
     }
 
-    setMessage("הפריט נמחק");
+    toast.success("הפריט נמחק");
     loadEntries();
   }
 
@@ -368,105 +376,93 @@ export default function AdminBibliographyPage() {
   const showCohortHeaders = !filterCohortId && groups.length > 1;
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
-          <Library className="size-6" />
-          ניהול ביבליוגרפיה
-        </h1>
-        <p className="text-sm text-gray-500 mt-1">
-          חומרי קריאה, צפייה והאזנה למחזורים
-        </p>
-      </div>
-
-      {message && (
-        <div
-          className={`px-4 py-3 rounded-lg text-sm ${
-            message.includes("שגיאה")
-              ? "bg-red-50 border border-red-200 text-red-700"
-              : "bg-green-50 border border-green-200 text-green-700"
-          }`}
-        >
-          {message}
+    <>
+      <PageHeader
+        title="ניהול ביבליוגרפיה"
+        description="חומרי קריאה, צפייה והאזנה למחזורים."
+        actions={
+          <Button
+            onClick={() => setShowNew((v) => !v)}
+            aria-expanded={showNew}
+          >
+            <Plus />
+            פריט חדש
+          </Button>
+        }
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={filterCohortId}
+            onChange={(e) => setFilterCohortId(e.target.value)}
+            aria-label="סינון לפי מחזור"
+            className={cn(SELECT_CLASS, "w-auto")}
+          >
+            <option value="">כל המחזורים</option>
+            {cohorts.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          {!initialLoading && (
+            <span className="tabular ms-auto text-sm text-muted-foreground">
+              {visibleEntries.length} פריטים
+            </span>
+          )}
         </div>
-      )}
-
-      {/* Filter + add */}
-      <div className="flex flex-wrap items-center gap-3">
-        <select
-          value={filterCohortId}
-          onChange={(e) => setFilterCohortId(e.target.value)}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand bg-white"
-        >
-          <option value="">כל המחזורים</option>
-          {cohorts.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-
-        <button
-          onClick={() => setShowNew((v) => !v)}
-          className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink-deep transition-colors"
-        >
-          <Plus className="size-4" />
-          פריט חדש
-        </button>
-      </div>
+      </PageHeader>
 
       {/* New entry form */}
       {showNew && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base text-ink flex items-center gap-2">
-              <Plus className="size-4" />
-              פריט חדש
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <EntryForm
-              form={newForm}
-              setForm={setNewForm}
-              cohorts={cohorts}
-              onSubmit={handleCreate}
-              onCancel={() => setShowNew(false)}
-              submitting={loading}
-              submitLabel="הוסף"
-            />
-          </CardContent>
-        </Card>
+        <div className="mb-10 rounded-2xl bg-well p-5 md:p-6">
+          <h2 className="mb-5 text-lg font-semibold text-foreground">פריט חדש</h2>
+          <EntryForm
+            form={newForm}
+            setForm={setNewForm}
+            cohorts={cohorts}
+            onSubmit={handleCreate}
+            onCancel={() => setShowNew(false)}
+            submitting={loading}
+            submitLabel="הוספת פריט"
+          />
+        </div>
       )}
 
       {/* List */}
-      <section className="space-y-6">
-        {groups.length === 0 && (
-          <p className="text-sm text-gray-400">אין פריטים</p>
-        )}
-
+      {initialLoading ? (
+        <RowsSkeleton rows={6} />
+      ) : visibleEntries.length === 0 ? (
+        <EmptyState
+          icon={Library}
+          title="אין פריטים"
+          description={
+            entries.length === 0
+              ? "הוסיפו ספר, מאמר, סרטון או פודקאסט כדי שיופיעו ליזמים בספרייה."
+              : "אין פריטים במחזור שנבחר. בחרו מחזור אחר או הוסיפו פריט חדש."
+          }
+        />
+      ) : (
+        <div>
         {groups.map((group) => (
-          <div key={group.key} className="space-y-3">
-            {showCohortHeaders && (
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-semibold text-ink">
+          <Section
+            key={group.key}
+            title={
+              showCohortHeaders ? (
+                <span className="flex flex-wrap items-center gap-2">
                   {group.title}
-                </h2>
-                {group.isActive && (
-                  <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px]">
-                    פעיל
-                  </Badge>
-                )}
-                <Badge variant="secondary" className="text-[10px]">
-                  {group.items.length}
-                </Badge>
-              </div>
-            )}
-
-            <div className="space-y-3">
-              {group.items.map((entry) => (
-                <Card key={entry.id}>
-                  <CardContent className="pt-0">
-                    {editingId === entry.id ? (
+                  {group.isActive && <Badge variant="success">פעיל</Badge>}
+                  <span className="tabular text-sm font-normal text-muted-foreground">
+                    {group.items.length}
+                  </span>
+                </span>
+              ) : undefined
+            }
+          >
+            <Rows>
+              {group.items.map((entry) =>
+                editingId === entry.id ? (
+                  <div key={entry.id} className="py-4">
+                    <div className="rounded-2xl bg-well p-5 md:p-6">
                       <EntryForm
                         form={editForm}
                         setForm={setEditForm}
@@ -477,106 +473,112 @@ export default function AdminBibliographyPage() {
                         }}
                         onCancel={() => setEditingId(null)}
                         submitting={loading}
-                        submitLabel="שמור"
+                        submitLabel="שמירת שינויים"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div key={entry.id} className="flex items-start gap-4 py-4">
+                    {entry.cover_url ? (
+                      <img
+                        src={entry.cover_url}
+                        alt=""
+                        className="size-14 shrink-0 rounded-xl bg-well object-cover"
                       />
                     ) : (
-                      <div className="flex items-start gap-3">
-                        {entry.cover_url ? (
-                          <img
-                            src={entry.cover_url}
-                            alt=""
-                            className="size-16 rounded-lg object-cover shrink-0 bg-gray-50"
-                          />
-                        ) : (
-                          <div className="flex size-16 items-center justify-center rounded-lg bg-brand/10 shrink-0">
-                            <KindIcon
-                              kind={entry.kind}
-                              className="size-7 text-brand-ink"
-                            />
-                          </div>
-                        )}
-                        <div className="flex-1 min-w-0 space-y-1.5">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <Badge className="bg-ink/10 text-ink border-0 text-[10px] gap-1">
-                              <KindIcon kind={entry.kind} className="size-3" />
-                              {KIND_LABELS[entry.kind] || entry.kind}
-                            </Badge>
-                            {!filterCohortId && entry.cohort && (
-                              <Badge
-                                variant="secondary"
-                                className="text-[10px]"
-                              >
-                                {entry.cohort.name}
-                              </Badge>
-                            )}
-                          </div>
-                          <p className="font-semibold text-ink">
-                            {entry.title}
-                          </p>
-                          {entry.author && (
-                            <p className="text-xs text-gray-500">
-                              {entry.author}
-                            </p>
-                          )}
-                          {entry.description && (
-                            <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                              {entry.description}
-                            </p>
-                          )}
-                          <div className="flex items-center gap-3 flex-wrap">
-                            {entry.url && (
-                              <a
-                                href={entry.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-xs text-brand-ink hover:underline"
-                              >
-                                <ExternalLink className="size-3.5" />
-                                קישור
-                              </a>
-                            )}
-                            {entry.file_url && (
-                              <a
-                                href={entry.file_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-xs text-brand-ink hover:underline"
-                              >
-                                <Paperclip className="size-3.5" />
-                                {entry.file_name || "קובץ מצורף"}
-                                {entry.file_size && (
-                                  <span className="text-gray-400">
-                                    ({formatBytes(entry.file_size)})
-                                  </span>
-                                )}
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            onClick={() => startEdit(entry)}
-                            className="p-2 text-gray-400 hover:text-ink transition-colors rounded-lg hover:bg-gray-100"
-                          >
-                            <Pencil className="size-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(entry.id)}
-                            className="p-2 text-gray-400 hover:text-red-600 transition-colors rounded-lg hover:bg-red-50"
-                          >
-                            <Trash2 className="size-4" />
-                          </button>
-                        </div>
+                      <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-well">
+                        <KindIcon
+                          kind={entry.kind}
+                          className="size-6 text-gray-400"
+                        />
                       </div>
                     )}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="flex flex-wrap items-center gap-2 font-semibold text-foreground">
+                        {entry.title}
+                        <Badge variant="ink">
+                          <KindIcon kind={entry.kind} />
+                          {KIND_LABELS[entry.kind] || entry.kind}
+                        </Badge>
+                        {!filterCohortId && entry.cohort && (
+                          <Badge variant="secondary">{entry.cohort.name}</Badge>
+                        )}
+                      </p>
+                      {entry.author && (
+                        <p className="mt-0.5 text-sm text-muted-foreground">
+                          {entry.author}
+                        </p>
+                      )}
+                      {entry.description && (
+                        <p className="mt-1.5 max-w-prose text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                          {entry.description}
+                        </p>
+                      )}
+                      {(entry.url || entry.file_url) && (
+                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                          {entry.url && (
+                            <a
+                              href={entry.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-sm text-brand-ink hover:underline"
+                            >
+                              <ExternalLink className="size-3.5" />
+                              קישור
+                            </a>
+                          )}
+                          {entry.file_url && (
+                            <a
+                              href={entry.file_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-w-0 items-center gap-1.5 text-sm text-brand-ink hover:underline"
+                            >
+                              <Paperclip className="size-3.5 shrink-0" />
+                              <span className="truncate">
+                                {entry.file_name || "קובץ מצורף"}
+                              </span>
+                              {entry.file_size && (
+                                <span dir="ltr" className="tabular text-muted-foreground">
+                                  ({formatBytes(entry.file_size)})
+                                </span>
+                              )}
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => startEdit(entry)}
+                        title="עריכה"
+                        aria-label={`עריכת ${entry.title}`}
+                        className="text-muted-foreground"
+                      >
+                        <Pencil />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => handleDelete(entry.id)}
+                        title="מחיקה"
+                        aria-label={`מחיקת ${entry.title}`}
+                        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
+                  </div>
+                )
+              )}
+            </Rows>
+          </Section>
         ))}
-      </section>
-    </div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -598,6 +600,7 @@ function EntryForm({
   submitLabel: string;
 }) {
   const supabase = createClient();
+  const uid = useId();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const coverInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -735,17 +738,16 @@ function EntryForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            מחזור *
-          </label>
+    <form onSubmit={onSubmit} className="space-y-6">
+      <div className="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor={`${uid}-cohort`}>מחזור *</Label>
           <select
+            id={`${uid}-cohort`}
             value={form.cohort_id}
             onChange={(e) => setForm({ ...form, cohort_id: e.target.value })}
             required
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand bg-white"
+            className={SELECT_CLASS}
           >
             <option value="">בחר מחזור</option>
             {cohorts.map((c) => (
@@ -757,16 +759,15 @@ function EntryForm({
           </select>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            סוג
-          </label>
+        <div className="space-y-2">
+          <Label htmlFor={`${uid}-kind`}>סוג</Label>
           <select
+            id={`${uid}-kind`}
             value={form.kind}
             onChange={(e) =>
               setForm({ ...form, kind: e.target.value as BibliographyKind })
             }
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand bg-white"
+            className={SELECT_CLASS}
           >
             {KIND_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -777,180 +778,182 @@ function EntryForm({
         </div>
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          כותרת *
-        </label>
-        <input
+      <div className="space-y-2">
+        <Label htmlFor={`${uid}-title`}>כותרת *</Label>
+        <Input
+          id={`${uid}-title`}
           type="text"
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
           required
           placeholder="כותרת הפריט"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            מחבר/מקור
-          </label>
-          <input
+      <div className="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor={`${uid}-author`}>מחבר/מקור</Label>
+          <Input
+            id={`${uid}-author`}
             type="text"
             value={form.author}
             onChange={(e) => setForm({ ...form, author: e.target.value })}
             placeholder="שם המחבר או מקור"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
           />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            קישור
-          </label>
-          <input
+        <div className="space-y-2">
+          <Label htmlFor={`${uid}-url`}>קישור</Label>
+          <Input
+            id={`${uid}-url`}
             type="url"
             value={form.url}
             onChange={(e) => setForm({ ...form, url: e.target.value })}
             placeholder="https://"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
             dir="ltr"
           />
         </div>
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          תמונת כריכה
-        </label>
-        {form.cover.cover_url ? (
-          <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
-            <img
-              src={form.cover.cover_url}
-              alt=""
-              className="size-12 rounded object-cover bg-white"
-            />
-            <span className="flex-1 text-xs text-gray-500">
-              {form.cover.cover_path
-                ? "תמונה הועלתה"
-                : "תמונה חיצונית (URL ישן)"}
-            </span>
-            <button
-              type="button"
-              onClick={clearCover}
-              className="p-1 text-gray-400 hover:text-red-600 rounded transition-colors shrink-0"
-              title="הסר תמונה"
-            >
-              <X className="size-4" />
-            </button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <input
-              ref={coverInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleCoverChange}
-              disabled={coverUploading}
-              className="block w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-ink/10 file:text-ink hover:file:bg-ink/20 file:cursor-pointer disabled:opacity-50"
-            />
-            {coverUploading && (
-              <Upload className="size-4 text-ink animate-pulse shrink-0" />
-            )}
-          </div>
-        )}
-        {coverError && (
-          <p className="text-xs text-red-600 mt-1">{coverError}</p>
-        )}
-        <p className="text-xs text-gray-400 mt-1">
-          עד {Math.round(MAX_COVER_BYTES / (1024 * 1024))} MB. תמונה בלבד.
-        </p>
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          קובץ מצורף
-        </label>
-        {form.file.file_url && form.file.file_name ? (
-          <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
-            <Paperclip className="size-4 text-brand-ink shrink-0" />
-            <a
-              href={form.file.file_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 min-w-0 truncate text-sm text-ink hover:underline"
-              dir="ltr"
-            >
-              {form.file.file_name}
-            </a>
-            {form.file.file_size && (
-              <span className="text-xs text-gray-500 shrink-0">
-                {formatBytes(form.file.file_size)}
+      <div className="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor={`${uid}-cover`}>תמונת כריכה</Label>
+          {form.cover.cover_url ? (
+            <div className="flex items-center gap-3 rounded-xl bg-background px-3 py-2">
+              <img
+                src={form.cover.cover_url}
+                alt=""
+                className="size-12 rounded-lg bg-well object-cover"
+              />
+              <span className="flex-1 text-sm text-muted-foreground">
+                {form.cover.cover_path
+                  ? "תמונה הועלתה"
+                  : "תמונה חיצונית (URL ישן)"}
               </span>
-            )}
-            <button
-              type="button"
-              onClick={clearFile}
-              className="p-1 text-gray-400 hover:text-red-600 rounded transition-colors shrink-0"
-              title="הסר קובץ"
-            >
-              <X className="size-4" />
-            </button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <input
-              ref={fileInputRef}
-              type="file"
-              onChange={handleFileChange}
-              disabled={uploading}
-              className="block w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-brand/10 file:text-brand-ink hover:file:bg-brand/20 file:cursor-pointer disabled:opacity-50"
-            />
-            {uploading && (
-              <Upload className="size-4 text-brand-ink animate-pulse shrink-0" />
-            )}
-          </div>
-        )}
-        {uploadError && (
-          <p className="text-xs text-red-600 mt-1">{uploadError}</p>
-        )}
-        <p className="text-xs text-gray-400 mt-1">
-          עד {Math.round(MAX_FILE_BYTES / (1024 * 1024))} MB. כל פורמט.
-        </p>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={clearCover}
+                title="הסר תמונה"
+                aria-label="הסר תמונה"
+                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              >
+                <X />
+              </Button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <input
+                id={`${uid}-cover`}
+                ref={coverInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleCoverChange}
+                disabled={coverUploading}
+                className={FILE_INPUT_CLASS}
+              />
+              {coverUploading && <UploadSpinner />}
+            </div>
+          )}
+          {coverError && (
+            <p role="alert" className="text-xs text-destructive">
+              {coverError}
+            </p>
+          )}
+          <p className="text-xs text-muted-foreground">
+            עד {Math.round(MAX_COVER_BYTES / (1024 * 1024))} MB. תמונה בלבד.
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor={`${uid}-file`}>קובץ מצורף</Label>
+          {form.file.file_url && form.file.file_name ? (
+            <div className="flex items-center gap-2 rounded-xl bg-background px-3 py-2">
+              <Paperclip className="size-4 shrink-0 text-gray-400" />
+              <a
+                href={form.file.file_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-w-0 flex-1 truncate text-sm text-brand-ink hover:underline"
+                dir="ltr"
+              >
+                {form.file.file_name}
+              </a>
+              {form.file.file_size && (
+                <span dir="ltr" className="tabular shrink-0 text-xs text-muted-foreground">
+                  {formatBytes(form.file.file_size)}
+                </span>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={clearFile}
+                title="הסר קובץ"
+                aria-label="הסר קובץ"
+                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              >
+                <X />
+              </Button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <input
+                id={`${uid}-file`}
+                ref={fileInputRef}
+                type="file"
+                onChange={handleFileChange}
+                disabled={uploading}
+                className={FILE_INPUT_CLASS}
+              />
+              {uploading && <UploadSpinner />}
+            </div>
+          )}
+          {uploadError && (
+            <p role="alert" className="text-xs text-destructive">
+              {uploadError}
+            </p>
+          )}
+          <p className="text-xs text-muted-foreground">
+            עד {Math.round(MAX_FILE_BYTES / (1024 * 1024))} MB. כל פורמט.
+          </p>
+        </div>
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          תיאור
-        </label>
-        <textarea
+      <div className="space-y-2">
+        <Label htmlFor={`${uid}-description`}>תיאור</Label>
+        <Textarea
+          id={`${uid}-description`}
           value={form.description}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
           placeholder="תיאור קצר (אופציונלי)"
           rows={3}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
         />
       </div>
 
       <div className="flex items-center gap-2">
-        <button
+        <Button
           type="submit"
-          disabled={submitting || uploading || coverUploading}
-          className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink-deep disabled:opacity-50 transition-colors"
+          disabled={uploading || coverUploading}
+          loading={submitting}
         >
-          <Check className="size-4" />
           {submitLabel}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="inline-flex items-center gap-1.5 text-gray-500 hover:text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 transition-colors"
-        >
-          <X className="size-4" />
-          בטל
-        </button>
+        </Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          ביטול
+        </Button>
       </div>
     </form>
+  );
+}
+
+function UploadSpinner() {
+  return (
+    <span
+      role="status"
+      aria-label="מעלה"
+      className="size-4 shrink-0 animate-spin rounded-full border-2 border-brand-ink border-e-transparent"
+    />
   );
 }

@@ -4,9 +4,14 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, Suspense } from "react";
 import { logActivity } from "@/lib/activity";
-import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, Send, CalendarDays, Briefcase, MessageSquare } from "lucide-react";
-import Link from "next/link";
+import { Page, PageHeader, Rows } from "@/components/ui/page";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { FormSkeleton } from "@/components/skeletons";
+import { ChevronLeft } from "lucide-react";
+import { toast } from "sonner";
 
 type AssignedMentor = {
   mentor_id: string;
@@ -164,6 +169,7 @@ function NewSessionForm() {
 
     if (sessionErr || !session) {
       setError(sessionErr?.message || "שגיאה ביצירת סיכום הפגישה");
+      toast.error("שליחת הסיכום נכשלה");
       setLoading(false);
       return;
     }
@@ -209,193 +215,150 @@ function NewSessionForm() {
       }
     }
 
+    toast.success("הסיכום נשלח");
     router.push(`/sessions/${session.id}/feedback`);
     router.refresh();
   }
 
   if (!ready) {
-    return (
-      <main className="flex min-h-[60vh] items-center justify-center">
-        <img
-          src="/logo-icon.png"
-          alt="טוען..."
-          className="size-20 object-contain animate-spin"
-          style={{ animationDuration: "2s" }}
-        />
-      </main>
-    );
+    return <FormSkeleton fields={3} />;
   }
 
-  // Mentor with multiple ventures and no selection yet — show picker
+  const back = { href: "/", label: "חזרה" };
+
+  // Mentor with multiple ventures and no selection yet: show picker
   if (role === "mentor" && !ventureId) {
     return (
-      <main className="max-w-xl mx-auto p-4 md:p-8 w-full">
-        <div className="mb-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors mb-3"
-          >
-            <ArrowRight className="size-4" />
-            חזרה
-          </Link>
-          <h1 className="text-2xl font-bold text-ink">סיכום פגישת מנטורינג</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            בחרו את המיזם שעבורו תרצו לכתוב סיכום פגישה.
-          </p>
-        </div>
-
-        <Card>
-          <CardContent className="pt-0">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {mentorVentures.map((v) => (
-                <button
-                  key={v.id}
-                  onClick={() => selectVentureForMentor(v.id, v.name)}
-                  className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 text-right transition-colors hover:border-brand hover:bg-brand/5 hover:text-brand-ink"
-                >
-                  <Briefcase className="size-4 shrink-0" />
-                  <span className="truncate flex-1">{v.name}</span>
-                </button>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </main>
+      <Page width="narrow">
+        <PageHeader
+          back={back}
+          title="סיכום פגישת מנטורינג"
+          description="בחרו את המיזם שעבורו תרצו לכתוב סיכום פגישה."
+        />
+        <Rows>
+          {mentorVentures.map((v) => (
+            <button
+              key={v.id}
+              onClick={() => selectVentureForMentor(v.id, v.name)}
+              className="-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-4 rounded-xl px-3 py-3.5 text-start transition-colors hover:bg-muted"
+            >
+              <span className="min-w-0 flex-1 truncate font-medium text-foreground">
+                {v.name}
+              </span>
+              <ChevronLeft className="size-4 shrink-0 text-gray-400" />
+            </button>
+          ))}
+        </Rows>
+      </Page>
     );
   }
 
   return (
-    <main className="max-w-xl mx-auto p-4 md:p-8 w-full">
-      <div className="mb-6">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors mb-3"
-        >
-          <ArrowRight className="size-4" />
-          חזרה
-        </Link>
-        <h1 className="text-2xl font-bold text-ink">סיכום פגישת מנטורינג</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          {role === "mentor"
-            ? "רשמו את סיכום הפגישה מנקודת מבטכם — חברי המיזם יראו את הסיכום."
-            : "רשמו את סיכום הפגישה — המנטור/ית יראה/תראה ויגיש/תגיש משוב."}
-        </p>
-      </div>
+    <Page width="narrow">
+      <PageHeader
+        back={back}
+        title="סיכום פגישת מנטורינג"
+        description={
+          role === "mentor"
+            ? "רשמו את סיכום הפגישה מנקודת מבטכם. חברי המיזם יראו את הסיכום."
+            : "רשמו את סיכום הפגישה. המנטור/ית יראה/תראה ויגיש/תגיש משוב."
+        }
+      />
 
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm mb-4">
-          {error}
-        </div>
-      )}
+      <div className="space-y-6">
+        {error && (
+          <p
+            role="alert"
+            className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          >
+            {error}
+          </p>
+        )}
 
-      <Card>
-        <CardContent className="pt-0 space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm text-gray-600 mb-2">
-                <Briefcase className="size-4 inline ml-1" />
-                מיזם
-              </label>
-              {role === "mentor" && mentorVentures.length > 1 ? (
-                <select
-                  value={ventureId || ""}
-                  onChange={(e) => {
-                    const next = mentorVentures.find((v) => v.id === e.target.value);
-                    if (next) selectVentureForMentor(next.id, next.name);
-                  }}
-                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent text-sm font-medium text-ink bg-gray-50"
-                >
-                  {mentorVentures.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.name}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <p className="text-sm font-medium text-ink bg-gray-50 rounded-lg px-3 py-2.5">
-                  {ventureName || "—"}
-                </p>
-              )}
-            </div>
-            <div>
-              <label className="block text-sm text-gray-600 mb-2">
-                <CalendarDays className="size-4 inline ml-1" />
-                תאריך הפגישה
-              </label>
-              <input
-                type="date"
-                value={sessionDate}
-                onChange={(e) => setSessionDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
-                dir="ltr"
-              />
-            </div>
-          </div>
-
-          {role === "candidate" && (
-            mentor ? (
-              <p className="text-xs text-gray-500">
-                ייפתח משוב עבור{" "}
-                <span className="font-medium text-ink">{mentor.name}</span>
-              </p>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="session-venture">מיזם</Label>
+            {role === "mentor" && mentorVentures.length > 1 ? (
+              <select
+                id="session-venture"
+                value={ventureId || ""}
+                onChange={(e) => {
+                  const next = mentorVentures.find((v) => v.id === e.target.value);
+                  if (next) selectVentureForMentor(next.id, next.name);
+                }}
+                className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground transition-colors outline-none hover:border-ink/30 focus-visible:border-brand-strong focus-visible:ring-3 focus-visible:ring-ring/40"
+              >
+                {mentorVentures.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name}
+                  </option>
+                ))}
+              </select>
             ) : (
-              <p className="text-xs text-amber-600">
-                המיזם שלכם אינו משויך למנטור עדיין. פנו לצוות התוכנית.
+              <p
+                id="session-venture"
+                className="flex h-10 items-center text-base font-medium text-foreground"
+              >
+                {ventureName || "לא נבחר מיזם"}
               </p>
-            )
-          )}
-
-          <div>
-            <label className="block text-sm text-gray-600 mb-2">
-              <MessageSquare className="size-4 inline ml-1" />
-              סיכום הפגישה
-            </label>
-            <textarea
-              value={summary}
-              onChange={(e) => setSummary(e.target.value)}
-              rows={10}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
-              placeholder="על מה דיברתם? אילו החלטות התקבלו? מה המשימות להמשך?"
+            )}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="session-date">תאריך הפגישה</Label>
+            <Input
+              id="session-date"
+              type="date"
+              value={sessionDate}
+              onChange={(e) => setSessionDate(e.target.value)}
+              dir="ltr"
             />
           </div>
-        </CardContent>
-      </Card>
+        </div>
 
-      <div className="flex items-center justify-between mt-6">
-        <button
-          onClick={() => router.push("/")}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition-all"
-        >
-          <ArrowRight className="size-4" />
-          ביטול
-        </button>
-        <button
-          onClick={handleSubmit}
-          disabled={loading || !summary.trim() || !mentor || !ventureId}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground bg-primary hover:bg-ink-deep disabled:opacity-50 transition-colors shadow-sm"
-        >
-          {loading ? "שומר..." : "שלח סיכום"}
-          <Send className="size-4" />
-        </button>
+        {role === "candidate" &&
+          (mentor ? (
+            <p className="text-sm text-muted-foreground">
+              ייפתח משוב עבור{" "}
+              <span className="font-medium text-foreground">{mentor.name}</span>
+            </p>
+          ) : (
+            <p className="rounded-xl bg-warning/20 px-4 py-3 text-sm text-warning-ink">
+              המיזם שלכם אינו משויך למנטור עדיין. פנו לצוות התוכנית.
+            </p>
+          ))}
+
+        <div className="space-y-2">
+          <Label htmlFor="session-summary">סיכום הפגישה</Label>
+          <Textarea
+            id="session-summary"
+            value={summary}
+            onChange={(e) => setSummary(e.target.value)}
+            rows={10}
+            placeholder="על מה דיברתם? אילו החלטות התקבלו? מה המשימות להמשך?"
+          />
+        </div>
+
+        <div className="flex items-center justify-between gap-3 pt-2">
+          <Button variant="ghost" onClick={() => router.push("/")}>
+            ביטול
+          </Button>
+          <Button
+            variant="brand"
+            onClick={handleSubmit}
+            loading={loading}
+            disabled={!summary.trim() || !mentor || !ventureId}
+          >
+            שליחת הסיכום
+          </Button>
+        </div>
       </div>
-    </main>
+    </Page>
   );
 }
 
 export default function NewSessionPage() {
   return (
-    <Suspense
-      fallback={
-        <main className="flex min-h-[60vh] items-center justify-center">
-          <img
-            src="/logo-icon.png"
-            alt="טוען..."
-            className="size-20 object-contain animate-spin"
-            style={{ animationDuration: "2s" }}
-          />
-        </main>
-      }
-    >
+    <Suspense fallback={<FormSkeleton fields={3} />}>
       <NewSessionForm />
     </Suspense>
   );

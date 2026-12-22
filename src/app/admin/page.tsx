@@ -1,17 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
-import { formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import Link from "next/link";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
-  Users,
-  Mic2,
-  CalendarDays,
+  PageHeader,
+  Section,
+  Rows,
+  StatStrip,
+  EmptyState,
+} from "@/components/ui/page";
+import {
   CheckCircle2,
   Circle,
   XCircle,
@@ -20,11 +18,6 @@ import {
   ListTodo,
   Briefcase,
   Star,
-  Activity,
-  Headphones,
-  FileText,
-  Send,
-  StickyNote,
   Info,
   AlertTriangle,
   Flame,
@@ -46,11 +39,11 @@ const NOTE_SEVERITY_RANK: Record<AdminNoteSeverity, number> = {
 
 const NOTE_SEVERITY_META: Record<
   AdminNoteSeverity,
-  { label: string; chip: string; icon: typeof Info }
+  { label: string; variant: "secondary" | "warning" | "destructive"; icon: typeof Info }
 > = {
-  info: { label: "מידע", chip: "bg-gray-100 text-gray-600", icon: Info },
-  watch: { label: "מעקב", chip: "bg-amber-100 text-amber-700", icon: AlertTriangle },
-  blocker: { label: "חוסם", chip: "bg-red-100 text-red-700", icon: Flame },
+  info: { label: "מידע", variant: "secondary", icon: Info },
+  watch: { label: "מעקב", variant: "warning", icon: AlertTriangle },
+  blocker: { label: "חוסם", variant: "destructive", icon: Flame },
 };
 
 export default async function AdminDashboard() {
@@ -255,508 +248,452 @@ export default async function AdminDashboard() {
   });
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-ink">סקירה כללית</h1>
+    <>
+      <PageHeader title="סקירה כללית" />
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        <StatCard label="יזמים" value={totalCandidates || 0} icon={<Users className="size-5 text-brand-ink" />} href="/admin/candidates" />
-        <StatCard label="מנטורים" value={totalMentors || 0} icon={<Users className="size-5 text-brand-ink" />} href="/admin/users" />
-        <StatCard label="מאזינים" value={totalVisitors || 0} icon={<Headphones className="size-5 text-brand-ink" />} href="/admin/users" />
-        <StatCard label="מיזמים פעילים" value={totalVentures || 0} icon={<Briefcase className="size-5 text-brand-ink" />} href="/admin/ventures" />
-        <StatCard label="סה״כ הרצאות" value={totalLectures || 0} icon={<Mic2 className="size-5 text-brand-ink" />} href="/admin/lectures" />
-      </div>
+      <StatStrip>
+        <StatLink label="יזמים" value={totalCandidates || 0} href="/admin/candidates" />
+        <StatLink label="מנטורים" value={totalMentors || 0} href="/admin/users" />
+        <StatLink label="מאזינים" value={totalVisitors || 0} href="/admin/users" />
+        <StatLink label="מיזמים פעילים" value={totalVentures || 0} href="/admin/ventures" />
+        <StatLink label="סה״כ הרצאות" value={totalLectures || 0} href="/admin/lectures" />
+      </StatStrip>
 
       {/* Open admin notes across all ventures */}
       {openNotes.length > 0 && (
-        <Card className="ring-1 ring-amber-200/60 bg-amber-50/30">
-          <CardHeader>
-            <div className="flex items-center justify-between w-full">
-              <CardTitle className="flex items-center gap-2 text-ink text-base">
-                <StickyNote className="size-5 text-amber-600" />
-                הערות אדמין פתוחות
-              </CardTitle>
-              <Badge className="bg-amber-100 text-amber-700 border-0 text-[10px]">
-                {openNotes.length} פתוחות
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
-              {openNotes.map((note) => {
-                const meta = NOTE_SEVERITY_META[note.severity];
-                const Icon = meta.icon;
-                const members = membersByVenture.get(note.venture_id) || [];
-                const membersLabel = members.join(", ");
-                return (
-                  <Link
-                    key={note.id}
-                    href={`/admin/ventures/${note.venture_id}#admin-notes`}
-                    className="block rounded-xl bg-white border border-gray-200 p-3 hover:border-amber-300 transition-colors"
-                  >
-                    <div className="flex items-start gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] shrink-0 ${meta.chip}`}
-                      >
-                        <Icon className="size-2.5" />
-                        {meta.label}
+        <Section
+          title="הערות אדמין פתוחות"
+          action={<Badge variant="warning">{openNotes.length} פתוחות</Badge>}
+        >
+          <Rows className="max-h-[360px] overflow-y-auto">
+            {openNotes.map((note) => {
+              const meta = NOTE_SEVERITY_META[note.severity];
+              const Icon = meta.icon;
+              const members = membersByVenture.get(note.venture_id) || [];
+              const membersLabel = members.join(", ");
+              return (
+                <Link
+                  key={note.id}
+                  href={`/admin/ventures/${note.venture_id}#admin-notes`}
+                  className="flex items-start gap-3 px-1 py-3 transition-colors hover:bg-muted"
+                >
+                  <Badge variant={meta.variant} className="mt-0.5">
+                    <Icon />
+                    {meta.label}
+                  </Badge>
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 text-sm whitespace-pre-wrap text-foreground">
+                      {note.content}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      <span className="font-medium text-foreground">
+                        {note.venture?.name || "מיזם"}
                       </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm text-ink line-clamp-2 whitespace-pre-wrap">
-                          {note.content}
-                        </p>
-                        <p className="text-[11px] text-gray-400 mt-1">
-                          <span className="font-medium text-ink">
-                            {note.venture?.name || "מיזם"}
-                          </span>
-                          {membersLabel && (
-                            <>
-                              {" · "}
-                              <span className="text-ink">{membersLabel}</span>
-                            </>
-                          )}
+                      {membersLabel && (
+                        <>
                           {" · "}
-                          {note.author?.full_name || "אדמין"}
-                          {" · "}
-                          {formatRelativeHe(note.created_at)}
-                        </p>
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
+                          <span className="text-foreground">{membersLabel}</span>
+                        </>
+                      )}
+                      {" · "}
+                      {note.author?.full_name || "אדמין"}
+                      {" · "}
+                      {formatRelativeHe(note.created_at)}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </Rows>
+        </Section>
       )}
 
       {/* Cross-venture activity feed */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between w-full">
-            <CardTitle className="flex items-center gap-2 text-ink text-base">
-              <Activity className="size-5" />
-              פעילות אחרונה — כל המיזמים
-            </CardTitle>
-            <Badge variant="secondary" className="text-[10px]">
-              {activity.length} אירועים
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="max-h-[420px] overflow-y-auto pr-1">
-            <VentureActivityFeed items={activity} showVenture audience="admin" />
-          </div>
-        </CardContent>
-      </Card>
+      <Section
+        title="פעילות אחרונה בכל המיזמים"
+        action={
+          <span className="tabular text-muted-foreground">
+            {activity.length} אירועים
+          </span>
+        }
+      >
+        <div className="max-h-[420px] overflow-y-auto border-y border-line py-2 pe-1">
+          <VentureActivityFeed items={activity} showVenture audience="admin" />
+        </div>
+      </Section>
 
       {/* Two column layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-        {/* Left column */}
-        <div className="space-y-6">
-
-          {/* Latest admin-broadcast task — per-venture completion */}
+      <div className="mt-12 grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-2">
+        <div className="min-w-0">
+          {/* Latest admin-broadcast task: per-venture completion */}
           {latestBulk && latestBulkAssignedVentures.length > 0 && (
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between w-full gap-3">
-                  <CardTitle className="flex items-center gap-2 text-ink text-base">
-                    <Send className="size-5" />
-                    המשימה האחרונה — סטטוס ביצוע
-                  </CardTitle>
-                  <Badge variant="secondary" className="text-sm shrink-0">
-                    {latestBulkDoneVentures.length} / {latestBulkAssignedVentures.length}
-                  </Badge>
-                </div>
-                <p className="mt-2 text-sm text-ink line-clamp-2 whitespace-pre-wrap">
-                  {latestBulk.task_text}
-                </p>
-                <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-gray-500">
-                  {latestBulk.category && <span>קטגוריה: {latestBulk.category}</span>}
-                  {latestBulk.due_date && <span>יעד: {formatDate(latestBulk.due_date)}</span>}
-                  <span>נשלח: {formatDate(latestBulk.created_at)}</span>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-brand transition-all"
-                    style={{
-                      width: `${
-                        latestBulkAssignedVentures.length
-                          ? (latestBulkDoneVentures.length / latestBulkAssignedVentures.length) * 100
-                          : 0
-                      }%`,
-                    }}
-                  />
-                </div>
+            <Section
+              title="המשימה האחרונה: סטטוס ביצוע"
+              action={
+                <span className="tabular font-semibold text-foreground">
+                  {latestBulkDoneVentures.length} / {latestBulkAssignedVentures.length}
+                </span>
+              }
+            >
+              <p className="line-clamp-2 text-sm whitespace-pre-wrap text-foreground">
+                {latestBulk.task_text}
+              </p>
+              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                {latestBulk.category && <span>קטגוריה: {latestBulk.category}</span>}
+                {latestBulk.due_date && <span>יעד: {formatDate(latestBulk.due_date)}</span>}
+                <span>נשלח: {formatDate(latestBulk.created_at)}</span>
+              </div>
+              <ProgressBar
+                className="mt-4"
+                value={
+                  latestBulkAssignedVentures.length
+                    ? (latestBulkDoneVentures.length / latestBulkAssignedVentures.length) * 100
+                    : 0
+                }
+              />
 
-                {latestBulkPendingVentures.length > 0 && (
-                  <div>
-                    <p className="text-xs font-medium text-gray-500 mb-1.5">
-                      טרם השלימו ({latestBulkPendingVentures.length})
-                    </p>
-                    <div className="space-y-1">
-                      {latestBulkPendingVentures.map((v) => {
-                        const members = membersByVenture.get(v.id) || [];
-                        return (
-                          <Link
-                            key={v.id}
-                            href={`/workbook?venture=${v.id}&sheet=tasks`}
-                            className="flex items-center gap-2 rounded-lg px-3 py-1.5 bg-red-50/50 hover:bg-red-50 transition-colors"
-                          >
-                            <XCircle className="size-3.5 text-red-400 shrink-0" />
-                            <span className="text-xs text-ink truncate">
-                              {v.name}
-                              {members.length > 0 && (
-                                <span className="text-gray-400 font-normal">
-                                  {" · "}
-                                  {members.join(", ")}
-                                </span>
-                              )}
-                            </span>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+              {latestBulkPendingVentures.length > 0 && (
+                <StatusGroup label={`טרם השלימו (${latestBulkPendingVentures.length})`}>
+                  {latestBulkPendingVentures.map((v) => (
+                    <StatusRow
+                      key={v.id}
+                      href={`/workbook?venture=${v.id}&sheet=tasks`}
+                      done={false}
+                      name={v.name}
+                      members={membersByVenture.get(v.id) || []}
+                    />
+                  ))}
+                </StatusGroup>
+              )}
 
-                {latestBulkDoneVentures.length > 0 && (
-                  <div>
-                    <p className="text-xs font-medium text-gray-500 mb-1.5">
-                      השלימו ({latestBulkDoneVentures.length})
-                    </p>
-                    <div className="space-y-1">
-                      {latestBulkDoneVentures.map((v) => {
-                        const members = membersByVenture.get(v.id) || [];
-                        return (
-                          <Link
-                            key={v.id}
-                            href={`/workbook?venture=${v.id}&sheet=tasks`}
-                            className="flex items-center gap-2 rounded-lg px-3 py-1.5 bg-brand/5 hover:bg-brand/10 transition-colors"
-                          >
-                            <CheckCircle2 className="size-3.5 text-brand-ink shrink-0" />
-                            <span className="text-xs text-ink truncate">
-                              {v.name}
-                              {members.length > 0 && (
-                                <span className="text-gray-400 font-normal">
-                                  {" · "}
-                                  {members.join(", ")}
-                                </span>
-                              )}
-                            </span>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+              {latestBulkDoneVentures.length > 0 && (
+                <StatusGroup label={`השלימו (${latestBulkDoneVentures.length})`}>
+                  {latestBulkDoneVentures.map((v) => (
+                    <StatusRow
+                      key={v.id}
+                      href={`/workbook?venture=${v.id}&sheet=tasks`}
+                      done
+                      name={v.name}
+                      members={membersByVenture.get(v.id) || []}
+                    />
+                  ))}
+                </StatusGroup>
+              )}
+            </Section>
           )}
 
           {/* Guide progress per venture */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-ink text-base">
-                <BookOpen className="size-5" />
-                התקדמות במדריך
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {ventureGuideProgress.length === 0 ? (
-                <p className="text-gray-400 text-sm text-center py-4">אין מיזמים עדיין</p>
-              ) : (
-                ventureGuideProgress.map((v) => {
+          <Section title="התקדמות במדריך">
+            {ventureGuideProgress.length === 0 ? (
+              <EmptyState
+                icon={BookOpen}
+                title="אין מיזמים עדיין"
+                description="אחרי שיוקמו מיזמים, ההתקדמות שלהם במדריך תופיע כאן."
+              />
+            ) : (
+              <Rows>
+                {ventureGuideProgress.map((v) => {
                   const percent = Math.round((v.filled / guideTotal) * 100);
                   return (
                     <Link
                       key={v.id}
                       href={`/guide?venture=${v.id}`}
-                      className="block rounded-lg px-2 py-1.5 -mx-2 hover:bg-gray-50 transition-colors"
+                      className="block px-1 py-3 transition-colors hover:bg-muted"
                     >
-                      <div className="flex items-center justify-between mb-1 gap-2">
-                        <span className="text-sm font-medium text-ink truncate">
+                      <div className="mb-2 flex items-baseline justify-between gap-3">
+                        <span className="truncate text-sm font-medium text-foreground">
                           {v.name}
                           {v.memberNames && (
-                            <span className="text-gray-500 font-normal"> — {v.memberNames}</span>
+                            <span className="font-normal text-muted-foreground">
+                              {" · "}
+                              {v.memberNames}
+                            </span>
                           )}
                         </span>
-                        <span className="text-xs text-gray-500 shrink-0">{v.filled}/{guideTotal}</span>
+                        <span className="tabular shrink-0 text-xs text-muted-foreground">
+                          {v.filled}/{guideTotal}
+                        </span>
                       </div>
-                      <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all ${
-                            percent === 100 ? "bg-brand" : percent > 50 ? "bg-brand/70" : percent > 0 ? "bg-ink/40" : "bg-gray-200"
-                          }`}
-                          style={{ width: `${percent}%` }}
-                        />
-                      </div>
+                      <ProgressBar
+                        value={percent}
+                        tone={
+                          percent === 100
+                            ? "bg-brand"
+                            : percent > 50
+                              ? "bg-brand/70"
+                              : "bg-ink/40"
+                        }
+                      />
                     </Link>
                   );
-                })
-              )}
-            </CardContent>
-          </Card>
+                })}
+              </Rows>
+            )}
+          </Section>
         </div>
 
-        {/* Right column */}
-        <div className="space-y-6">
+        <div className="min-w-0">
+          {/* Mentor meeting summaries, last 14 days */}
+          <Section
+            title="סיכומי פגישת מנטור"
+            description="שבועיים אחרונים"
+            action={
+              <span className="tabular font-semibold text-foreground">
+                {summarizedVentures.length} / {ventures?.length || 0}
+              </span>
+            }
+          >
+            <ProgressBar
+              value={
+                ventures?.length
+                  ? (summarizedVentures.length / ventures.length) * 100
+                  : 0
+              }
+            />
 
-          {/* Mentor meeting summaries — last 14 days */}
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between w-full">
-                <CardTitle className="flex items-center gap-2 text-ink text-base">
-                  <FileText className="size-5" />
-                  סיכומי פגישת מנטור — שבועיים אחרונים
-                </CardTitle>
-                <Badge variant="secondary" className="text-sm">
-                  {summarizedVentures.length} / {ventures?.length || 0}
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-brand transition-all"
-                  style={{
-                    width: `${
-                      ventures?.length
-                        ? (summarizedVentures.length / ventures.length) * 100
-                        : 0
-                    }%`,
-                  }}
-                />
-              </div>
+            {notSummarizedVentures.length > 0 && (
+              <StatusGroup label={`לא סיכמו (${notSummarizedVentures.length})`}>
+                {notSummarizedVentures.map((v) => (
+                  <StatusRow
+                    key={v.id}
+                    href={`/ventures/${v.id}`}
+                    done={false}
+                    name={v.name}
+                    members={membersByVenture.get(v.id) || []}
+                  />
+                ))}
+              </StatusGroup>
+            )}
 
-              {notSummarizedVentures.length > 0 && (
-                <div>
-                  <p className="text-xs font-medium text-gray-500 mb-1.5">
-                    לא סיכמו ({notSummarizedVentures.length})
-                  </p>
-                  <div className="space-y-1">
-                    {notSummarizedVentures.map((v) => {
-                      const members = membersByVenture.get(v.id) || [];
-                      return (
-                        <Link
-                          key={v.id}
-                          href={`/ventures/${v.id}`}
-                          className="flex items-center gap-2 rounded-lg px-3 py-1.5 bg-red-50/50 hover:bg-red-50 transition-colors"
-                        >
-                          <XCircle className="size-3.5 text-red-400 shrink-0" />
-                          <span className="text-xs text-ink truncate">
-                            {v.name}
-                            {members.length > 0 && (
-                              <span className="text-gray-400 font-normal">
-                                {" · "}
-                                {members.join(", ")}
-                              </span>
-                            )}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {summarizedVentures.length > 0 && (
-                <div>
-                  <p className="text-xs font-medium text-gray-500 mb-1.5">
-                    סיכמו ({summarizedVentures.length})
-                  </p>
-                  <div className="space-y-1">
-                    {summarizedVentures.map((v) => {
-                      const info = summarizedByVenture.get(v.id)!;
-                      const members = membersByVenture.get(v.id) || [];
-                      return (
-                        <Link
-                          key={v.id}
-                          href={`/ventures/${v.id}`}
-                          className="flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 bg-brand/5 hover:bg-brand/10 transition-colors"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <CheckCircle2 className="size-3.5 text-brand-ink shrink-0" />
-                            <span className="text-xs text-ink truncate">
-                              {v.name}
-                              {members.length > 0 && (
-                                <span className="text-gray-400 font-normal">
-                                  {" · "}
-                                  {members.join(", ")}
-                                </span>
-                              )}
-                            </span>
-                          </div>
-                          <span className="text-[10px] text-gray-400 shrink-0">
-                            {formatDate(info.session_date)}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+            {summarizedVentures.length > 0 && (
+              <StatusGroup label={`סיכמו (${summarizedVentures.length})`}>
+                {summarizedVentures.map((v) => {
+                  const info = summarizedByVenture.get(v.id)!;
+                  return (
+                    <StatusRow
+                      key={v.id}
+                      href={`/ventures/${v.id}`}
+                      done
+                      name={v.name}
+                      members={membersByVenture.get(v.id) || []}
+                      meta={formatDate(info.session_date)}
+                    />
+                  );
+                })}
+              </StatusGroup>
+            )}
+          </Section>
 
           {/* Recent mentor sessions */}
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between w-full">
-                <CardTitle className="flex items-center gap-2 text-ink text-base">
-                  <Star className="size-5" />
-                  משובי מנטורים
-                </CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {!recentSessions || recentSessions.length === 0 ? (
-                <p className="text-gray-400 text-sm py-4 text-center">אין פגישות עדיין</p>
-              ) : (
-                <div className="space-y-2">
-                  {recentSessions.map((session) => {
-                    const venture = session.venture as { name: string } | null;
-                    const mentor = session.mentor as { full_name: string } | null;
-                    const hasFeedback = feedbackBySession.has(session.id);
-
-                    return (
-                      <Link
-                        key={session.id}
-                        href={`/sessions/${session.id}/feedback`}
-                        className="flex items-center justify-between rounded-lg px-3 py-2 hover:bg-gray-50 transition-colors"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-ink truncate">
-                            {venture?.name || "מיזם"} ← {mentor?.full_name || "מנטור"}
-                          </p>
-                          <p className="text-xs text-gray-500">{formatDate(session.session_date)}</p>
-                        </div>
-                        <Badge className={`text-[10px] border-0 shrink-0 ${hasFeedback ? "bg-brand/10 text-brand-ink" : "bg-gray-100 text-gray-400"}`}>
-                          {hasFeedback ? "✓ משוב" : "ממתין"}
-                        </Badge>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-              <Link href="/admin/feedback" className="inline-flex items-center gap-1 text-xs text-ink hover:text-brand-ink transition-colors mt-3">
+          <Section
+            title="משובי מנטורים"
+            action={
+              <Link
+                href="/admin/feedback"
+                className="inline-flex items-center gap-1 text-brand-ink underline-offset-4 hover:underline"
+              >
                 צפייה בכל המשובים
                 <ChevronLeft className="size-3.5" />
               </Link>
-            </CardContent>
-          </Card>
+            }
+          >
+            {!recentSessions || recentSessions.length === 0 ? (
+              <EmptyState
+                icon={Star}
+                title="אין פגישות עדיין"
+                description="פגישות מנטור והמשובים עליהן יופיעו כאן."
+              />
+            ) : (
+              <Rows>
+                {recentSessions.map((session) => {
+                  const venture = session.venture as { name: string } | null;
+                  const mentor = session.mentor as { full_name: string } | null;
+                  const hasFeedback = feedbackBySession.has(session.id);
+
+                  return (
+                    <Link
+                      key={session.id}
+                      href={`/sessions/${session.id}/feedback`}
+                      className="flex items-center justify-between gap-3 px-1 py-2.5 transition-colors hover:bg-muted"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-foreground">
+                          {venture?.name || "מיזם"} ← {mentor?.full_name || "מנטור"}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatDate(session.session_date)}
+                        </p>
+                      </div>
+                      <Badge variant={hasFeedback ? "success" : "secondary"}>
+                        {hasFeedback ? "✓ משוב" : "ממתין"}
+                      </Badge>
+                    </Link>
+                  );
+                })}
+              </Rows>
+            )}
+          </Section>
 
           {/* Recent workbook tasks (open + done) */}
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between w-full">
-                <CardTitle className="flex items-center gap-2 text-ink text-base">
-                  <ListTodo className="size-5" />
-                  משימות מטבלת העבודה
-                </CardTitle>
-                <Badge variant="secondary" className="text-[10px]">
-                  {recentTasks.length} אחרונות
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {!recentTasks || recentTasks.length === 0 ? (
-                <p className="text-gray-400 text-sm py-4 text-center">
-                  אין משימות בטבלת העבודה
-                </p>
-              ) : (
-                <div className="space-y-2">
-                  {recentTasks.map((task) => {
-                    const ventureName = ventureMap.get(task.venture_id) || "מיזם";
+          <Section
+            title="משימות מטבלת העבודה"
+            action={
+              <span className="tabular text-muted-foreground">
+                {recentTasks.length} אחרונות
+              </span>
+            }
+          >
+            {!recentTasks || recentTasks.length === 0 ? (
+              <EmptyState
+                icon={ListTodo}
+                title="אין משימות בטבלת העבודה"
+                description="משימות שהמיזמים מוסיפים או מעדכנים יופיעו כאן."
+              />
+            ) : (
+              <Rows>
+                {recentTasks.map((task) => {
+                  const ventureName = ventureMap.get(task.venture_id) || "מיזם";
 
-                    return (
-                      <Link
-                        key={task.id}
-                        href={`/workbook?venture=${task.venture_id}&sheet=tasks`}
-                        className={`flex items-start gap-2 rounded-lg px-3 py-2 transition-colors ${
-                          task.done ? "bg-brand/5 hover:bg-brand/10" : "bg-gray-50/60 hover:bg-gray-100/70"
-                        }`}
-                      >
-                        {task.done ? (
-                          <CheckCircle2 className="size-3.5 text-brand-ink shrink-0 mt-0.5" />
-                        ) : (
-                          <Circle className="size-3.5 text-gray-400 shrink-0 mt-0.5" />
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p
-                            className={`text-xs line-clamp-1 ${
-                              task.done ? "text-gray-500 line-through" : "text-ink"
-                            }`}
-                          >
-                            {task.description || "—"}
-                          </p>
-                          <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-ink/5 px-1.5 py-0.5 text-[10px] text-ink">
-                              <Briefcase className="size-2.5" />
-                              {ventureName}
-                            </span>
-                            {task.assignee && (
-                              <span className="text-[10px] text-gray-500">
-                                {task.assignee}
-                              </span>
-                            )}
-                            {task.due_date && (
-                              <span className="text-[10px] text-gray-400">
-                                יעד: {formatDate(task.due_date)}
-                              </span>
-                            )}
-                            <span className="text-[10px] text-gray-300">
-                              · עודכן {formatDate(task.updated_at)}
-                            </span>
-                          </div>
+                  return (
+                    <Link
+                      key={task.id}
+                      href={`/workbook?venture=${task.venture_id}&sheet=tasks`}
+                      className="flex items-start gap-2.5 px-1 py-2.5 transition-colors hover:bg-muted"
+                    >
+                      {task.done ? (
+                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand-ink" />
+                      ) : (
+                        <Circle className="mt-0.5 size-4 shrink-0 text-gray-400" />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={`line-clamp-1 text-sm ${
+                            task.done
+                              ? "text-muted-foreground line-through"
+                              : "text-foreground"
+                          }`}
+                        >
+                          {task.description || "ללא תיאור"}
+                        </p>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+                          <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                            <Briefcase className="size-3" />
+                            {ventureName}
+                          </span>
+                          {task.assignee && <span>{task.assignee}</span>}
+                          {task.due_date && (
+                            <span>יעד: {formatDate(task.due_date)}</span>
+                          )}
+                          <span className="text-gray-400">
+                            עודכן {formatDate(task.updated_at)}
+                          </span>
                         </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </Rows>
+            )}
+          </Section>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
-function StatCard({
+/** A figure in the overview strip that links to the screen behind it. */
+function StatLink({
   label,
   value,
-  icon,
   href,
 }: {
   label: string;
   value: number;
-  icon: React.ReactNode;
-  href?: string;
+  href: string;
 }) {
-  const inner = (
-    <Card className={`border-0 shadow-sm h-full ${href ? "transition-shadow hover:shadow-md" : ""}`}>
-      <CardContent className="flex items-center gap-4 pt-0">
-        <div className="flex size-10 items-center justify-center rounded-lg bg-brand/10">
-          {icon}
-        </div>
-        <div>
-          <p className="text-2xl font-bold text-ink">{value}</p>
-          <p className="text-xs text-gray-500">{label}</p>
-        </div>
-      </CardContent>
-    </Card>
-  );
-
-  if (href) {
-    return (
-      <Link href={href} className="block">
-        {inner}
+  return (
+    <div className="min-w-0 px-5 py-1 first:ps-0 max-sm:odd:ps-0">
+      <Link href={href} className="group block">
+        <dt className="text-sm text-muted-foreground transition-colors group-hover:text-foreground">
+          {label}
+        </dt>
+        <dd className="tabular mt-1 font-display text-4xl leading-none font-bold text-foreground transition-colors group-hover:text-brand-ink">
+          {value}
+        </dd>
       </Link>
-    );
-  }
-  return inner;
+    </div>
+  );
+}
+
+function ProgressBar({
+  value,
+  tone = "bg-brand",
+  className,
+}: {
+  value: number;
+  tone?: string;
+  className?: string;
+}) {
+  return (
+    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-muted", className)}>
+      <div
+        className={cn("h-full rounded-full transition-all", tone)}
+        style={{ width: `${value}%` }}
+      />
+    </div>
+  );
+}
+
+function StatusGroup({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="mt-5">
+      <p className="mb-1.5 text-xs font-medium text-muted-foreground">{label}</p>
+      <Rows>{children}</Rows>
+    </div>
+  );
+}
+
+function StatusRow({
+  href,
+  done,
+  name,
+  members,
+  meta,
+}: {
+  href: string;
+  done: boolean;
+  name: string;
+  members: string[];
+  meta?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="flex items-center gap-2.5 px-1 py-2 text-sm transition-colors hover:bg-muted"
+    >
+      {done ? (
+        <CheckCircle2 className="size-4 shrink-0 text-brand-ink" />
+      ) : (
+        <XCircle className="size-4 shrink-0 text-destructive" />
+      )}
+      <span className="min-w-0 flex-1 truncate text-foreground">
+        {name}
+        {members.length > 0 && (
+          <span className="text-muted-foreground">
+            {" · "}
+            {members.join(", ")}
+          </span>
+        )}
+      </span>
+      {meta && (
+        <span className="tabular shrink-0 text-xs text-muted-foreground">{meta}</span>
+      )}
+    </Link>
+  );
 }

@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { WorkbookClient } from "./workbook-client";
 import { WORKBOOK_SHEETS } from "@/lib/workbook";
+import { Page, PageHeader, EmptyState } from "@/components/ui/page";
 
 export default async function WorkbookPage({
   searchParams,
@@ -50,12 +51,13 @@ export default async function WorkbookPage({
 
   if (!resolvedVentureId) {
     return (
-      <div className="mx-auto max-w-3xl p-6 text-center">
-        <h1 className="text-2xl font-bold text-ink mb-3">טבלת עבודה</h1>
-        <p className="text-gray-600">
-          טבלת העבודה זמינה לאחר שיבוץ למיזם. פנו לצוות התוכנית כדי להשלים את השיבוץ.
-        </p>
-      </div>
+      <Page>
+        <PageHeader title="טבלת עבודה" />
+        <EmptyState
+          title="טבלת העבודה זמינה לאחר שיבוץ למיזם"
+          description="פנו לצוות התוכנית כדי להשלים את השיבוץ."
+        />
+      </Page>
     );
   }
 

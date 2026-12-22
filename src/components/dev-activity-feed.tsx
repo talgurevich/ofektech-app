@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { formatRelativeHe } from "@/lib/utils";
-import { GitCommit, GitBranch, ExternalLink, Sparkles, Loader2 } from "lucide-react";
+import { GitBranch, ExternalLink } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const REPO = "talgurevich/ofektech-app";
 const ENDPOINT = `https://api.github.com/repos/${REPO}/commits?per_page=5`;
@@ -73,8 +74,16 @@ export function DevActivityFeed() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl bg-gradient-to-l from-[#0b1428] via-[#11203d] to-ink p-8 text-center">
-        <Loader2 className="mx-auto size-5 animate-spin text-white/40" />
+      <div role="status" aria-label="טוען" dir="rtl">
+        <Skeleton className="mb-4 h-6 w-48" />
+        <div className="rows border-y border-line">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="space-y-2 py-3.5">
+              <Skeleton className="h-4" style={{ width: `${45 + ((i * 17) % 35)}%` }} />
+              <Skeleton className="h-3 w-40" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -85,78 +94,75 @@ export function DevActivityFeed() {
   const latestRelative = formatRelativeHe(latest.commit.author.date);
 
   return (
-    <div
-      className="rounded-2xl bg-gradient-to-l from-[#0b1428] via-[#11203d] to-ink text-white shadow-lg overflow-hidden"
-      dir="rtl"
-    >
-      <div className="px-5 py-4 border-b border-white/5">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2">
-            <Sparkles className="size-5 text-brand-ink" />
-            <h3 className="text-base font-semibold">פעילות פיתוח אחרונה</h3>
-          </div>
-          <a
-            href={`https://github.com/${REPO}/commits/main`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-white/60 hover:text-brand-ink transition-colors"
-          >
-            <GitBranch className="size-3.5" />
-            <span dir="ltr">{REPO}</span>
-            <ExternalLink className="size-3" />
-          </a>
+    <section dir="rtl">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <div className="min-w-0">
+          <h3 className="text-lg font-semibold text-foreground">
+            פעילות פיתוח אחרונה
+          </h3>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {commits.length} עדכונים אחרונים, מתעדכן כל כמה שעות. השינוי האחרון{" "}
+            {latestRelative}.
+          </p>
         </div>
-        <p className="text-xs text-white/60 mt-1">
-          {commits.length} עדכונים אחרונים — מתעדכן כל כמה שעות. השינוי האחרון{" "}
-          {latestRelative}.
-        </p>
+        <a
+          href={`https://github.com/${REPO}/commits/main`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-brand-ink"
+        >
+          <GitBranch className="size-3.5" />
+          <span dir="ltr">{REPO}</span>
+          <ExternalLink className="size-3" />
+        </a>
       </div>
 
-      <div className="p-5">
-        <ol className="relative border-r border-white/10 pr-4 space-y-3">
-          {commits.map((c) => {
-            const subject = commitSubject(c.commit.message);
-            const body = commitBody(c.commit.message);
-            const when = formatRelativeHe(c.commit.author.date);
-            const sha = c.sha.slice(0, 7);
-            return (
-              <li key={c.sha} className="relative pl-1 group">
-                <span className="absolute -right-[21px] top-1 flex size-4 items-center justify-center rounded-full bg-brand/20 ring-2 ring-ink">
-                  <GitCommit className="size-2.5 text-brand-ink" />
-                </span>
-                <a
-                  href={c.html_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block rounded-lg px-3 py-2 transition-colors hover:bg-white/5"
-                >
-                  <p className="text-sm font-medium text-white leading-snug">
+      <ol className="rows border-y border-line">
+        {commits.map((c) => {
+          const subject = commitSubject(c.commit.message);
+          const body = commitBody(c.commit.message);
+          const when = formatRelativeHe(c.commit.author.date);
+          const sha = c.sha.slice(0, 7);
+          return (
+            <li key={c.sha}>
+              <a
+                href={c.html_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start gap-3 px-1 py-3 transition-colors hover:bg-muted"
+              >
+                <span
+                  aria-hidden
+                  className="mt-1.5 size-2 shrink-0 rounded-full bg-brand"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm leading-snug font-medium text-foreground">
                     {subject}
                   </p>
                   {body && (
-                    <p className="mt-1 text-xs text-white/60 leading-relaxed line-clamp-2 whitespace-pre-line">
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed whitespace-pre-line text-muted-foreground">
                       {body}
                     </p>
                   )}
-                  <div className="mt-1.5 flex items-center gap-2 text-[11px] text-white/40">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-gray-400">
                     <span dir="ltr" className="font-mono">
                       {sha}
                     </span>
-                    <span>•</span>
+                    <span>·</span>
                     <span>{when}</span>
                     {c.author?.login && (
                       <>
-                        <span>•</span>
+                        <span>·</span>
                         <span dir="ltr">@{c.author.login}</span>
                       </>
                     )}
                   </div>
-                </a>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-    </div>
+                </div>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }

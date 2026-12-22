@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, MapPin, Search, Users } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { EmptyState, Row, Rows } from "@/components/ui/page";
 
 export type CandidateListItem = {
   id: number;
@@ -24,52 +26,59 @@ export function CandidateList({ items }: { items: CandidateListItem[] }) {
 
   return (
     <>
-      <div className="relative mb-4">
-        <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-        <input
+      <div className="relative mb-6 max-w-xl">
+        <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-gray-400" />
+        <Input
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="חיפוש לפי שם, עיר או מיזם"
-          className="w-full rounded-xl border border-gray-200 bg-white py-3 pr-10 pl-4 text-base outline-none focus:border-ink focus:ring-2 focus:ring-ink/15"
+          aria-label="חיפוש לפי שם, עיר או מיזם"
+          className="h-12 ps-10"
         />
       </div>
 
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {filtered.map((c) => (
-          <li key={c.id}>
-            <Link
-              href={`/candidates-filtering/${c.id}`}
-              className="group flex h-full gap-3 rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-ink/40 hover:shadow-sm active:bg-gray-50"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-bold text-white">
-                {c.id}
-              </span>
-              <div className="min-w-0 flex-1">
-                <h2 className="font-semibold text-ink leading-snug">{c.name}</h2>
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                  {c.city && (
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3 w-3" />
-                      {c.city}
-                    </span>
-                  )}
-                  {c.hasPartner && (
-                    <span className="inline-flex items-center gap-1">
-                      <Users className="h-3 w-3" />
-                      עם שותף.ה
-                    </span>
-                  )}
+      {filtered.length === 0 ? (
+        <EmptyState
+          icon={Search}
+          title="לא נמצאו מועמדים"
+          description="נסו לחפש לפי שם אחר, עיר או מילה מתיאור המיזם."
+        />
+      ) : (
+        <Rows>
+          {filtered.map((c) => (
+            <Link key={c.id} href={`/candidates-filtering/${c.id}`} className="group block">
+              <Row interactive className="items-start gap-3 py-4 sm:gap-5">
+                <span className="tabular w-8 shrink-0 pt-0.5 text-sm text-gray-400">
+                  {c.id}
+                </span>
+                <div className="min-w-0 flex-1 sm:flex sm:gap-6">
+                  <div className="sm:w-56 sm:shrink-0">
+                    <h2 className="leading-snug font-semibold text-foreground">{c.name}</h2>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                      {c.city && (
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="size-3.5" />
+                          {c.city}
+                        </span>
+                      )}
+                      {c.hasPartner && (
+                        <span className="inline-flex items-center gap-1">
+                          <Users className="size-3.5" />
+                          עם שותף.ה
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <p className="mt-2 line-clamp-2 min-w-0 flex-1 text-sm leading-6 text-gray-700 sm:mt-0">
+                    {c.venture}
+                  </p>
                 </div>
-                <p className="mt-2 line-clamp-2 text-sm leading-6 text-gray-700">{c.venture}</p>
-              </div>
-              <ChevronLeft className="mt-2 h-4 w-4 shrink-0 self-center text-gray-300 transition group-hover:text-ink" />
+                <ChevronLeft className="size-4 shrink-0 self-center text-gray-300 transition-colors group-hover:text-foreground" />
+              </Row>
             </Link>
-          </li>
-        ))}
-      </ul>
-      {filtered.length === 0 && (
-        <p className="py-10 text-center text-sm text-gray-500">לא נמצאו מועמדים</p>
+          ))}
+        </Rows>
       )}
     </>
   );

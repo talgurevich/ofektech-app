@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { X, ClipboardCheck, ArrowLeft } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 const HIDDEN_PATH_PREFIXES = [
   "/login",
@@ -94,46 +95,52 @@ export function EndingCheckinPrompt() {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 p-4 md:items-center">
-      <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200">
-        <div className="flex items-start gap-3 border-b border-gray-100 p-5">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand/15">
-            <ClipboardCheck className="size-5 text-brand-ink" />
-          </div>
-          <div className="flex-1">
-            <h2 className="text-lg font-bold text-ink">שאלון סיכום התוכנית</h2>
-            <p className="text-sm text-gray-500 mt-0.5">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ending-checkin-title"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/40 p-4 md:items-center"
+    >
+      <div className="w-full max-w-md animate-page-in rounded-2xl bg-background p-6 shadow-lift">
+        <div className="flex items-start gap-3">
+          <ClipboardCheck className="mt-0.5 size-5 shrink-0 text-brand-ink" />
+          <div className="min-w-0 flex-1">
+            <h2
+              id="ending-checkin-title"
+              className="text-lg font-semibold text-foreground"
+            >
+              שאלון סיכום התוכנית
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
               לקראת סיום המחזור, נשמח לשמוע איפה המיזם שלכם עומד היום.
             </p>
           </div>
-          <button
+          <Button
+            variant="ghost"
+            size="icon-sm"
             onClick={dismiss}
-            className="rounded-full p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
             aria-label="סגירה"
+            className="-me-2 -mt-1 text-muted-foreground"
           >
-            <X className="size-4" />
-          </button>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-5">
-          <p className="text-sm text-gray-600">
-            4 שאלות קצרות — מוצר, לקוחות, פיילוט והצעת הערך. לוקח כדקה.
-          </p>
-        </div>
+        <p className="mt-4 border-t border-line pt-4 text-sm text-muted-foreground">
+          4 שאלות קצרות על המוצר, הלקוחות, הפיילוט והצעת הערך. לוקח כדקה.
+        </p>
 
-        <div className="flex items-center justify-end gap-2 border-t border-gray-100 p-4">
-          <button
-            onClick={dismiss}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-gray-500 hover:bg-gray-100 transition-colors"
-          >
+        <div className="mt-6 flex items-center justify-end gap-2">
+          <Button variant="ghost" onClick={dismiss}>
             מאוחר יותר
-          </button>
+          </Button>
           <Link
             href="/checkin/ending"
             onClick={dismiss}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-ink-deep transition-colors"
+            className={buttonVariants()}
           >
-            מלא עכשיו <ArrowLeft className="size-4" />
+            למלא את השאלון
+            <ArrowLeft className="size-4" />
           </Link>
         </div>
       </div>

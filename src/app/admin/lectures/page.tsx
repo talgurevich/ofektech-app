@@ -4,25 +4,188 @@ import { createClient } from "@/lib/supabase/client";
 import { useEffect, useState } from "react";
 import type { Lecture, Cohort } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { EmptyState, PageHeader, Rows, Section } from "@/components/ui/page";
+import { RowsSkeleton } from "@/components/skeletons";
 import { LectureResourcesSection } from "@/components/lecture-resources-section";
 import {
   Mic2,
   Pencil,
+  Plus,
   Trash2,
-  X,
-  Check,
   MapPin,
   Video as VideoIcon,
   FileText,
   ExternalLink,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const SELECT_CLASS =
+  "h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors hover:border-ink/30 focus-visible:border-brand-strong focus-visible:ring-3 focus-visible:ring-ring/40";
+
+function Field({
+  id,
+  label,
+  className,
+  children,
+}: {
+  id: string;
+  label: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={cn("space-y-2", className)}>
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+    </div>
+  );
+}
+
+/** The lecture fields, shared by the "new lecture" and inline edit forms. */
+function LectureFields({
+  idPrefix,
+  form,
+  onChange,
+  cohorts,
+  required,
+  locationFallback,
+}: {
+  idPrefix: string;
+  form: Partial<Lecture>;
+  onChange: (next: Partial<Lecture>) => void;
+  cohorts: Cohort[];
+  /** Marks the mandatory fields with an asterisk. */
+  required?: boolean;
+  locationFallback: string;
+}) {
+  const star = required ? " *" : "";
+  const id = (name: string) => `${idPrefix}-${name}`;
+  return (
+    <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+      <Field id={id("cohort")} label={`מחזור${star}`}>
+        <select
+          id={id("cohort")}
+          value={form.cohort_id ?? ""}
+          onChange={(e) => onChange({ ...form, cohort_id: e.target.value })}
+          className={cn(SELECT_CLASS, "w-full")}
+        >
+          <option value="">בחרו מחזור</option>
+          {cohorts.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+              {c.is_active ? " · פעיל" : ""}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field id={id("number")} label="מספר">
+        <Input
+          id={id("number")}
+          type="number"
+          value={form.lecture_number ?? ""}
+          onChange={(e) =>
+            onChange({ ...form, lecture_number: Number(e.target.value) || null })
+          }
+          dir="ltr"
+        />
+      </Field>
+      <Field id={id("title")} label={`שם ההרצאה${star}`}>
+        <Input
+          id={id("title")}
+          type="text"
+          value={form.title ?? ""}
+          onChange={(e) => onChange({ ...form, title: e.target.value })}
+        />
+      </Field>
+      <Field id={id("date")} label={`תאריך${star}`}>
+        <Input
+          id={id("date")}
+          type="date"
+          value={form.scheduled_date ?? ""}
+          onChange={(e) => onChange({ ...form, scheduled_date: e.target.value })}
+          dir="ltr"
+        />
+      </Field>
+      <Field id={id("start")} label="שעת התחלה">
+        <Input
+          id={id("start")}
+          type="time"
+          value={form.start_time ?? ""}
+          onChange={(e) => onChange({ ...form, start_time: e.target.value })}
+          dir="ltr"
+        />
+      </Field>
+      <Field id={id("end")} label="שעת סיום">
+        <Input
+          id={id("end")}
+          type="time"
+          value={form.end_time ?? ""}
+          onChange={(e) => onChange({ ...form, end_time: e.target.value })}
+          dir="ltr"
+        />
+      </Field>
+      <Field id={id("location")} label="מיקום">
+        <select
+          id={id("location")}
+          value={form.location ?? locationFallback}
+          onChange={(e) => onChange({ ...form, location: e.target.value })}
+          className={cn(SELECT_CLASS, "w-full")}
+        >
+          <option value="זום">זום</option>
+          <option value="פרונטלי">פרונטלי</option>
+          <option value="PWC">PWC</option>
+        </select>
+      </Field>
+      <Field id={id("lecturer")} label="מרצה">
+        <Input
+          id={id("lecturer")}
+          type="text"
+          value={form.lecturer ?? ""}
+          onChange={(e) => onChange({ ...form, lecturer: e.target.value })}
+        />
+      </Field>
+      <Field
+        id={id("description")}
+        label="תיאור"
+        className="sm:col-span-2 lg:col-span-3"
+      >
+        <Textarea
+          id={id("description")}
+          value={form.description ?? ""}
+          onChange={(e) => onChange({ ...form, description: e.target.value })}
+          rows={2}
+          className="min-h-16"
+        />
+      </Field>
+      <Field id={id("recording")} label="קישור להקלטה" className="lg:col-span-2">
+        <Input
+          id={id("recording")}
+          type="url"
+          value={form.recording_url ?? ""}
+          onChange={(e) => onChange({ ...form, recording_url: e.target.value })}
+          dir="ltr"
+          placeholder="https://..."
+        />
+      </Field>
+      <Field id={id("presentation")} label="קישור למצגת">
+        <Input
+          id={id("presentation")}
+          type="url"
+          value={form.presentation_url ?? ""}
+          onChange={(e) => onChange({ ...form, presentation_url: e.target.value })}
+          dir="ltr"
+          placeholder="https://..."
+        />
+      </Field>
+    </div>
+  );
+}
 
 export default function AdminLecturesPage() {
   const supabase = createClient();
@@ -30,6 +193,9 @@ export default function AdminLecturesPage() {
   const [cohorts, setCohorts] = useState<Cohort[]>([]);
   const [filterCohortId, setFilterCohortId] = useState<string>("");
   const [loading, setLoading] = useState(false);
+  // True until the first lectures query resolves, so the list shows a skeleton
+  // instead of popping in.
+  const [initialLoading, setInitialLoading] = useState(true);
   const [error, setError] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<Partial<Lecture>>({});
@@ -62,6 +228,7 @@ export default function AdminLecturesPage() {
       .select("*, cohort:cohorts(name)")
       .order("lecture_number", { ascending: true });
     if (data) setLectures(data as (Lecture & { cohort?: { name: string } | null })[]);
+    setInitialLoading(false);
   }
 
   const visibleLectures = filterCohortId
@@ -112,7 +279,9 @@ export default function AdminLecturesPage() {
 
   async function handleDelete(id: string, title: string) {
     if (!confirm(`למחוק את "${title}"?`)) return;
-    await supabase.from("lectures").delete().eq("id", id);
+    const { error: delErr } = await supabase.from("lectures").delete().eq("id", id);
+    if (delErr) toast.error("שגיאה במחיקת ההרצאה");
+    else toast.success("ההרצאה נמחקה");
     loadLectures();
   }
 
@@ -169,6 +338,7 @@ export default function AdminLecturesPage() {
     setEditingId(null);
     setEditForm({});
     setLoading(false);
+    toast.success("ההרצאה עודכנה");
     loadLectures();
 
     // Notify candidates + visitors about the lecture update
@@ -242,6 +412,7 @@ export default function AdminLecturesPage() {
     setNewForm({ location: "זום", cohort_id: activeCohortId });
     setShowNew(false);
     setLoading(false);
+    toast.success("ההרצאה נוצרה");
     loadLectures();
 
     // Notify candidates + visitors about the new lecture
@@ -261,15 +432,27 @@ export default function AdminLecturesPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-ink">ניהול הרצאות</h1>
-        <div className="flex items-center gap-2">
-          <label className="text-xs text-gray-500">מחזור:</label>
+    <>
+      <PageHeader
+        title="ניהול הרצאות"
+        actions={
+          !showNew && (
+            <Button onClick={() => setShowNew(true)}>
+              <Plus />
+              הרצאה חדשה
+            </Button>
+          )
+        }
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="lectures-cohort-filter" className="text-sm text-muted-foreground">
+            מחזור:
+          </label>
           <select
+            id="lectures-cohort-filter"
             value={filterCohortId}
             onChange={(e) => setFilterCohortId(e.target.value)}
-            className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+            className={SELECT_CLASS}
           >
             <option value="">כל המחזורים</option>
             {cohorts.map((c) => (
@@ -279,484 +462,215 @@ export default function AdminLecturesPage() {
               </option>
             ))}
           </select>
-          {!showNew && (
-            <button
-              onClick={() => setShowNew(true)}
-              className="inline-flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-ink-deep transition-colors"
-            >
-              + הרצאה חדשה
-            </button>
+          {!initialLoading && (
+            <span className="tabular ms-auto text-sm text-muted-foreground">
+              {visibleLectures.length} הרצאות
+            </span>
           )}
         </div>
-      </div>
+      </PageHeader>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+        <div
+          role="alert"
+          className="mb-6 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
           {error}
         </div>
       )}
 
       {showNew && (
-        <Card className="ring-2 ring-brand/30">
-          <CardHeader>
-            <CardTitle className="text-base text-ink">הרצאה חדשה</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">מחזור *</label>
-                <select
-                  value={newForm.cohort_id ?? ""}
-                  onChange={(e) => setNewForm({ ...newForm, cohort_id: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                >
-                  <option value="">בחרו מחזור</option>
-                  {cohorts.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                      {c.is_active ? " · פעיל" : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">מספר</label>
-                <input
-                  type="number"
-                  value={newForm.lecture_number ?? ""}
-                  onChange={(e) => setNewForm({ ...newForm, lecture_number: Number(e.target.value) || null })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                  dir="ltr"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">שם ההרצאה *</label>
-                <input
-                  type="text"
-                  value={newForm.title ?? ""}
-                  onChange={(e) => setNewForm({ ...newForm, title: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">תאריך *</label>
-                <input
-                  type="date"
-                  value={newForm.scheduled_date ?? ""}
-                  onChange={(e) => setNewForm({ ...newForm, scheduled_date: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                  dir="ltr"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">שעת התחלה</label>
-                <input
-                  type="time"
-                  value={newForm.start_time ?? ""}
-                  onChange={(e) => setNewForm({ ...newForm, start_time: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                  dir="ltr"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">שעת סיום</label>
-                <input
-                  type="time"
-                  value={newForm.end_time ?? ""}
-                  onChange={(e) => setNewForm({ ...newForm, end_time: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                  dir="ltr"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">מיקום</label>
-                <select
-                  value={newForm.location ?? "זום"}
-                  onChange={(e) => setNewForm({ ...newForm, location: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                >
-                  <option value="זום">זום</option>
-                  <option value="פרונטלי">פרונטלי</option>
-                  <option value="PWC">PWC</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">מרצה</label>
-                <input
-                  type="text"
-                  value={newForm.lecturer ?? ""}
-                  onChange={(e) => setNewForm({ ...newForm, lecturer: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                />
-              </div>
-              <div className="sm:col-span-2 lg:col-span-3">
-                <label className="block text-xs font-medium text-gray-500 mb-1">תיאור</label>
-                <textarea
-                  value={newForm.description ?? ""}
-                  onChange={(e) => setNewForm({ ...newForm, description: e.target.value })}
-                  rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                />
-              </div>
-              <div className="lg:col-span-2">
-                <label className="block text-xs font-medium text-gray-500 mb-1">קישור להקלטה</label>
-                <input
-                  type="url"
-                  value={newForm.recording_url ?? ""}
-                  onChange={(e) => setNewForm({ ...newForm, recording_url: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                  dir="ltr"
-                  placeholder="https://..."
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">קישור למצגת</label>
-                <input
-                  type="url"
-                  value={newForm.presentation_url ?? ""}
-                  onChange={(e) => setNewForm({ ...newForm, presentation_url: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                  dir="ltr"
-                  placeholder="https://..."
-                />
-              </div>
-            </div>
-            <div className="flex items-center gap-2 justify-end">
-              <button
-                onClick={() => { setShowNew(false); setNewForm({ location: "זום" }); setError(""); }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 transition-colors"
-              >
-                <X className="size-4" />
-                ביטול
-              </button>
-              <button
-                onClick={handleCreate}
-                disabled={loading}
-                className="inline-flex items-center gap-1 px-4 py-1.5 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-ink-deep disabled:opacity-50 transition-colors"
-              >
-                <Check className="size-4" />
-                צור הרצאה
-              </button>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="mb-10 rounded-2xl bg-well p-5 md:p-6">
+          <h2 className="mb-5 text-lg font-semibold text-foreground">הרצאה חדשה</h2>
+          <LectureFields
+            idPrefix="new-lecture"
+            form={newForm}
+            onChange={setNewForm}
+            cohorts={cohorts}
+            required
+            locationFallback="זום"
+          />
+          <div className="mt-6 flex items-center justify-end gap-2">
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setShowNew(false);
+                setNewForm({ location: "זום" });
+                setError("");
+              }}
+            >
+              ביטול
+            </Button>
+            <Button onClick={handleCreate} loading={loading}>
+              צור הרצאה
+            </Button>
+          </div>
+        </div>
       )}
 
-      <div className="space-y-6">
-        {visibleLectures.length === 0 && lectures.length > 0 && (
-          <p className="text-center text-sm text-gray-400 py-6">
-            אין הרצאות במחזור שנבחר
-          </p>
-        )}
+      {initialLoading ? (
+        <RowsSkeleton rows={7} />
+      ) : lectures.length === 0 ? (
+        <EmptyState
+          icon={Mic2}
+          title="עדיין אין הרצאות"
+          description="הוסיפו את ההרצאה הראשונה כדי שתופיע ליזמים בלוח התוכנית."
+          action={
+            !showNew && (
+              <Button onClick={() => setShowNew(true)}>
+                <Plus />
+                הרצאה חדשה
+              </Button>
+            )
+          }
+        />
+      ) : visibleLectures.length === 0 ? (
+        <EmptyState
+          title="אין הרצאות במחזור שנבחר"
+          description="בחרו מחזור אחר או הוסיפו הרצאה חדשה למחזור הזה."
+        />
+      ) : (
+        <div>
         {groupedLectures.map((group) => (
-          <div key={group.key} className="space-y-3">
-            {showGroupHeaders && (
-              <div className="flex items-center gap-2 border-b border-gray-100 pb-2">
-                <span className="text-sm font-semibold text-ink">
+          <Section
+            key={group.key}
+            title={
+              showGroupHeaders ? (
+                <span className="flex flex-wrap items-center gap-2">
                   {group.title}
+                  {group.isActive && <Badge variant="success">פעיל</Badge>}
+                  <span className="tabular text-sm font-normal text-muted-foreground">
+                    {group.lectures.length} הרצאות
+                  </span>
                 </span>
-                {group.isActive && (
-                  <Badge className="bg-brand/10 text-brand-ink border-0 text-[10px]">
-                    פעיל
-                  </Badge>
-                )}
-                <span className="text-xs text-gray-400">
-                  {group.lectures.length} הרצאות
-                </span>
-              </div>
-            )}
-            {group.lectures.map((l) =>
-          editingId === l.id ? (
-            <Card key={l.id} className="ring-2 ring-brand/30">
-              <CardContent className="pt-0 space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-gray-500 mb-1">
-                      מחזור
-                    </label>
-                    <select
-                      value={editForm.cohort_id ?? ""}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, cohort_id: e.target.value })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                    >
-                      <option value="">בחרו מחזור</option>
-                      {cohorts.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                          {c.is_active ? " · פעיל" : ""}
-                        </option>
-                      ))}
-                    </select>
+              ) : undefined
+            }
+          >
+            <Rows>
+              {group.lectures.map((l) =>
+                editingId === l.id ? (
+                  <div key={l.id} className="py-4">
+                    <div className="rounded-2xl bg-well p-5 md:p-6">
+                      <LectureFields
+                        idPrefix={`edit-lecture-${l.id}`}
+                        form={editForm}
+                        onChange={setEditForm}
+                        cohorts={cohorts}
+                        locationFallback="zoom"
+                      />
+                      <div className="mt-6">
+                        <p className="mb-2 text-sm font-medium text-foreground">
+                          חומרים נוספים (קבצים וקישורים)
+                        </p>
+                        <LectureResourcesSection lectureId={l.id} editable />
+                      </div>
+                      <div className="mt-6 flex items-center justify-end gap-2">
+                        <Button variant="ghost" onClick={cancelEdit}>
+                          ביטול
+                        </Button>
+                        <Button onClick={() => saveEdit(l.id)} loading={loading}>
+                          שמירת שינויים
+                        </Button>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-500 mb-1">
-                      מספר
-                    </label>
-                    <input
-                      type="number"
-                      value={editForm.lecture_number ?? ""}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, lecture_number: Number(e.target.value) || null })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                      dir="ltr"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-500 mb-1">
-                      שם ההרצאה
-                    </label>
-                    <input
-                      type="text"
-                      value={editForm.title ?? ""}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, title: e.target.value })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-500 mb-1">
-                      תאריך
-                    </label>
-                    <input
-                      type="date"
-                      value={editForm.scheduled_date ?? ""}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, scheduled_date: e.target.value })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                      dir="ltr"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-500 mb-1">
-                      שעת התחלה
-                    </label>
-                    <input
-                      type="time"
-                      value={editForm.start_time ?? ""}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, start_time: e.target.value })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                      dir="ltr"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-500 mb-1">
-                      שעת סיום
-                    </label>
-                    <input
-                      type="time"
-                      value={editForm.end_time ?? ""}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, end_time: e.target.value })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                      dir="ltr"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-500 mb-1">
-                      מיקום
-                    </label>
-                    <select
-                      value={editForm.location ?? "zoom"}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, location: e.target.value })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                    >
-                      <option value="זום">זום</option>
-                      <option value="פרונטלי">פרונטלי</option>
-                      <option value="PWC">PWC</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-500 mb-1">
-                      מרצה
-                    </label>
-                    <input
-                      type="text"
-                      value={editForm.lecturer ?? ""}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, lecturer: e.target.value })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                    />
-                  </div>
-                  <div className="sm:col-span-2 lg:col-span-3">
-                    <label className="block text-xs font-medium text-gray-500 mb-1">
-                      תיאור
-                    </label>
-                    <textarea
-                      value={editForm.description ?? ""}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, description: e.target.value })
-                      }
-                      rows={2}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                    />
-                  </div>
-                  <div className="lg:col-span-2">
-                    <label className="block text-xs font-medium text-gray-500 mb-1">
-                      קישור להקלטה
-                    </label>
-                    <input
-                      type="url"
-                      value={editForm.recording_url ?? ""}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, recording_url: e.target.value })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                      dir="ltr"
-                      placeholder="https://..."
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-500 mb-1">
-                      קישור למצגת
-                    </label>
-                    <input
-                      type="url"
-                      value={editForm.presentation_url ?? ""}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, presentation_url: e.target.value })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                      dir="ltr"
-                      placeholder="https://..."
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-2">
-                    חומרים נוספים (קבצים וקישורים)
-                  </label>
-                  <LectureResourcesSection lectureId={l.id} editable />
-                </div>
-                <div className="flex items-center gap-2 justify-end">
-                  <button
-                    onClick={cancelEdit}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 transition-colors"
-                  >
-                    <X className="size-4" />
-                    ביטול
-                  </button>
-                  <button
-                    onClick={() => saveEdit(l.id)}
-                    disabled={loading}
-                    className="inline-flex items-center gap-1 px-4 py-1.5 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-ink-deep disabled:opacity-50 transition-colors"
-                  >
-                    <Check className="size-4" />
-                    שמור
-                  </button>
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <Card key={l.id}>
-              <CardContent className="flex items-start gap-4 pt-0">
-                {/* Number badge */}
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-white text-sm font-bold">
-                  {l.lecture_number || "#"}
-                </div>
-
-                {/* Details */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium text-ink">{l.title}</p>
-                    {l.cohort?.name && (
-                      <Badge variant="secondary" className="text-[10px]">
-                        {l.cohort.name}
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 mt-1">
-                    <span className="text-xs text-gray-500">
-                      {formatDate(l.scheduled_date)}
+                ) : (
+                  <div key={l.id} className="flex items-start gap-4 py-3.5">
+                    <span className="tabular w-8 shrink-0 pt-0.5 text-center font-display text-xl leading-none font-bold text-foreground">
+                      {l.lecture_number || "#"}
                     </span>
-                    {l.start_time && l.end_time && (
-                      <span className="text-xs text-gray-400" dir="ltr">
-                        {l.start_time.slice(0, 5)} - {l.end_time.slice(0, 5)}
-                      </span>
-                    )}
-                    {l.lecturer && (
-                      <span className="text-xs text-gray-400">
-                        {l.lecturer}
-                      </span>
-                    )}
-                    {l.location && (
-                      <Badge variant="secondary" className="text-[10px] gap-1">
-                        {l.location === "זום" ? (
-                          <VideoIcon className="size-3" />
-                        ) : (
-                          <MapPin className="size-3" />
+
+                    <div className="min-w-0 flex-1">
+                      <p className="flex flex-wrap items-center gap-2 font-medium text-foreground">
+                        {l.title}
+                        {l.cohort?.name && (
+                          <Badge variant="secondary">{l.cohort.name}</Badge>
                         )}
-                        {l.location}
-                      </Badge>
-                    )}
-                  </div>
-                  {l.description && (
-                    <p className="text-xs text-gray-400 mt-1 whitespace-pre-line line-clamp-2">
-                      {l.description}
-                    </p>
-                  )}
-                  {(l.recording_url || l.presentation_url) && (
-                    <div className="flex flex-wrap items-center gap-2 mt-2">
-                      {l.recording_url && (
-                        <a
-                          href={l.recording_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-brand-ink hover:underline"
-                        >
-                          <VideoIcon className="size-3" />
-                          הקלטה
-                          <ExternalLink className="size-3" />
-                        </a>
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                        <span className="tabular">{formatDate(l.scheduled_date)}</span>
+                        {l.start_time && l.end_time && (
+                          <span className="tabular" dir="ltr">
+                            {l.start_time.slice(0, 5)} - {l.end_time.slice(0, 5)}
+                          </span>
+                        )}
+                        {l.lecturer && <span>{l.lecturer}</span>}
+                        {l.location && (
+                          <span className="inline-flex items-center gap-1">
+                            {l.location === "זום" ? (
+                              <VideoIcon className="size-3.5" />
+                            ) : (
+                              <MapPin className="size-3.5" />
+                            )}
+                            {l.location}
+                          </span>
+                        )}
+                      </div>
+                      {l.description && (
+                        <p className="mt-1 line-clamp-2 max-w-prose text-sm whitespace-pre-line text-muted-foreground">
+                          {l.description}
+                        </p>
                       )}
-                      {l.presentation_url && (
-                        <a
-                          href={l.presentation_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-brand-ink hover:underline"
-                        >
-                          <FileText className="size-3" />
-                          מצגת
-                          <ExternalLink className="size-3" />
-                        </a>
+                      {(l.recording_url || l.presentation_url) && (
+                        <div className="mt-2 flex flex-wrap items-center gap-4">
+                          {l.recording_url && (
+                            <a
+                              href={l.recording_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline"
+                            >
+                              <VideoIcon className="size-3.5" />
+                              הקלטה
+                              <ExternalLink className="size-3" />
+                            </a>
+                          )}
+                          {l.presentation_url && (
+                            <a
+                              href={l.presentation_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline"
+                            >
+                              <FileText className="size-3.5" />
+                              מצגת
+                              <ExternalLink className="size-3" />
+                            </a>
+                          )}
+                        </div>
                       )}
                     </div>
-                  )}
-                </div>
 
-                {/* Actions */}
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    onClick={() => startEdit(l)}
-                    className="p-2 text-gray-400 hover:text-ink transition-colors rounded-lg hover:bg-gray-100"
-                  >
-                    <Pencil className="size-4" />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(l.id, l.title)}
-                    className="p-2 text-gray-400 hover:text-red-600 transition-colors rounded-lg hover:bg-red-50"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </div>
-              </CardContent>
-            </Card>
-          )
-        )}
-          </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => startEdit(l)}
+                        title="עריכה"
+                        aria-label={`עריכת ${l.title}`}
+                        className="text-muted-foreground"
+                      >
+                        <Pencil />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => handleDelete(l.id, l.title)}
+                        title="מחיקה"
+                        aria-label={`מחיקת ${l.title}`}
+                        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
+                  </div>
+                )
+              )}
+            </Rows>
+          </Section>
         ))}
-      </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 }

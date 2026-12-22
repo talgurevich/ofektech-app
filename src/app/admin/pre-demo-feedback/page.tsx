@@ -1,6 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { Card, CardContent } from "@/components/ui/card";
-import { Copy } from "lucide-react";
+import { EmptyState, PageHeader } from "@/components/ui/page";
 import {
   PreDemoFeedbackVentureCard,
   type PreDemoFeedbackRow,
@@ -51,32 +50,29 @@ export default async function AdminPreDemoFeedbackPage({
   const publicUrl = "/pre-demo";
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold text-ink">משוב פרה-דמו</h1>
-          <p className="text-sm text-gray-600 mt-1">
-            משובים שנאספו דרך הקישור הפתוח ({rows.length} סה"כ)
-          </p>
-        </div>
-        <AdminCohortFilter cohorts={filter.cohorts} selected={filter.selected} />
-        <Card className="min-w-0">
-          <CardContent className="py-3 px-4 flex items-center gap-3">
-            <span className="text-xs text-gray-500 whitespace-nowrap">
-              קישור פתוח:
-            </span>
-            <code className="text-xs bg-gray-100 rounded px-2 py-1 truncate">
-              {publicUrl}
-            </code>
-            <Copy className="size-4 text-gray-400" />
-          </CardContent>
-        </Card>
-      </div>
+    <>
+      <PageHeader
+        title="משוב פרה-דמו"
+        description={`משובים שנאספו דרך הקישור הפתוח (${rows.length} סה"כ)`}
+        actions={
+          <AdminCohortFilter cohorts={filter.cohorts} selected={filter.selected} />
+        }
+      >
+        <p className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <span className="whitespace-nowrap">קישור פתוח:</span>
+          <code dir="ltr" className="truncate rounded-full bg-well px-3 py-1 text-xs text-foreground">
+            {publicUrl}
+          </code>
+        </p>
+      </PageHeader>
 
       {ventureList.length === 0 ? (
-        <p className="text-gray-500 text-sm">אין מיזמים במחזור שנבחר.</p>
+        <EmptyState
+          title="אין מיזמים במחזור שנבחר"
+          description="בחרו מחזור אחר כדי לראות את המשובים שלו."
+        />
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-10">
           {ventureList.map((v) => (
             <PreDemoFeedbackVentureCard
               key={v.id}
@@ -86,6 +82,6 @@ export default async function AdminPreDemoFeedbackPage({
           ))}
         </div>
       )}
-    </div>
+    </>
   );
 }

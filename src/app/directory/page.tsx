@@ -2,22 +2,10 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ProfileAvatar } from "@/components/profile-avatar";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  ArrowRight,
-  Briefcase,
-  GraduationCap,
-  Linkedin,
-  Mail,
-  Phone,
-  Users,
-} from "lucide-react";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { Page, PageHeader, Section, Rows, Row, EmptyState } from "@/components/ui/page";
+import { Linkedin, Mail, Phone, Users } from "lucide-react";
 
 type Role = "candidate" | "mentor" | "admin" | "visitor";
 
@@ -60,17 +48,19 @@ function roleLabel(role: Role | null): string {
   }
 }
 
-function roleBadgeClass(role: Role | null): string {
+function roleBadgeVariant(
+  role: Role | null
+): "ink" | "warning" | "secondary" | "success" {
   switch (role) {
     case "mentor":
-      return "bg-ink/10 text-ink";
+      return "ink";
     case "admin":
-      return "bg-amber-100 text-amber-700";
+      return "warning";
     case "visitor":
-      return "bg-gray-100 text-gray-500";
+      return "secondary";
     case "candidate":
     default:
-      return "bg-brand/10 text-brand-ink";
+      return "success";
   }
 }
 
@@ -153,85 +143,59 @@ export default async function DirectoryPage() {
   const showCohortHeadings = candidatesByCohort.size > 1;
 
   return (
-    <main className="max-w-3xl mx-auto p-4 md:p-8 space-y-6">
-      <div>
-        <Link
-          href="/profile"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink transition-colors"
-        >
-          <ArrowRight className="size-4" />
-          חזרה לפרופיל
-        </Link>
-      </div>
-
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-ink">
-            <Users className="size-6" />
-            אנשי המחזור
-          </h1>
-          <p className="mt-1 text-sm text-gray-500">
-            רשימת חברי המחזור ופרטי קשר
-          </p>
-        </div>
-        <Badge variant="secondary" className="text-sm">
-          {totalCount}
-        </Badge>
-      </div>
+    <Page width="wide">
+      <PageHeader
+        title="אנשי המחזור"
+        description={`רשימת חברי המחזור ופרטי קשר, ${totalCount} אנשים`}
+        back={{ href: "/profile", label: "חזרה לפרופיל" }}
+      />
 
       {totalCount === 0 && (
-        <Card>
-          <CardContent className="pt-0 text-sm text-gray-500">
-            עדיין אין חברים אחרים במחזור שלך.
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={Users}
+          title="עדיין אין חברים אחרים במחזור שלך"
+          description="כשיצטרפו יזמים ומנטורים נוספים, פרטי הקשר שלהם יופיעו כאן."
+        />
       )}
 
       {candidates.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex items-center gap-2">
-            <GraduationCap className="size-5 text-brand-ink" />
-            <h2 className="text-lg font-semibold text-ink">יזמים</h2>
-            <Badge variant="secondary">{candidates.length}</Badge>
+        <Section title="יזמים" description={`${candidates.length} יזמים`}>
+          <div className="space-y-8">
+            {Array.from(candidatesByCohort.entries()).map(([cohortName, members]) => (
+              <div key={cohortName}>
+                {showCohortHeadings && (
+                  <h3 className="mb-2 text-sm font-semibold text-muted-foreground">
+                    {cohortName}
+                  </h3>
+                )}
+                <Rows>
+                  {members.map((m) => (
+                    <MemberRow key={m.id} member={m} tone="green" />
+                  ))}
+                </Rows>
+              </div>
+            ))}
           </div>
-
-          {Array.from(candidatesByCohort.entries()).map(([cohortName, members]) => (
-            <div key={cohortName} className="space-y-2">
-              {showCohortHeadings && (
-                <h3 className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                  {cohortName}
-                </h3>
-              )}
-              {members.map((m) => (
-                <MemberCard key={m.id} member={m} tone="green" />
-              ))}
-            </div>
-          ))}
-        </section>
+        </Section>
       )}
 
       {mentors.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex items-center gap-2">
-            <Briefcase className="size-5 text-ink" />
-            <h2 className="text-lg font-semibold text-ink">מנטורים</h2>
-            <Badge variant="secondary">{mentors.length}</Badge>
-          </div>
-          <p className="text-xs text-gray-500">
-            כל המנטורים בתוכנית, מתוך הפרופילים שלהם.
-          </p>
-          <div className="space-y-2">
+        <Section
+          title="מנטורים"
+          description={`${mentors.length} מנטורים. כל המנטורים בתוכנית, מתוך הפרופילים שלהם.`}
+        >
+          <Rows>
             {mentors.map((m) => (
-              <MemberCard key={m.id} member={m} tone="navy" />
+              <MemberRow key={m.id} member={m} tone="navy" />
             ))}
-          </div>
-        </section>
+          </Rows>
+        </Section>
       )}
-    </main>
+    </Page>
   );
 }
 
-function MemberCard({
+function MemberRow({
   member,
   tone,
 }: {
@@ -244,7 +208,7 @@ function MemberCard({
     member.role === "mentor"
       ? [member.company, member.expertise].filter(Boolean).join(" · ")
       : venture
-        ? `${venture.name}${member.venture_role ? ` — ${member.venture_role}` : ""}`
+        ? `${venture.name}${member.venture_role ? ` · ${member.venture_role}` : ""}`
         : "";
   const blurb =
     member.role === "mentor"
@@ -260,80 +224,81 @@ function MemberCard({
       : `https://${member.linkedin_url}`
     : null;
 
-  return (
-    <Card>
-      <CardContent className="pt-0">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <Link
-            href={`/profile/${member.id}`}
-            className="flex items-center gap-3 group"
-          >
-            <ProfileAvatar
-              fullName={member.full_name}
-              email={member.email}
-              avatarUrl={member.avatar_url}
-              size={40}
-              tone={tone}
-            />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <p className="text-sm font-semibold text-ink group-hover:underline">
-                  {fullName}
-                </p>
-                {member.role && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${roleBadgeClass(member.role)}`}
-                  >
-                    {roleLabel(member.role)}
-                  </span>
-                )}
-              </div>
-              {subtitle && (
-                <p className="mt-0.5 text-xs text-gray-500 truncate">
-                  {subtitle}
-                </p>
-              )}
-              {blurb && (
-                <p className="mt-1 text-xs text-gray-600 leading-relaxed line-clamp-2">
-                  {blurb}
-                </p>
-              )}
-            </div>
-          </Link>
+  const contactClass = buttonVariants({ variant: "ghost", size: "icon-sm" });
 
-          <div className="flex items-center gap-1 sm:gap-2 self-start sm:self-auto">
-            {member.email && (
-              <a
-                href={`mailto:${member.email}`}
-                title={member.email}
-                className="inline-flex items-center justify-center size-9 rounded-lg text-gray-500 hover:text-brand-ink hover:bg-brand/10 transition-colors"
-              >
-                <Mail className="size-4" />
-              </a>
-            )}
-            {phoneHref && (
-              <a
-                href={phoneHref}
-                title={member.phone ?? ""}
-                className="inline-flex items-center justify-center size-9 rounded-lg text-gray-500 hover:text-brand-ink hover:bg-brand/10 transition-colors"
-              >
-                <Phone className="size-4" />
-              </a>
-            )}
-            {linkedinHref && (
-              <a
-                href={linkedinHref}
-                target="_blank"
-                rel="noreferrer"
-                title="LinkedIn"
-                className="inline-flex items-center justify-center size-9 rounded-lg text-gray-500 hover:text-brand-ink hover:bg-brand/10 transition-colors"
-              >
-                <Linkedin className="size-4" />
-              </a>
+  return (
+    <Row className="flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-4">
+      <Link
+        href={`/profile/${member.id}`}
+        className="group flex min-w-0 flex-1 items-center gap-3"
+      >
+        <ProfileAvatar
+          fullName={member.full_name}
+          email={member.email}
+          avatarUrl={member.avatar_url}
+          size={40}
+          tone={tone}
+        />
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-semibold text-foreground group-hover:underline">
+              {fullName}
+            </p>
+            {member.role && (
+              <Badge variant={roleBadgeVariant(member.role)}>
+                {roleLabel(member.role)}
+              </Badge>
             )}
           </div>
+          {subtitle && (
+            <p className="mt-0.5 truncate text-sm text-muted-foreground">
+              {subtitle}
+            </p>
+          )}
+          {blurb && (
+            <p className="mt-1 line-clamp-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
+              {blurb}
+            </p>
+          )}
         </div>
-      </CardContent>
-    </Card>
+      </Link>
+
+      {(member.email || phoneHref || linkedinHref) && (
+        <div className="flex shrink-0 items-center gap-1 ps-[3.25rem] sm:ps-0">
+          {member.email && (
+            <a
+              href={`mailto:${member.email}`}
+              title={member.email}
+              aria-label={`מייל אל ${fullName}`}
+              className={contactClass}
+            >
+              <Mail />
+            </a>
+          )}
+          {phoneHref && (
+            <a
+              href={phoneHref}
+              title={member.phone ?? ""}
+              aria-label={`טלפון אל ${fullName}`}
+              className={contactClass}
+            >
+              <Phone />
+            </a>
+          )}
+          {linkedinHref && (
+            <a
+              href={linkedinHref}
+              target="_blank"
+              rel="noreferrer"
+              title="LinkedIn"
+              aria-label={`LinkedIn של ${fullName}`}
+              className={contactClass}
+            >
+              <Linkedin />
+            </a>
+          )}
+        </div>
+      )}
+    </Row>
   );
 }

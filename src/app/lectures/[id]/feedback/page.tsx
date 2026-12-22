@@ -5,6 +5,14 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Lecture } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
+import Link from "next/link";
+import { toast } from "sonner";
+import { Page, PageHeader, EmptyState } from "@/components/ui/page";
+import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { FormSkeleton } from "@/components/skeletons";
 
 export default function LectureFeedbackPage() {
   const { id } = useParams<{ id: string }>();
@@ -66,6 +74,7 @@ export default function LectureFeedbackPage() {
 
     if (err) {
       setError("שגיאה בשמירה");
+      toast.error("המשוב לא נשמר. נסו שוב.");
       fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "error", description: "שגיאה בשמירת משוב הרצאה" }) });
       setLoading(false);
       return;
@@ -76,67 +85,65 @@ export default function LectureFeedbackPage() {
     // Email admin
     fetch("/api/email-notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "candidate_feedback" }) });
 
+    toast.success("המשוב נשלח, תודה");
     router.push("/");
     router.refresh();
   }
 
   if (notFound) {
     return (
-      <main className="max-w-3xl mx-auto p-4 md:p-8 w-full text-center">
-        <h1 className="text-xl font-bold text-ink mb-2">ההרצאה לא נמצאה</h1>
-        <p className="text-sm text-gray-500 mb-4">
-          ייתכן שההרצאה שייכת למחזור אחר או שהיא הוסרה.
-        </p>
-        <a href="/lectures" className="text-brand-ink hover:underline text-sm">
-          חזרה לסילבוס
-        </a>
-      </main>
+      <Page width="narrow">
+        <EmptyState
+          title="ההרצאה לא נמצאה"
+          description="ייתכן שההרצאה שייכת למחזור אחר או שהיא הוסרה."
+          action={
+            <Link href="/lectures" className={buttonVariants({ variant: "outline" })}>
+              חזרה לסילבוס
+            </Link>
+          }
+        />
+      </Page>
     );
   }
 
   if (!lecture) {
     return (
-      <main className="max-w-3xl mx-auto p-4 md:p-8 w-full">
-        <img src="/logo-icon.png" alt="טוען..." className="size-20 object-contain animate-spin" style={{ animationDuration: "2s" }} />
-      </main>
+      <Page width="narrow">
+        <FormSkeleton bare />
+      </Page>
     );
   }
 
   return (
-    <main className="max-w-3xl mx-auto p-4 md:p-8 w-full">
-      <h1 className="text-2xl font-bold mb-2">משוב על הרצאה</h1>
-      <p className="text-gray-600 mb-6">
-        {lecture.title} — {formatDate(lecture.scheduled_date)}
-      </p>
+    <Page width="narrow">
+      <PageHeader
+        title="משוב על הרצאה"
+        description={`${lecture.title}, ${formatDate(lecture.scheduled_date)}`}
+        back={{ href: "/lectures", label: "סילבוס" }}
+      />
 
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm mb-4">
-          {error}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            מה חשבת על ההרצאה?
-          </label>
-          <textarea
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="space-y-2">
+          <Label htmlFor="lecture-feedback">מה חשבת על ההרצאה?</Label>
+          <Textarea
+            id="lecture-feedback"
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={6}
             required
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            aria-invalid={error ? true : undefined}
             placeholder="שתף/י את המחשבות שלך..."
           />
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
         </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-blue-600 text-white rounded-lg px-4 py-3 font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
-        >
-          {loading ? "שומר..." : "שלח משוב"}
-        </button>
+        <Button type="submit" variant="brand" size="lg" loading={loading}>
+          שליחת משוב
+        </Button>
       </form>
-    </main>
+    </Page>
   );
 }

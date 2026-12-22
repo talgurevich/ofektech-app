@@ -3,9 +3,14 @@
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, ArrowRight, Send } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Page, PageHeader } from "@/components/ui/page";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 const STEPS = [
   { id: "venture", title: "המיזם שלך" },
@@ -31,11 +36,11 @@ const OUTCOME_OPTIONS = [
 ];
 
 const MOOD_OPTIONS = [
-  { v: "1", label: "לחוץ/ה", bg: "bg-red-100 text-red-700 ring-red-300" },
-  { v: "2", label: "קצת מתוח/ה", bg: "bg-orange-100 text-orange-700 ring-orange-300" },
-  { v: "3", label: "ניטרלי", bg: "bg-yellow-100 text-yellow-700 ring-yellow-300" },
-  { v: "4", label: "אופטימי/ת", bg: "bg-lime-100 text-lime-700 ring-lime-300" },
-  { v: "5", label: "נלהב/ת!", bg: "bg-green-100 text-green-700 ring-green-300" },
+  { v: "1", label: "לחוץ/ה" },
+  { v: "2", label: "קצת מתוח/ה" },
+  { v: "3", label: "ניטרלי" },
+  { v: "4", label: "אופטימי/ת" },
+  { v: "5", label: "נלהב/ת" },
 ];
 
 export default function OpeningCheckinPage() {
@@ -109,6 +114,7 @@ export default function OpeningCheckinPage() {
 
     if (err) {
       setError("שגיאה בשמירה. נסה שוב.");
+      toast.error("שמירת הצ׳ק-אין נכשלה");
       fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "error", description: "שגיאה בשמירת שאלון פתיחה" }) });
       setLoading(false);
       return;
@@ -116,6 +122,7 @@ export default function OpeningCheckinPage() {
 
     fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "checkin", description: "שאלון פתיחה הוגש" }) });
 
+    toast.success("הצ׳ק-אין נשלח");
     router.push("/");
     router.refresh();
   }
@@ -123,229 +130,209 @@ export default function OpeningCheckinPage() {
   const isLast = step === STEPS.length - 1;
 
   return (
-    <main className="max-w-xl mx-auto p-4 md:p-8 w-full">
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-ink">צ׳ק-אין פתיחה</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          {STEPS[step].title} — שלב {step + 1} מתוך {STEPS.length}
-        </p>
-      </div>
-
-      {/* Progress bar */}
-      <div className="flex gap-1.5 mb-8">
-        {STEPS.map((s, i) => (
-          <button
-            key={s.id}
-            onClick={() => setStep(i)}
-            className={`h-1.5 flex-1 rounded-full transition-all ${
-              i <= step ? "bg-brand" : "bg-gray-200"
-            }`}
-          />
-        ))}
-      </div>
+    <Page width="narrow">
+      <PageHeader
+        title="צ׳ק-אין פתיחה"
+        description={`${STEPS[step].title}, שלב ${step + 1} מתוך ${STEPS.length}`}
+      >
+        <div className="flex gap-1.5">
+          {STEPS.map((s, i) => (
+            <button
+              key={s.id}
+              onClick={() => setStep(i)}
+              aria-label={s.title}
+              className={cn(
+                "h-1.5 flex-1 rounded-full transition-colors",
+                i <= step ? "bg-brand" : "bg-muted"
+              )}
+            />
+          ))}
+        </div>
+      </PageHeader>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm mb-4">
+        <p
+          role="alert"
+          className="mb-6 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
           {error}
+        </p>
+      )}
+
+      {/* Step 0: Venture */}
+      {step === 0 && (
+        <div className="space-y-6">
+          <h2 className="text-lg font-semibold text-foreground">
+            ספרו לנו על המיזם שלכם
+          </h2>
+          <div className="space-y-2">
+            <Label htmlFor="venture_name">מה שם המיזם / הרעיון שלך?</Label>
+            <Input
+              id="venture_name"
+              type="text"
+              value={formData.venture_name}
+              onChange={(e) => updateField("venture_name", e.target.value)}
+              placeholder="שם המיזם או תיאור קצר של הרעיון"
+            />
+          </div>
+          <fieldset>
+            <legend className="mb-2.5 text-sm font-medium text-foreground">
+              באיזה שלב המיזם נמצא?
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {STAGE_OPTIONS.map((opt) => (
+                <Choice
+                  key={opt.value}
+                  selected={formData.venture_stage === opt.value}
+                  onClick={() => updateField("venture_stage", opt.value)}
+                >
+                  {opt.label}
+                </Choice>
+              ))}
+            </div>
+          </fieldset>
         </div>
       )}
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={step}
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -30 }}
-          transition={{ duration: 0.2 }}
-        >
-          {/* Step 0: Venture */}
-          {step === 0 && (
-            <Card>
-              <CardContent className="pt-0 space-y-5">
-                <p className="text-lg font-semibold text-ink">
-                  ספרו לנו על המיזם שלכם
-                </p>
-                <div>
-                  <label className="block text-sm text-gray-600 mb-2">
-                    מה שם המיזם / הרעיון שלך?
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.venture_name}
-                    onChange={(e) => updateField("venture_name", e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
-                    placeholder="שם המיזם או תיאור קצר של הרעיון"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm text-gray-600 mb-3">
-                    באיזה שלב המיזם נמצא?
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {STAGE_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => updateField("venture_stage", opt.value)}
-                        className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                          formData.venture_stage === opt.value
-                            ? "bg-brand/15 text-brand-ink ring-2 ring-brand/30"
-                            : "bg-gray-50 text-gray-500 hover:bg-gray-100"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+      {/* Step 1: Expectations */}
+      {step === 1 && (
+        <div className="space-y-6">
+          <h2 className="text-lg font-semibold text-foreground">ציפיות ויעדים</h2>
+          <div className="space-y-2">
+            <Label htmlFor="expectations">מה הציפיות שלך מהתוכנית?</Label>
+            <Textarea
+              id="expectations"
+              value={formData.expectations}
+              onChange={(e) => updateField("expectations", e.target.value)}
+              rows={3}
+              placeholder="מה את/ה מצפה לקבל מהתוכנית?"
+            />
+          </div>
+          <fieldset>
+            <legend className="mb-2.5 text-sm font-medium text-foreground">
+              מה הדבר הכי חשוב שתרצה/י לצאת איתו? (בחירה מרובה)
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {OUTCOME_OPTIONS.map((opt) => (
+                <Choice
+                  key={opt.value}
+                  selected={formData.most_important_outcome.includes(opt.value)}
+                  onClick={() => toggleOutcome(opt.value)}
+                >
+                  {opt.label}
+                </Choice>
+              ))}
+            </div>
+          </fieldset>
+          <div className="space-y-2">
+            <Label htmlFor="main_goal_3m">
+              מה היעד המרכזי שלך ל-3 החודשים הקרובים?
+            </Label>
+            <Textarea
+              id="main_goal_3m"
+              value={formData.main_goal_3m}
+              onChange={(e) => updateField("main_goal_3m", e.target.value)}
+              rows={2}
+              placeholder="מה תרצה/י להשיג עד סוף התוכנית?"
+            />
+          </div>
+        </div>
+      )}
 
-          {/* Step 1: Expectations */}
-          {step === 1 && (
-            <Card>
-              <CardContent className="pt-0 space-y-5">
-                <p className="text-lg font-semibold text-ink">
-                  ציפיות ויעדים
-                </p>
-                <div>
-                  <label className="block text-sm text-gray-600 mb-2">
-                    מה הציפיות שלך מהתוכנית?
-                  </label>
-                  <textarea
-                    value={formData.expectations}
-                    onChange={(e) => updateField("expectations", e.target.value)}
-                    rows={3}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
-                    placeholder="מה את/ה מצפה לקבל מהתוכנית?"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm text-gray-600 mb-3">
-                    מה הדבר הכי חשוב שתרצה/י לצאת איתו? (בחירה מרובה)
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {OUTCOME_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => toggleOutcome(opt.value)}
-                        className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                          formData.most_important_outcome.includes(opt.value)
-                            ? "bg-brand/15 text-brand-ink ring-2 ring-brand/30"
-                            : "bg-gray-50 text-gray-500 hover:bg-gray-100"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm text-gray-600 mb-2">
-                    מה היעד המרכזי שלך ל-3 החודשים הקרובים?
-                  </label>
-                  <textarea
-                    value={formData.main_goal_3m}
-                    onChange={(e) => updateField("main_goal_3m", e.target.value)}
-                    rows={2}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
-                    placeholder="מה תרצה/י להשיג עד סוף התוכנית?"
-                  />
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Step 2: Mood */}
-          {step === 2 && (
-            <Card>
-              <CardContent className="pt-0 space-y-5">
-                <p className="text-lg font-semibold text-ink">
-                  איך את/ה מרגיש/ה?
-                </p>
-                <div>
-                  <label className="block text-sm text-gray-600 mb-3">
-                    איך את/ה מרגיש/ה לקראת תחילת התוכנית?
-                  </label>
-                  <div className="flex justify-between gap-2">
-                    {MOOD_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.v}
-                        type="button"
-                        onClick={() => updateField("mood", opt.v)}
-                        className={`flex-1 py-3 rounded-xl text-sm font-medium transition-all ${
-                          formData.mood === opt.v
-                            ? `${opt.bg} ring-2`
-                            : "bg-gray-50 text-gray-500 hover:bg-gray-100"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm text-gray-600 mb-2">
-                    יש משהו שמדאיג אותך? (אופציונלי)
-                  </label>
-                  <textarea
-                    value={formData.concerns}
-                    onChange={(e) => updateField("concerns", e.target.value)}
-                    rows={2}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
-                    placeholder="חששות, שאלות, אי-ודאויות..."
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm text-gray-600 mb-2">
-                    מה תרצה/י שהצוות ידע עליך? (אופציונלי)
-                  </label>
-                  <textarea
-                    value={formData.team_notes}
-                    onChange={(e) => updateField("team_notes", e.target.value)}
-                    rows={2}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
-                    placeholder="משהו שחשוב לך שנדע..."
-                  />
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </motion.div>
-      </AnimatePresence>
+      {/* Step 2: Mood */}
+      {step === 2 && (
+        <div className="space-y-6">
+          <h2 className="text-lg font-semibold text-foreground">
+            איך את/ה מרגיש/ה?
+          </h2>
+          <fieldset>
+            <legend className="mb-2.5 text-sm font-medium text-foreground">
+              איך את/ה מרגיש/ה לקראת תחילת התוכנית?
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {MOOD_OPTIONS.map((opt) => (
+                <Choice
+                  key={opt.v}
+                  selected={formData.mood === opt.v}
+                  onClick={() => updateField("mood", opt.v)}
+                >
+                  {opt.label}
+                </Choice>
+              ))}
+            </div>
+          </fieldset>
+          <div className="space-y-2">
+            <Label htmlFor="concerns">יש משהו שמדאיג אותך? (אופציונלי)</Label>
+            <Textarea
+              id="concerns"
+              value={formData.concerns}
+              onChange={(e) => updateField("concerns", e.target.value)}
+              rows={2}
+              placeholder="חששות, שאלות, אי-ודאויות..."
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="team_notes">
+              מה תרצה/י שהצוות ידע עליך? (אופציונלי)
+            </Label>
+            <Textarea
+              id="team_notes"
+              value={formData.team_notes}
+              onChange={(e) => updateField("team_notes", e.target.value)}
+              rows={2}
+              placeholder="משהו שחשוב לך שנדע..."
+            />
+          </div>
+        </div>
+      )}
 
       {/* Navigation */}
-      <div className="flex items-center justify-between mt-6">
-        <button
-          onClick={() => step > 0 ? setStep(step - 1) : router.push("/")}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition-all"
+      <div className="mt-10 flex items-center justify-between gap-3">
+        <Button
+          variant="ghost"
+          onClick={() => (step > 0 ? setStep(step - 1) : router.push("/"))}
         >
-          <ArrowRight className="size-4" />
+          <ArrowRight />
           {step === 0 ? "חזרה" : "הקודם"}
-        </button>
+        </Button>
 
         {isLast ? (
-          <button
-            onClick={handleSubmit}
-            disabled={loading}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground bg-primary hover:bg-ink-deep disabled:opacity-50 transition-colors shadow-sm"
-          >
-            {loading ? "שומר..." : "שלח צ׳ק-אין"}
-            <Send className="size-4" />
-          </button>
+          <Button variant="brand" onClick={handleSubmit} loading={loading}>
+            שליחת הצ׳ק-אין
+          </Button>
         ) : (
-          <button
-            onClick={() => setStep(step + 1)}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-ink hover:bg-ink/90 transition-colors shadow-sm"
-          >
+          <Button onClick={() => setStep(step + 1)}>
             הבא
-            <ArrowLeft className="size-4" />
-          </button>
+            <ArrowLeft />
+          </Button>
         )}
       </div>
-    </main>
+    </Page>
+  );
+}
+
+function Choice({
+  selected,
+  onClick,
+  children,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={cn(
+        "inline-flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring",
+        selected
+          ? "bg-primary text-primary-foreground"
+          : "bg-well text-muted-foreground hover:bg-muted hover:text-foreground"
+      )}
+    >
+      {children}
+    </button>
   );
 }

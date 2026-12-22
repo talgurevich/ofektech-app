@@ -4,15 +4,16 @@ import { createClient } from "@/lib/supabase/client";
 import { useEffect, useState } from "react";
 import type { Cohort, Profile, Venture } from "@/lib/types";
 import { ALL_COHORTS } from "@/lib/cohort-filter";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { UserCheck, X, Users, UserPlus, AlertCircle, Briefcase } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { PageHeader, Section, Rows, EmptyState } from "@/components/ui/page";
+import { ListSkeleton } from "@/components/skeletons";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { X, Users, UserPlus, AlertCircle, Briefcase } from "lucide-react";
+
+const selectClass =
+  "h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors hover:border-ink/30 focus-visible:border-brand-strong focus-visible:ring-3 focus-visible:ring-ring/40";
 
 interface AssignmentWithJoins {
   id: string;
@@ -34,10 +35,10 @@ export default function AdminAssignmentsPage() {
   const [selectedMentor, setSelectedMentor] = useState("");
   const [selectedVenture, setSelectedVenture] = useState("");
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
+  const [initialLoading, setInitialLoading] = useState(true);
 
   useEffect(() => {
-    loadData();
+    loadData().finally(() => setInitialLoading(false));
   }, []);
 
   async function loadData() {
@@ -94,7 +95,6 @@ export default function AdminAssignmentsPage() {
     if (!selectedMentor || !selectedVenture) return;
 
     setLoading(true);
-    setMessage("");
 
     const { error } = await supabase.from("mentor_assignments").insert({
       mentor_id: selectedMentor,
@@ -103,12 +103,12 @@ export default function AdminAssignmentsPage() {
 
     if (error) {
       if (error.code === "23505") {
-        setMessage("שיבוץ זה כבר קיים");
+        toast.error("שיבוץ זה כבר קיים");
       } else {
-        setMessage(`שגיאה: ${error.message}`);
+        toast.error(`שגיאה: ${error.message}`);
       }
     } else {
-      setMessage("השיבוץ נוסף בהצלחה");
+      toast.success("השיבוץ נוסף בהצלחה");
 
       // Notify the mentor about the new venture assignment
       const venture = ventures.find((v) => v.id === selectedVenture);
@@ -142,9 +142,9 @@ export default function AdminAssignmentsPage() {
       .eq("id", id);
 
     if (error) {
-      setMessage(`שגיאה: ${error.message}`);
+      toast.error(`שגיאה: ${error.message}`);
     } else {
-      setMessage("השיבוץ הוסר");
+      toast.success("השיבוץ הוסר");
     }
 
     loadData();
@@ -182,27 +182,25 @@ export default function AdminAssignmentsPage() {
     (v) => !assignedVentureIds.has(v.id)
   );
 
+  if (initialLoading) {
+    return <ListSkeleton bare action={false} filters rows={7} />;
+  }
+
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
-            <UserCheck className="size-6" />
-            שיבוץ מנטורים
-          </h1>
-          <p className="text-sm text-gray-500 mt-1">
-            שיבוץ מיזמים למנטורים -- כל מנטור יכול לראות רק את המיזמים המשובצים אליו
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <label className="text-xs text-gray-500">מחזור:</label>
+    <>
+      <PageHeader
+        title="שיבוץ מנטורים"
+        description="שיבוץ מיזמים למנטורים. כל מנטור יכול לראות רק את המיזמים המשובצים אליו."
+      >
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          מחזור:
           <select
             value={filterCohortId}
             onChange={(e) => {
               setFilterCohortId(e.target.value);
               setSelectedVenture("");
             }}
-            className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+            className={selectClass}
           >
             {cohorts.map((c) => (
               <option key={c.id} value={c.id}>
@@ -212,174 +210,155 @@ export default function AdminAssignmentsPage() {
             ))}
             <option value={ALL_COHORTS}>כל המחזורים</option>
           </select>
-        </div>
-      </div>
+        </label>
+      </PageHeader>
 
       {/* Assign form */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base text-ink flex items-center gap-2">
-            <UserPlus className="size-4" />
-            שיבוץ חדש
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {message && (
-            <div
-              className={`px-4 py-3 rounded-lg text-sm mb-4 ${
-                message.includes("שגיאה") || message.includes("קיים")
-                  ? "bg-red-50 border border-red-200 text-red-700"
-                  : "bg-green-50 border border-green-200 text-green-700"
-              }`}
+      <Section title="שיבוץ חדש">
+        <form
+          onSubmit={handleAssign}
+          className="flex flex-wrap items-end gap-3 rounded-2xl bg-well p-4"
+        >
+          <div className="min-w-[180px] flex-1 space-y-1.5">
+            <Label htmlFor="assign-mentor">מנטור/ית</Label>
+            <select
+              id="assign-mentor"
+              value={selectedMentor}
+              onChange={(e) => setSelectedMentor(e.target.value)}
+              required
+              className={cn(selectClass, "w-full")}
             >
-              {message}
-            </div>
-          )}
-
-          <form onSubmit={handleAssign} className="flex flex-wrap gap-3 items-end">
-            <div className="flex-1 min-w-[180px]">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                מנטור/ית
-              </label>
-              <select
-                value={selectedMentor}
-                onChange={(e) => setSelectedMentor(e.target.value)}
-                required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-              >
-                <option value="">בחר מנטור/ית</option>
-                {mentors.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.full_name || m.email}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex-1 min-w-[180px]">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                מיזם
-              </label>
-              <select
-                value={selectedVenture}
-                onChange={(e) => setSelectedVenture(e.target.value)}
-                required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-              >
-                <option value="">בחר מיזם</option>
-                {visibleVentures.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.name} ({v.memberCount} חברים)
-                  </option>
-                ))}
-              </select>
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-primary text-primary-foreground px-6 py-2 rounded-lg text-sm font-medium hover:bg-ink-deep disabled:opacity-50 transition-colors"
+              <option value="">בחר מנטור/ית</option>
+              {mentors.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.full_name || m.email}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="min-w-[180px] flex-1 space-y-1.5">
+            <Label htmlFor="assign-venture">מיזם</Label>
+            <select
+              id="assign-venture"
+              value={selectedVenture}
+              onChange={(e) => setSelectedVenture(e.target.value)}
+              required
+              className={cn(selectClass, "w-full")}
             >
-              {loading ? "משבץ..." : "שבץ"}
-            </button>
-          </form>
-        </CardContent>
-      </Card>
+              <option value="">בחר מיזם</option>
+              {visibleVentures.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name} ({v.memberCount} חברים)
+                </option>
+              ))}
+            </select>
+          </div>
+          <Button type="submit" loading={loading}>
+            <UserPlus />
+            שבץ
+          </Button>
+        </form>
+      </Section>
 
-      {/* Mentor cards with assignments */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-          <Users className="size-5" />
-          מנטורים ושיבוצים
-        </h2>
-
-        {Array.from(assignmentsByMentor.values()).map(
-          ({ mentor, assignments: mentorAssignments }) => (
-            <Card key={mentor.id}>
-              <CardContent className="pt-0">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="flex size-9 items-center justify-center rounded-full bg-ink/10">
-                    <UserCheck className="size-4 text-ink" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-ink">
-                      {mentor.full_name || mentor.email}
+      {/* Mentors with assignments */}
+      <Section title="מנטורים ושיבוצים">
+        {mentors.length === 0 ? (
+          <EmptyState
+            icon={Users}
+            title="אין מנטורים במערכת"
+            description="הוסיפו מנטורים במסך ניהול המשתמשים ואז שבצו אליהם מיזמים."
+          />
+        ) : (
+          <Rows>
+            {Array.from(assignmentsByMentor.values()).map(
+              ({ mentor, assignments: mentorAssignments }) => (
+                <div
+                  key={mentor.id}
+                  className="grid gap-x-6 gap-y-2 py-3.5 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:items-center"
+                >
+                  <div className="min-w-0">
+                    <p className="flex items-baseline gap-2">
+                      <span className="truncate font-semibold text-foreground">
+                        {mentor.full_name || mentor.email}
+                      </span>
+                      <span className="tabular shrink-0 text-xs text-muted-foreground">
+                        {mentorAssignments.length} מיזמים
+                      </span>
                     </p>
-                    <p className="text-xs text-gray-500" dir="ltr">
+                    <p
+                      className="truncate text-start text-xs text-muted-foreground"
+                      dir="ltr"
+                    >
                       {mentor.email}
                     </p>
                   </div>
-                  <Badge variant="secondary" className="mr-auto text-xs">
-                    {mentorAssignments.length} מיזמים
-                  </Badge>
-                </div>
 
-                {mentorAssignments.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {mentorAssignments.map((a) => {
-                      const ventureInfo = ventures.find((v) => v.id === a.venture_id);
-                      return (
-                        <Badge
-                          key={a.id}
-                          className="bg-brand/10 text-brand-ink border-0 gap-1.5 pr-1.5 text-sm"
-                        >
-                          <Briefcase className="size-3" />
-                          {a.venture?.name || "---"}
-                          {ventureInfo && (
-                            <span className="text-brand-ink/60 text-[10px]">
-                              ({ventureInfo.memberCount})
-                            </span>
-                          )}
-                          <button
-                            onClick={() => handleRemove(a.id)}
-                            className="rounded-full p-0.5 hover:bg-brand/20 transition-colors"
+                  {mentorAssignments.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {mentorAssignments.map((a) => {
+                        const ventureInfo = ventures.find((v) => v.id === a.venture_id);
+                        return (
+                          <span
+                            key={a.id}
+                            className="inline-flex h-7 items-center gap-1.5 rounded-full bg-well ps-3 pe-1 text-sm text-foreground"
                           >
-                            <X className="size-3" />
-                          </button>
-                        </Badge>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="text-sm text-gray-400">אין מיזמים משובצים</p>
-                )}
-              </CardContent>
-            </Card>
-          )
+                            <Briefcase className="size-3 text-brand-ink" />
+                            {a.venture?.name || "---"}
+                            {ventureInfo && (
+                              <span className="tabular text-xs text-muted-foreground">
+                                ({ventureInfo.memberCount})
+                              </span>
+                            )}
+                            <button
+                              onClick={() => handleRemove(a.id)}
+                              className="cursor-pointer rounded-full p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                              aria-label={`הסרת השיבוץ של ${a.venture?.name || "המיזם"}`}
+                              title="הסרת שיבוץ"
+                            >
+                              <X className="size-3" />
+                            </button>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">אין מיזמים משובצים</p>
+                  )}
+                </div>
+              )
+            )}
+          </Rows>
         )}
-
-        {mentors.length === 0 && (
-          <p className="text-sm text-gray-400">אין מנטורים במערכת</p>
-        )}
-      </section>
+      </Section>
 
       {/* Unassigned ventures */}
       {unassignedVentures.length > 0 && (
-        <section>
-          <Separator className="mb-6" />
-          <h2 className="text-lg font-semibold text-ink flex items-center gap-2 mb-4">
-            <AlertCircle className="size-5 text-amber-500" />
-            מיזמים ללא מנטור ({unassignedVentures.length})
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <Section
+          title={
+            <span className="inline-flex items-center gap-2">
+              <AlertCircle className="size-5 text-warning-ink" />
+              מיזמים ללא מנטור
+              <span className="tabular text-sm font-normal text-muted-foreground">
+                {unassignedVentures.length}
+              </span>
+            </span>
+          }
+        >
+          <div className="grid border-t border-line sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3">
             {unassignedVentures.map((v) => (
-              <Card key={v.id} className="bg-amber-50/50">
-                <CardContent className="flex items-center gap-3 pt-0">
-                  <div className="flex size-8 items-center justify-center rounded-full bg-amber-100">
-                    <Briefcase className="size-3.5 text-amber-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-ink">
-                      {v.name}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {v.memberCount} חברים
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+              <div
+                key={v.id}
+                className="flex min-w-0 items-baseline justify-between gap-3 border-b border-line py-2.5"
+              >
+                <p className="truncate text-sm font-medium text-foreground">{v.name}</p>
+                <p className="tabular shrink-0 text-xs text-muted-foreground">
+                  {v.memberCount} חברים
+                </p>
+              </div>
             ))}
           </div>
-        </section>
+        </Section>
       )}
-    </div>
+    </>
   );
 }

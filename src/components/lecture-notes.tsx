@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Loader2, Check } from "lucide-react";
+import { Check } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface Props {
   lectureId: string;
@@ -74,8 +76,8 @@ export function LectureNotes({ lectureId }: Props) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-3">
-        <Loader2 className="size-4 animate-spin text-gray-400" />
+      <div role="status" aria-label="טוען">
+        <Skeleton className="h-28 rounded-xl" />
       </div>
     );
   }
@@ -83,8 +85,8 @@ export function LectureNotes({ lectureId }: Props) {
   if (!userId) return null;
 
   return (
-    <div className="space-y-1">
-      <textarea
+    <div className="space-y-1.5">
+      <Textarea
         value={content}
         onChange={(e) => {
           setContent(e.target.value);
@@ -92,14 +94,12 @@ export function LectureNotes({ lectureId }: Props) {
         }}
         rows={5}
         placeholder="ההערות הפרטיות שלך מההרצאה..."
-        className="w-full resize-y rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 outline-none transition-colors focus:border-brand"
+        aria-label="הערות פרטיות מההרצאה"
+        className="resize-y bg-background"
       />
-      <div className="flex items-center justify-end gap-1 h-4 text-xs">
+      <div className="flex h-4 items-center justify-end gap-1 text-xs" aria-live="polite">
         {saveState === "saving" && (
-          <>
-            <Loader2 className="size-3 animate-spin text-gray-400" />
-            <span className="text-gray-400">שומר...</span>
-          </>
+          <span className="text-muted-foreground">שומר...</span>
         )}
         {saveState === "saved" && (
           <>
@@ -108,7 +108,7 @@ export function LectureNotes({ lectureId }: Props) {
           </>
         )}
         {saveState === "error" && (
-          <span className="text-red-500">שגיאה בשמירה</span>
+          <span className="text-destructive">שגיאה בשמירה</span>
         )}
       </div>
     </div>

@@ -13,7 +13,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Loader2, Sparkles } from "lucide-react";
 
 export function VentureNamePrompt({
   currentName,
@@ -60,10 +59,7 @@ export function VentureNamePrompt({
       <DialogContent className="sm:max-w-md" showCloseButton={false}>
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <div className="flex items-center gap-2 text-ink">
-              <Sparkles className="size-5" />
-              <DialogTitle>אשרו את שם המיזם</DialogTitle>
-            </div>
+            <DialogTitle>אשרו את שם המיזם</DialogTitle>
             <DialogDescription>
               {currentName
                 ? `השם הנוכחי של המיזם הוא "${currentName}". אשרו אותו או הזינו שם חדש שיוצג בפורטל ובמשוב יום ההדגמה. ניתן לשנות בהמשך.`
@@ -83,24 +79,18 @@ export function VentureNamePrompt({
               required
             />
             {error ? (
-              <p className="text-xs text-red-600">{error}</p>
+              <p className="text-sm text-destructive">{error}</p>
             ) : null}
           </div>
 
           <DialogFooter>
             <Button
               type="submit"
-              disabled={submitting || name.trim().length < 2}
+              loading={submitting}
+              disabled={name.trim().length < 2}
               className="min-w-28"
             >
-              {submitting ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  שומר...
-                </>
-              ) : (
-                "שמור"
-              )}
+              שמירת השם
             </Button>
           </DialogFooter>
         </form>

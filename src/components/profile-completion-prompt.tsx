@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { X, UserCircle, Sparkles, AlertTriangle } from "lucide-react";
+import { X, ChevronLeft } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 const HIDDEN_PATH_PREFIXES = [
   "/login",
@@ -110,59 +111,61 @@ export function ProfileCompletionPrompt() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 md:items-center">
-      <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200">
-        <div className="flex items-start gap-3 border-b border-gray-100 p-5">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-amber-100">
-            <AlertTriangle className="size-5 text-amber-600" />
-          </div>
-          <div className="flex-1">
-            <h2 className="text-lg font-bold text-ink">הפרופיל שלך עדיין לא מלא</h2>
-            <p className="text-sm text-gray-500 mt-0.5">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="profile-completion-title"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 md:items-center"
+    >
+      <div className="w-full max-w-md animate-page-in rounded-2xl bg-background p-6 shadow-lift">
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <h2
+              id="profile-completion-title"
+              className="text-lg font-semibold text-foreground"
+            >
+              הפרופיל שלך עדיין לא מלא
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
               כדי להפיק את המרב מהפורטל, נשמח שתשלים/י את הפריטים החסרים.
             </p>
           </div>
-          <button
+          <Button
+            variant="ghost"
+            size="icon-sm"
             onClick={dismiss}
-            className="rounded-full p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
             aria-label="סגירה"
+            className="-me-2 -mt-1 text-muted-foreground"
           >
-            <X className="size-4" />
-          </button>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-5 space-y-2">
-          <p className="text-xs font-medium text-gray-500 mb-2">פריטים חסרים:</p>
-          {missing.map((item) => {
-            const isCheckin = item.href.startsWith("/checkin");
-            const Icon = isCheckin ? Sparkles : UserCircle;
-            return (
-              <Link
-                key={`${item.href}-${item.label}`}
-                href={item.href}
-                onClick={dismiss}
-                className="flex items-center gap-3 rounded-lg border border-gray-200 px-3 py-2.5 transition-colors hover:border-brand hover:bg-brand/5"
-              >
-                <Icon className="size-4 shrink-0 text-gray-500" />
-                <span className="flex-1 text-sm text-ink">{item.label}</span>
-                <span className="text-xs text-brand-ink font-semibold">השלמה ←</span>
-              </Link>
-            );
-          })}
+        <div className="rows mt-5 border-y border-line">
+          {missing.map((item) => (
+            <Link
+              key={`${item.href}-${item.label}`}
+              href={item.href}
+              onClick={dismiss}
+              className="-mx-3 flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-muted"
+            >
+              <span className="size-1.5 shrink-0 rounded-full bg-warning" />
+              <span className="min-w-0 flex-1 text-sm text-foreground">
+                {item.label}
+              </span>
+              <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-ink">
+                השלמה
+                <ChevronLeft className="size-4" />
+              </span>
+            </Link>
+          ))}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-gray-100 p-4">
-          <button
-            onClick={dismiss}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-gray-500 hover:bg-gray-100 transition-colors"
-          >
+        <div className="mt-6 flex items-center justify-end gap-2">
+          <Button variant="ghost" onClick={dismiss}>
             מאוחר יותר
-          </button>
-          <Link
-            href="/profile"
-            onClick={dismiss}
-            className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink/90 transition-colors"
-          >
+          </Button>
+          <Link href="/profile" onClick={dismiss} className={buttonVariants()}>
             לפרופיל שלי
           </Link>
         </div>

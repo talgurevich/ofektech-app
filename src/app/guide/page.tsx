@@ -3,9 +3,15 @@
 import { useEffect, useState, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Check, ChevronDown, Save, AlertCircle, Presentation, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Page, PageHeader, Rows, EmptyState } from "@/components/ui/page";
+import { ListSkeleton } from "@/components/skeletons";
+import { BookOpen, Check, ChevronDown, Presentation } from "lucide-react";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import type { GuideChapter, VentureChapterEntry } from "@/lib/types";
 import { logActivity } from "@/lib/activity";
@@ -20,11 +26,9 @@ export default function GuidePage() {
 
 function LoadingState() {
   return (
-    <main className="max-w-4xl mx-auto p-4 md:p-8">
-      <div className="flex items-center justify-center py-20">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand border-t-transparent" />
-      </div>
-    </main>
+    <Page>
+      <ListSkeleton bare rows={8} />
+    </Page>
   );
 }
 
@@ -45,25 +49,17 @@ function GenerateDeckButton({ ventureId }: { ventureId: string }) {
       a.remove();
       URL.revokeObjectURL(url);
     } catch (e) {
-      alert("שגיאה ביצירת המצגת. נסו שוב.");
+      toast.error("שגיאה ביצירת המצגת. נסו שוב.");
       console.error(e);
     } finally {
       setBusy(false);
     }
   };
   return (
-    <button
-      onClick={download}
-      disabled={busy}
-      className={`inline-flex items-center gap-2 rounded-lg border border-ink bg-ink px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-brand hover:border-brand ${busy ? "opacity-60 cursor-not-allowed" : ""}`}
-    >
-      {busy ? (
-        <Loader2 className="size-4 animate-spin" />
-      ) : (
-        <Presentation className="size-4" />
-      )}
-      <span>הפקת מצגת משקיעים</span>
-    </button>
+    <Button variant="outline" onClick={download} loading={busy}>
+      {!busy && <Presentation />}
+      הפקת מצגת משקיעים
+    </Button>
   );
 }
 
@@ -204,6 +200,8 @@ function GuidePageInner() {
 
       setSaving((prev) => ({ ...prev, [chapterId]: false }));
 
+      if (error) toast.error("שמירת הפרק נכשלה. נסו שוב.");
+
       if (!error && data) {
         const chapterTitle = chapters.find((c) => c.id === chapterId)?.title || "";
 
@@ -319,48 +317,32 @@ function GuidePageInner() {
   );
 
   if (loading) {
-    return (
-      <main className="max-w-4xl mx-auto p-4 md:p-8">
-        <div className="flex items-center justify-center py-20">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand border-t-transparent" />
-        </div>
-      </main>
-    );
+    return <LoadingState />;
   }
 
   if (noVenture) {
     return (
-      <main className="max-w-4xl mx-auto p-4 md:p-8">
-        <Card>
-          <CardContent className="py-12 text-center">
-            <AlertCircle className="size-10 mx-auto text-amber-400 mb-3" />
-            <p className="text-lg font-semibold text-ink mb-2">
-              אינך משויך/ת למיזם
-            </p>
-            <p className="text-sm text-gray-500">
-              פנה לצוות OfekTech כדי להצטרף למיזם
-            </p>
-          </CardContent>
-        </Card>
-      </main>
+      <Page>
+        <PageHeader title="חוברת מיזם" />
+        <EmptyState
+          icon={BookOpen}
+          title="אינך משויך/ת למיזם"
+          description="פנו לצוות OfekTech כדי להצטרף למיזם"
+        />
+      </Page>
     );
   }
 
   if (notAuthorized) {
     return (
-      <main className="max-w-4xl mx-auto p-4 md:p-8">
-        <Card>
-          <CardContent className="py-12 text-center">
-            <AlertCircle className="size-10 mx-auto text-amber-400 mb-3" />
-            <p className="text-lg font-semibold text-ink mb-2">
-              יש לבחור מיזם
-            </p>
-            <p className="text-sm text-gray-500">
-              גשו לפורטל המנטורים ובחרו מיזם כדי לצפות במדריך שלו
-            </p>
-          </CardContent>
-        </Card>
-      </main>
+      <Page>
+        <PageHeader title="חוברת מיזם" />
+        <EmptyState
+          icon={BookOpen}
+          title="יש לבחור מיזם"
+          description="גשו לפורטל המנטורים ובחרו מיזם כדי לצפות במדריך שלו"
+        />
+      </Page>
     );
   }
 
@@ -368,110 +350,86 @@ function GuidePageInner() {
     chapters.length > 0 ? (filledCount / chapters.length) * 100 : 0;
 
   return (
-    <main className="max-w-4xl mx-auto p-4 md:p-8">
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
-        className="space-y-6"
+    <Page>
+      <PageHeader
+        title="חוברת מיזם"
+        description={
+          readOnly
+            ? ventureName
+              ? `חוברת המיזם של ${ventureName}. תצוגה בלבד.`
+              : "תצוגה בלבד."
+            : "מדריך משותף למיזם. כל חברי המיזם רואים ועורכים את אותו התוכן."
+        }
+        actions={ventureId && <GenerateDeckButton ventureId={ventureId} />}
       >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3">
-          <div>
-          <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
-            <BookOpen className="size-6" />
-            חוברת מיזם
-          </h1>
-          {readOnly ? (
-            <>
-              <p className="text-sm text-gray-500 mt-1">
-                {ventureName ? `חוברת המיזם — ${ventureName}` : "חוברת המיזם"}
-              </p>
-              <Badge className="mt-2 bg-ink/10 text-ink border-0 text-xs">
-                תצוגה בלבד
-              </Badge>
-            </>
-          ) : (
-            <>
-              <p className="text-sm text-gray-500 mt-1">
-                מדריך משותף למיזם -- כתבו את תוכן המיזם שלכם בכל פרק
-              </p>
-              <Badge className="mt-2 bg-ink/10 text-ink border-0 text-xs">
-                כל חברי המיזם רואים ועורכים את אותו התוכן
-              </Badge>
-            </>
-          )}
-          </div>
-          {ventureId && <GenerateDeckButton ventureId={ventureId} />}
-        </div>
-
-        {/* Progress bar */}
-        <Card>
-          <CardContent className="pt-0">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-ink">
-                התקדמות
-              </span>
-              <span className="text-sm text-gray-500">
-                {filledCount} מתוך {chapters.length} פרקים הושלמו
-              </span>
-            </div>
-            <div className="h-3 w-full rounded-full bg-gray-100 overflow-hidden">
-              <motion.div
-                className="h-full rounded-full bg-brand"
-                initial={{ width: 0 }}
-                animate={{ width: `${progressPercent}%` }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
+        {chapters.length > 0 && (
+          <div className="flex items-center gap-4">
+            <div
+              className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={chapters.length}
+              aria-valuenow={filledCount}
+            >
+              <div
+                className="h-full rounded-full bg-brand transition-[width] duration-500 ease-out"
+                style={{ width: `${progressPercent}%` }}
               />
             </div>
-          </CardContent>
-        </Card>
+            <span className="tabular shrink-0 text-sm text-muted-foreground">
+              {filledCount} מתוך {chapters.length} פרקים הושלמו
+            </span>
+          </div>
+        )}
+      </PageHeader>
 
-        {/* Chapters accordion */}
-        <div className="space-y-3">
+      {chapters.length === 0 ? (
+        <EmptyState
+          icon={BookOpen}
+          title="פרקי המדריך עדיין לא נוספו למערכת"
+          description="כשצוות התוכנית יוסיף פרקים, הם יופיעו כאן."
+        />
+      ) : (
+        <Rows>
           {chapters.map((chapter) => {
             const entry = entries[chapter.id];
             const isFilled = entry && entry.content.trim().length > 0;
             const isExpanded = expandedId === chapter.id;
 
             return (
-              <Card
-                key={chapter.id}
-                className="overflow-hidden"
-              >
+              <div key={chapter.id}>
                 <button
                   onClick={() =>
                     setExpandedId(isExpanded ? null : chapter.id)
                   }
-                  className="w-full flex items-center gap-3 p-4 text-right hover:bg-gray-50/50 transition-colors"
+                  aria-expanded={isExpanded}
+                  className="-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-4 rounded-xl px-3 py-4 text-start transition-colors hover:bg-muted"
                 >
-                  <div
-                    className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors ${
-                      isFilled
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-gray-200 text-gray-500"
-                    }`}
+                  <span
+                    className={cn(
+                      "tabular w-7 shrink-0 font-display text-2xl leading-none font-bold",
+                      isFilled ? "text-foreground" : "text-gray-400"
+                    )}
                   >
                     {chapter.chapter_number}
-                  </div>
+                  </span>
 
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-ink">
-                      {chapter.title}
-                    </p>
-                  </div>
+                  <span className="min-w-0 flex-1 font-medium text-foreground">
+                    {chapter.title}
+                  </span>
 
                   {isFilled && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-medium text-brand-ink">
-                      <Check className="size-3" />
+                    <Badge variant="success">
+                      <Check />
                       הושלם
-                    </span>
+                    </Badge>
                   )}
 
                   <ChevronDown
-                    className={`size-5 text-gray-400 shrink-0 transition-transform duration-200 ${
-                      isExpanded ? "rotate-180" : ""
-                    }`}
+                    className={cn(
+                      "size-5 shrink-0 text-gray-400 transition-transform duration-200",
+                      isExpanded && "rotate-180"
+                    )}
                   />
                 </button>
 
@@ -484,44 +442,34 @@ function GuidePageInner() {
                       transition={{ duration: 0.25, ease: "easeInOut" }}
                       className="overflow-hidden"
                     >
-                      <div className="px-4 pb-4 space-y-4">
-                        <div className="rounded-lg bg-gray-50 p-4">
-                          <p className="text-sm text-gray-600 italic leading-relaxed">
-                            {chapter.content}
-                          </p>
-                        </div>
+                      <div className="space-y-5 pt-1 pb-6 sm:ps-11">
+                        <p className="max-w-prose border-s-2 border-brand ps-4 text-sm leading-relaxed text-muted-foreground">
+                          {chapter.content}
+                        </p>
 
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <label className="text-sm font-medium text-ink">
+                            <Label htmlFor={`chapter-${chapter.id}`}>
                               התוכן של המיזם
-                            </label>
-                            <div className="flex items-center gap-2 h-5">
-                              {saving[chapter.id] && (
-                                <span className="inline-flex items-center gap-1 text-xs text-gray-400">
-                                  <Save className="size-3 animate-pulse" />
-                                  שומר...
-                                </span>
-                              )}
+                            </Label>
+                            <div className="flex h-5 items-center">
                               {saved[chapter.id] && !saving[chapter.id] && (
-                                <motion.span
-                                  initial={{ opacity: 0, scale: 0.8 }}
-                                  animate={{ opacity: 1, scale: 1 }}
-                                  exit={{ opacity: 0 }}
-                                  className="inline-flex items-center gap-1 text-xs text-brand-ink"
-                                >
+                                <span className="inline-flex items-center gap-1 text-xs text-brand-ink">
                                   <Check className="size-3" />
                                   נשמר
-                                </motion.span>
+                                </span>
                               )}
                             </div>
                           </div>
                           {readOnly ? (
-                            <div className="min-h-[60px] rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-ink whitespace-pre-wrap leading-relaxed">
+                            <div
+                              id={`chapter-${chapter.id}`}
+                              className="min-h-16 rounded-2xl bg-well p-4 text-sm leading-relaxed whitespace-pre-wrap text-foreground"
+                            >
                               {entry?.content?.trim() ? (
                                 entry.content
                               ) : (
-                                <span className="text-gray-400 italic">
+                                <span className="text-muted-foreground">
                                   טרם מולא על ידי המיזם
                                 </span>
                               )}
@@ -531,9 +479,10 @@ function GuidePageInner() {
                             const savedValue = entry?.content ?? "";
                             const dirty = draftValue !== savedValue;
                             return (
-                              <div className="space-y-2">
-                                <textarea
-                                  className="w-full min-h-[140px] rounded-lg border border-gray-200 bg-white p-3 text-sm text-ink placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-colors resize-y"
+                              <div className="space-y-3">
+                                <Textarea
+                                  id={`chapter-${chapter.id}`}
+                                  className="min-h-36 resize-y"
                                   placeholder="כתבו כאן את התוכן של המיזם עבור פרק זה..."
                                   value={draftValue}
                                   onChange={(e) =>
@@ -552,34 +501,26 @@ function GuidePageInner() {
                                 />
                                 <div className="flex items-center justify-end gap-2">
                                   {dirty && (
-                                    <button
+                                    <Button
                                       type="button"
+                                      variant="ghost"
+                                      size="sm"
                                       onClick={() =>
                                         handleDraftChange(chapter.id, savedValue)
                                       }
-                                      className="text-xs text-gray-500 hover:text-ink transition-colors"
                                     >
-                                      בטל שינויים
-                                    </button>
+                                      ביטול שינויים
+                                    </Button>
                                   )}
-                                  <button
+                                  <Button
                                     type="button"
+                                    size="sm"
                                     onClick={() => handleSaveClick(chapter.id)}
-                                    disabled={!dirty || !!saving[chapter.id]}
-                                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-ink-deep disabled:cursor-not-allowed disabled:opacity-50"
+                                    disabled={!dirty}
+                                    loading={!!saving[chapter.id]}
                                   >
-                                    {saving[chapter.id] ? (
-                                      <>
-                                        <span className="size-3 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                                        שומר...
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Check className="size-3.5" />
-                                        שמור פרק
-                                      </>
-                                    )}
-                                  </button>
+                                    שמירת הפרק
+                                  </Button>
                                 </div>
                               </div>
                             );
@@ -589,22 +530,11 @@ function GuidePageInner() {
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </Card>
+              </div>
             );
           })}
-        </div>
-
-        {chapters.length === 0 && (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <BookOpen className="size-10 mx-auto text-gray-300 mb-3" />
-              <p className="text-gray-400 text-sm">
-                פרקי המדריך עדיין לא נוספו למערכת
-              </p>
-            </CardContent>
-          </Card>
-        )}
-      </motion.div>
-    </main>
+        </Rows>
+      )}
+    </Page>
   );
 }
