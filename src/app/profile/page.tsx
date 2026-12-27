@@ -563,7 +563,7 @@ export default function ProfilePage() {
         </Section>
       )}
 
-      {/* Cohort directory: candidates and mentors */}
+      {/* Cohort directory: the cohort's entrepreneurs */}
       {(role === "candidate" || role === "mentor") && (
         <Section title="אנשי המחזור">
           <Rows>
@@ -573,7 +573,7 @@ export default function ProfilePage() {
             >
               <Users className="size-5 shrink-0 text-gray-400" />
               <span className="min-w-0 flex-1 text-sm text-foreground">
-                רשימת חברי המחזור ופרטי קשר
+                רשימת יזמי המחזור ופרטי קשר
               </span>
               <ArrowLeft className="size-4 shrink-0 text-gray-400" />
             </Link>

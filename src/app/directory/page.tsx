@@ -102,10 +102,7 @@ export default async function DirectoryPage() {
 
   const cohortIdList = Array.from(cohortIds);
 
-  // Collect members:
-  // - Candidates: scoped to the viewer's cohort(s).
-  // - Mentors: ALL mentors in the program, since mentors are a
-  //   community-wide resource (not strictly cohort-bound).
+  // Collect members: only the entrepreneurs of the viewer's cohort(s).
   const memberFields =
     "id, full_name, email, role, avatar_url, phone, linkedin_url, motto, bio, venture_role, company, expertise, cohort_id, venture:ventures(id, name), cohort:cohorts(id, name)";
 
@@ -120,16 +117,8 @@ export default async function DirectoryPage() {
     candidates = (candidateRows ?? []) as DirectoryMember[];
   }
 
-  const { data: mentorRows } = await supabase
-    .from("profiles")
-    .select(memberFields)
-    .eq("role", "mentor")
-    .order("full_name", { ascending: true });
-  let mentors: DirectoryMember[] = (mentorRows ?? []) as DirectoryMember[];
-
   // Hide the viewer from their own directory.
   candidates = candidates.filter((m) => m.id !== user.id);
-  mentors = mentors.filter((m) => m.id !== user.id);
 
   // Group candidates by cohort name when more than one cohort is in scope.
   const candidatesByCohort = new Map<string, DirectoryMember[]>();
@@ -139,22 +128,22 @@ export default async function DirectoryPage() {
     candidatesByCohort.get(name)!.push(c);
   }
 
-  const totalCount = candidates.length + mentors.length;
+  const totalCount = candidates.length;
   const showCohortHeadings = candidatesByCohort.size > 1;
 
   return (
     <Page width="wide">
       <PageHeader
         title="אנשי המחזור"
-        description={`רשימת חברי המחזור ופרטי קשר, ${totalCount} אנשים`}
+        description={`רשימת יזמי המחזור ופרטי קשר, ${totalCount} יזמים`}
         back={{ href: "/profile", label: "חזרה לפרופיל" }}
       />
 
       {totalCount === 0 && (
         <EmptyState
           icon={Users}
-          title="עדיין אין חברים אחרים במחזור שלך"
-          description="כשיצטרפו יזמים ומנטורים נוספים, פרטי הקשר שלהם יופיעו כאן."
+          title="עדיין אין יזמים אחרים במחזור שלך"
+          description="כשיצטרפו יזמים נוספים, פרטי הקשר שלהם יופיעו כאן."
         />
       )}
 
@@ -179,18 +168,6 @@ export default async function DirectoryPage() {
         </Section>
       )}
 
-      {mentors.length > 0 && (
-        <Section
-          title="מנטורים"
-          description={`${mentors.length} מנטורים. כל המנטורים בתוכנית, מתוך הפרופילים שלהם.`}
-        >
-          <Rows>
-            {mentors.map((m) => (
-              <MemberRow key={m.id} member={m} tone="navy" />
-            ))}
-          </Rows>
-        </Section>
-      )}
     </Page>
   );
 }
