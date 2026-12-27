@@ -397,13 +397,13 @@ export default function ProfilePage() {
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-well px-5 py-4">
           <Sparkles className="size-6 shrink-0 text-ink" />
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-foreground">צ׳ק-אין פתיחה</p>
+            <p className="font-semibold text-foreground">שאלון הפתיחה</p>
             <p className="text-sm text-muted-foreground">
               ספרו לנו על המיזם, הציפיות והיעדים שלכם
             </p>
           </div>
           <Link href="/checkin/opening" className={buttonVariants()}>
-            למלא את הצ׳ק-אין
+            למלא את השאלון
             <ArrowLeft className="size-4" />
           </Link>
         </div>

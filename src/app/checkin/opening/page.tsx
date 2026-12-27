@@ -114,7 +114,7 @@ export default function OpeningCheckinPage() {
 
     if (err) {
       setError("שגיאה בשמירה. נסה שוב.");
-      toast.error("שמירת הצ׳ק-אין נכשלה");
+      toast.error("שמירת השאלון נכשלה");
       fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "error", description: "שגיאה בשמירת שאלון פתיחה" }) });
       setLoading(false);
       return;
@@ -122,7 +122,7 @@ export default function OpeningCheckinPage() {
 
     fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "checkin", description: "שאלון פתיחה הוגש" }) });
 
-    toast.success("הצ׳ק-אין נשלח");
+    toast.success("השאלון נשלח");
     router.push("/");
     router.refresh();
   }
@@ -132,7 +132,7 @@ export default function OpeningCheckinPage() {
   return (
     <Page width="narrow">
       <PageHeader
-        title="צ׳ק-אין פתיחה"
+        title="שאלון הפתיחה"
         description={`${STEPS[step].title}, שלב ${step + 1} מתוך ${STEPS.length}`}
       >
         <div className="flex gap-1.5">
@@ -298,7 +298,7 @@ export default function OpeningCheckinPage() {
 
         {isLast ? (
           <Button variant="brand" onClick={handleSubmit} loading={loading}>
-            שליחת הצ׳ק-אין
+            שליחת השאלון
           </Button>
         ) : (
           <Button onClick={() => setStep(step + 1)}>

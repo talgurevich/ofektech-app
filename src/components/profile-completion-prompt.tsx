@@ -81,7 +81,7 @@ export function ProfileCompletionPrompt() {
         .eq("type", "opening")
         .limit(1)
         .maybeSingle();
-      if (!checkin) items.push({ label: "צ׳ק-אין פתיחה", href: "/checkin/opening" });
+      if (!checkin) items.push({ label: "שאלון הפתיחה", href: "/checkin/opening" });
     }
 
     if (profile.role === "mentor") {
