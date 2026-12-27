@@ -69,6 +69,7 @@ export default function ProfilePage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [role, setRole] = useState<UserRole | null>(null);
   const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
   const [profile, setProfile] = useState<ProfileData>(emptyProfile);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -88,11 +89,12 @@ export default function ProfilePage() {
       } = await supabase.auth.getUser();
       if (!user) return;
       setUserId(user.id);
+      setEmail(user.email || "");
 
       const { data } = await supabase
         .from("profiles")
         .select(
-          "role, full_name, venture_id, phone, motto, linkedin_url, bio, venture_role, company, expertise, avatar_url"
+          "role, full_name, email, venture_id, phone, motto, linkedin_url, bio, venture_role, company, expertise, avatar_url"
         )
         .eq("id", user.id)
         .single();
@@ -100,6 +102,8 @@ export default function ProfilePage() {
       if (data) {
         setRole(data.role as UserRole);
         setFullName(data.full_name || "");
+        // The profile's email is the one other members see in the directory.
+        if (data.email) setEmail(data.email);
         setVentureId(data.venture_id || null);
         setProfile({
           phone: data.phone || "",
@@ -374,6 +378,14 @@ export default function ProfilePage() {
           <p className="text-xl leading-tight font-semibold text-foreground">
             {fullName}
           </p>
+          {email && (
+            <p
+              className="mt-1 truncate text-end text-sm text-muted-foreground"
+              dir="ltr"
+            >
+              {email}
+            </p>
+          )}
           <p className="mt-1 text-sm text-muted-foreground">
             תמונה עד 2MB
           </p>
