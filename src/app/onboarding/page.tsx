@@ -16,7 +16,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { QuietLoading } from "@/components/skeletons";
 import { cn } from "@/lib/utils";
-import { ProfileCompletionPrompt } from "@/components/profile-completion-prompt";
 
 interface Step {
   title: string;
@@ -205,7 +204,6 @@ export default function OnboardingPage() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background px-5 py-10">
-      <ProfileCompletionPrompt />
       <div className="w-full max-w-lg">
         <div className="mb-8 flex items-center justify-between gap-4">
           <p className="tabular text-sm text-muted-foreground">

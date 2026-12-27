@@ -306,7 +306,7 @@ async function CandidateDashboard({
   // Everything below is independent, so it is fetched in one round trip
   // instead of one query after another.
   const [
-    endingCheckinPending,
+    { endingCheckinPending, openingCheckinPending },
     venture,
     ventureMembers,
     candidateTaskRows,
@@ -314,25 +314,35 @@ async function CandidateDashboard({
     lectures,
     demoDay,
   ] = await Promise.all([
-    // Ending (summary) questionnaire: pending while the cohort has it open
-    // (toggled from /admin/cohorts) and the candidate hasn't filled it.
+    // Questionnaires the candidate still owes.
+    // Opening: pending until it is filled. If the lookup fails we stay quiet
+    // rather than nag someone who already filled it.
+    // Ending (summary): pending while the cohort has it open (toggled from
+    // /admin/cohorts) and the candidate hasn't filled it.
     (async () => {
-      if (!cohortId) return false;
-      const [{ data: cohort }, { data: endingCheckin }] = await Promise.all([
-        supabase
-          .from("cohorts")
-          .select("ending_checkin_open")
-          .eq("id", cohortId)
-          .maybeSingle(),
-        supabase
-          .from("checkins")
-          .select("id")
-          .eq("candidate_id", userId)
-          .eq("type", "ending")
-          .limit(1)
-          .maybeSingle(),
-      ]);
-      return !!cohort?.ending_checkin_open && !endingCheckin;
+      const [{ data: cohort }, { data: checkins, error: checkinsError }] =
+        await Promise.all([
+          cohortId
+            ? supabase
+                .from("cohorts")
+                .select("ending_checkin_open")
+                .eq("id", cohortId)
+                .maybeSingle()
+            : Promise.resolve({ data: null }),
+          supabase
+            .from("checkins")
+            .select("type")
+            .eq("candidate_id", userId)
+            .in("type", ["opening", "ending"]),
+        ]);
+      const filled = new Set((checkins ?? []).map((c) => c.type));
+      return {
+        openingCheckinPending: !checkinsError && !filled.has("opening"),
+        endingCheckinPending:
+          !!cohort?.ending_checkin_open &&
+          !checkinsError &&
+          !filled.has("ending"),
+      };
     })(),
 
     (async () => {
@@ -446,6 +456,23 @@ async function CandidateDashboard({
         subline="ברוכים הבאים לפורטל OfekTech"
         lectures={lectures}
       />
+
+      {openingCheckinPending && (
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-brand/12 px-5 py-4">
+          <ClipboardCheck className="size-6 shrink-0 text-brand-ink" />
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-foreground">
+              שאלון הפתיחה מחכה לכם
+            </p>
+            <p className="text-sm text-muted-foreground">
+              ספרו לנו על המיזם, הציפיות והיעדים שלכם.
+            </p>
+          </div>
+          <Link href="/checkin/opening" className={buttonVariants()}>
+            למלא את השאלון
+          </Link>
+        </div>
+      )}
 
       {endingCheckinPending && (
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-brand/12 px-5 py-4">
